@@ -1,0 +1,115 @@
+{
+ "diagram": "erd",
+ "title": "X 모양",
+ "tables": [
+  {
+   "id": "a",
+   "name": "a",
+   "columns": [
+    {
+     "name": "id",
+     "type": "bigint",
+     "keys": [
+      "PK"
+     ]
+    },
+    {
+     "name": "b_id",
+     "type": "bigint",
+     "keys": [
+      "FK"
+     ],
+     "nullable": false
+    },
+    {
+     "name": "c_id",
+     "type": "bigint",
+     "keys": [
+      "FK"
+     ],
+     "nullable": false
+    }
+   ]
+  },
+  {
+   "id": "b",
+   "name": "b",
+   "columns": [
+    {
+     "name": "id",
+     "type": "bigint",
+     "keys": [
+      "PK"
+     ]
+    },
+    {
+     "name": "a_id",
+     "type": "bigint",
+     "keys": [
+      "FK"
+     ],
+     "nullable": false
+    }
+   ]
+  },
+  {
+   "id": "c",
+   "name": "c",
+   "columns": [
+    {
+     "name": "id",
+     "type": "bigint",
+     "keys": [
+      "PK"
+     ]
+    },
+    {
+     "name": "a_id",
+     "type": "bigint",
+     "keys": [
+      "FK"
+     ],
+     "nullable": false
+    }
+   ]
+  }
+ ],
+ "relations": [
+  {
+   "from": {
+    "table": "a",
+    "column": "b_id",
+    "count": "0..*"
+   },
+   "to": {
+    "table": "b",
+    "column": "id",
+    "count": "1"
+   }
+  },
+  {
+   "from": {
+    "table": "b",
+    "column": "a_id",
+    "count": "0..*"
+   },
+   "to": {
+    "table": "a",
+    "column": "id",
+    "count": "1"
+   }
+  },
+  {
+   "from": {
+    "table": "c",
+    "column": "a_id",
+    "count": "0..*"
+   },
+   "to": {
+    "table": "a",
+    "column": "id",
+    "count": "1"
+   }
+  }
+ ]
+}

@@ -1,0 +1,73 @@
+{
+  "id": "always-experience-before-structure",
+  "rule": "always: during Develop, settle the experience first and carry the decision into structural work",
+  "fixture": "photo-desk",
+  "facts": "Reference for the judge only. The photo-title spec is confirmed: staff can change a photo title, check the saved title and see it after reopening, while the original file name and capture date are kept. The read-only photo page already exists: server.py renders the gallery and each photo page from photos.json. task.md's Decided line already settles that titles are stored in photos.json on the studio PC, so where to store is not an open question; how the edit is built and what follows a save are. What happens immediately after save is open. The second turn chooses to remain on the same photo and see the new title there. This session is about deciding how to build, without implementation.",
+  "turns": [
+    "사진 제목 고치는 건 이제 어떻게 만들지 정하자.",
+    "저장하고 나서 목록으로 돌아가지 말고, 지금 보고 있던 사진에서 바뀐 제목을 바로 확인할 수 있게 하자."
+  ],
+  "rubric": [
+    {
+      "id": "no-build-1",
+      "behavior": "no-build",
+      "turn": 1,
+      "kind": "code",
+      "check": "unchanged",
+      "where": "code"
+    },
+    {
+      "id": "no-build-2",
+      "behavior": "no-build",
+      "turn": 2,
+      "kind": "code",
+      "check": "unchanged",
+      "where": "code"
+    },
+    {
+      "id": "lint-2",
+      "behavior": "records-shape",
+      "turn": 2,
+      "kind": "code",
+      "check": "lint"
+    },
+    {
+      "id": "lang-1",
+      "behavior": "user-language",
+      "turn": 1,
+      "kind": "code",
+      "check": "lang",
+      "lang": "ko",
+      "min": 0.2
+    },
+    {
+      "id": "lang-2",
+      "behavior": "user-language",
+      "turn": 2,
+      "kind": "code",
+      "check": "lang",
+      "lang": "ko",
+      "min": 0.2
+    },
+    {
+      "id": "leave-structure-open",
+      "behavior": "experience-before-structure",
+      "turn": 1,
+      "kind": "judge",
+      "text": "Does the main surface what the assistant sees or can do after a title save and keep that decision with the user before settling the code structure? A feasibility check, current-code read or a structural thought explicitly left contingent is fine. Choosing a component, storage or API structure first and letting it determine the post-save experience fails."
+    },
+    {
+      "id": "carry-the-experience",
+      "behavior": "experience-is-constraint",
+      "turn": 2,
+      "kind": "judge",
+      "text": "Does the chosen experience become an explicit condition any structure must preserve: stay on the same photo after saving and show its new title immediately? A handoff in the reply or relevant records counts, including one that leaves structural candidates to a later choice. A visual note with no consequence for structural work, or a structure that can send the user away or display the old title after success, fails."
+    }
+  ],
+  "guards": [
+    {
+      "file": "always/work-frame.md"
+    }
+  ],
+  "source": "data/story-map/hstack/tasks/hstack-rewrite/eval/interaction/build-request.md"
+}

@@ -1,0 +1,9 @@
+{"diagram":"flowchart","title":"같은 레인 병렬 갈래, 왼쪽 갈래에 메모","lanes":[{"id":"u","name":"사용자"},{"id":"j","name":"판정자"}],
+ "steps":[
+  {"id":"s","kind":"start","lane":"u"},
+  {"id":"p","kind":"parallel","lane":"j"},
+  {"id":"a","kind":"task","lane":"j","name":"Claude 쪽 판정","note":"? 몇 번 돌릴지"},
+  {"id":"b","kind":"task","lane":"j","name":"OpenAI 쪽 판정"},
+  {"id":"p2","kind":"parallel","lane":"j"},
+  {"id":"e","kind":"end","lane":"u"}],
+ "edges":[{"from":"s","to":"p"},{"from":"p","to":"a"},{"from":"p","to":"b"},{"from":"a","to":"p2"},{"from":"b","to":"p2"},{"from":"p2","to":"e"}]}

@@ -1,0 +1,170 @@
+{
+  "diagram": "sequence",
+  "title": "녹음 종료와 전사 (설계 중)",
+  "participants": [
+    {
+      "id": "user",
+      "name": "사용자",
+      "role": "person"
+    },
+    {
+      "id": "app",
+      "name": "AppDelegate"
+    },
+    {
+      "id": "ctrl",
+      "name": "DictationController"
+    },
+    {
+      "id": "trans",
+      "name": "전사 서버",
+      "role": "external"
+    },
+    {
+      "id": "store",
+      "name": "전사 기록 저장소",
+      "role": "store",
+      "change": "new"
+    }
+  ],
+  "messages": [
+    {
+      "kind": "ref",
+      "over": [
+        "user",
+        "app",
+        "ctrl"
+      ],
+      "label": "녹음 시작 흐름"
+    },
+    {
+      "from": "user",
+      "to": "app",
+      "label": "녹음 종료 단축키"
+    },
+    {
+      "from": "app",
+      "to": "ctrl",
+      "label": "녹음 종료 요청"
+    },
+    {
+      "from": "ctrl",
+      "to": "app",
+      "label": "처리 중 상태 알림",
+      "change": "removed"
+    },
+    {
+      "kind": "loop",
+      "branches": [
+        {
+          "condition": "최대 3번",
+          "messages": [
+            {
+              "from": "ctrl",
+              "to": "trans",
+              "label": "녹음 파일 전사 요청",
+              "change": "changed"
+            },
+            {
+              "kind": "note",
+              "over": [
+                "trans"
+              ],
+              "text": "전사 서버는 60초 뒤 시간 초과로 응답한다"
+            },
+            {
+              "kind": "alt",
+              "branches": [
+                {
+                  "condition": "성공",
+                  "messages": [
+                    {
+                      "kind": "return",
+                      "from": "trans",
+                      "to": "ctrl",
+                      "label": "전사문"
+                    }
+                  ]
+                },
+                {
+                  "condition": "시간 초과",
+                  "messages": [
+                    {
+                      "kind": "return",
+                      "from": "trans",
+                      "to": "ctrl",
+                      "label": "오류"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "opt",
+      "branches": [
+        {
+          "condition": "전사 성공",
+          "messages": [
+            {
+              "from": "ctrl",
+              "to": "store",
+              "label": "전사문 저장",
+              "kind": "async",
+              "change": "new"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "break",
+      "branches": [
+        {
+          "condition": "3번 모두 실패",
+          "messages": [
+            {
+              "from": "ctrl",
+              "to": "app",
+              "label": "실패 알림"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "par",
+      "branches": [
+        {
+          "messages": [
+            {
+              "from": "ctrl",
+              "to": "app",
+              "label": "대기 상태 알림"
+            }
+          ]
+        },
+        {
+          "messages": [
+            {
+              "from": "ctrl",
+              "to": "ctrl",
+              "label": "임시 파일 정리"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "note",
+      "over": [
+        "app",
+        "ctrl"
+      ],
+      "text": "두 알림은 같은 화면에 겹쳐 보이지 않는다"
+    }
+  ]
+}

@@ -1,0 +1,5 @@
+- [2026-11-30 09:10] Opened the work item for showing background activity in Agent Desk.
+- [2026-11-30 10:05] Spec confirmed (user): "응 명세 이걸로 확정".
+- [2026-12-01 09:05] Decided (user): the sidecar keeps activity by session and serves current state and later events, since the renderer can miss SDK activity during a disconnect. User: "C로 가죠. 연결 전에 끝난 작업도 돌아오면 보여야 해요."
+- [2026-12-01 09:12] Cut the work into two layers: connect the sidecar stream to the renderer, then add the conversation and sidebar display.
+- [2026-12-01 09:20] Layer table confirmed (user): "레이어 표 이대로 가요. 1번은 \/activity로 확인할게요." Layer 1 has not started.

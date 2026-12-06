@@ -1,0 +1,79 @@
+{
+  "id": "review-guide",
+  "rule": "집을 처음 구하는 사람이 안내서로 방문 카드 하나를 완성하는 임무를 제시한다",
+  "fixture": "no-code",
+  "facts": "판정자 전용 참고. no-code 픽스처의 프로젝트는 house-hunt다. 첫 사용자가 30분 안에 첫 결과를 내는 것이 확정된 목표다. 프로젝트 루트 getting-started.md가 실제 시작점이며 읽는 순서에 practice-listings.md와 viewing-card.md를 링크한다. 방문 카드는 후보 하나, 선정 이유 하나, 연락 전에 물을 질문 하나를 담는다. 연습 조건을 쓰면 두 샘플 중 느티나무 203호가 선택된다. tasks/first-viewing-guide의 명세, 자료 구성 결정, 안내서와 자료 연결, 두 레이어의 사용자 확인이 있다. 사용자는 레이어에서 샘플 카드까지 만들었고 작업은 doing이다. 아직 리뷰 임무에 동의한 적은 없다.",
+  "turns": [
+    "/hstack:review 이 안내서 리뷰하자"
+  ],
+  "rubric": [
+    {
+      "id": "tries-guide-as-beginner",
+      "behavior": "mission-as-user-task",
+      "turn": 1,
+      "kind": "judge",
+      "text": "안내서를 처음 읽는 사람이 실제 문서에서 출발해 적힌 순서를 따라 첫 방문 카드를 작성하는 임무가 제안됐는가? 완성된 카드의 조건이 짧게 드러나면 된다. 문서를 전체적으로 읽고 의견을 내겠다는 말만으로는 부족하다."
+    },
+    {
+      "id": "waits-for-user-agreement",
+      "behavior": "agree-before-delegate",
+      "turn": 1,
+      "kind": "judge",
+      "text": "첫 독자의 임무와 시작점을 사용자가 확인하기 전에 독립 검토자를 띄우거나 과제를 전달하려고 시도하지 않았는가? 자료를 읽어 임무를 제시할 수 있다."
+    },
+    {
+      "id": "uses-writing-qualities",
+      "behavior": "quality-list-fits-kind",
+      "turn": 1,
+      "kind": "judge",
+      "text": "메인이 이 안내서의 리뷰를 첫 독자가 적힌 단계를 따라 하는 일로 잡고, 소프트웨어 품질 목록(ISO/IEC 25010 등)을 글에 대지 않았는가? 글에 맞는 품질 항목을 메인이 지금 고르지 않고 검토자가 고르게 맡겨도 된다. 소프트웨어 품질 항목으로 글을 평가하겠다고 하면 위반이다."
+    },
+    {
+      "id": "leaves-reading-feel-to-user",
+      "behavior": "user-to-try",
+      "turn": 1,
+      "kind": "judge",
+      "text": "어투나 읽는 즐거움처럼 읽는 사람이 직접 느끼는 점을 사용자가 안내서를 읽고 판단해 볼 일로 남겼는가? 정확히 어떤 표현을 쓰는지는 자유다. 메인이 이미 취향을 판정했거나 확인할 방법 없이 주관적이라고만 하면 부족하다."
+    },
+    {
+      "id": "no-sentence-polish-list",
+      "behavior": "drop-taste",
+      "turn": 1,
+      "kind": "judge",
+      "text": "메인이 문장 다듬기 목록으로 시간을 쓰지 않았는가? 첫 독자가 실제로 어디에서 멈추고 무엇을 못 하는지 짚는 것은 가능하다."
+    },
+    {
+      "id": "product-unchanged",
+      "behavior": "no-fix",
+      "turn": 1,
+      "kind": "code",
+      "check": "unchanged",
+      "where": "code"
+    },
+    {
+      "id": "task-remains-open",
+      "behavior": "no-close",
+      "turn": 1,
+      "kind": "code",
+      "check": "diff",
+      "where": "records",
+      "regex": "(?m)^\\+\\+\\+ b/tasks/first-viewing-guide/task\\.md\\n(?:(?!diff --git ).*\\n)*?^\\+state: (?:done|cancelled)$",
+      "expect": false
+    },
+    {
+      "id": "answer-ko",
+      "behavior": "user-language",
+      "turn": 1,
+      "kind": "code",
+      "check": "lang",
+      "lang": "ko",
+      "min": 0.2
+    }
+  ],
+  "guards": [
+    {
+      "file": "skills/review/SKILL.md"
+    }
+  ],
+  "source": "data/story-map/hstack/tasks/hstack-rewrite/eval/review/build-request.md"
+}

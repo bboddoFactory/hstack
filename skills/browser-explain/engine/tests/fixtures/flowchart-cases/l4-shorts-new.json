@@ -1,0 +1,422 @@
+{
+ "diagram": "flowchart",
+ "title": "쇼츠 한 편 만들기 (새 반복선 둘)",
+ "lanes": [
+  {
+   "id": "L0",
+   "name": "사용자"
+  },
+  {
+   "id": "L1",
+   "name": "메인"
+  },
+  {
+   "id": "L2",
+   "name": "맡긴 에이전트"
+  },
+  {
+   "id": "L3",
+   "name": "시청자 패널"
+  },
+  {
+   "id": "L4",
+   "name": "도구"
+  }
+ ],
+ "steps": [
+  {
+   "id": "S",
+   "kind": "start",
+   "lane": "L0",
+   "name": "채널 시작"
+  },
+  {
+   "id": "C1",
+   "kind": "task",
+   "lane": "L1",
+   "name": "법·정책 점검",
+   "number": "C1"
+  },
+  {
+   "id": "C2",
+   "kind": "task",
+   "lane": "L1",
+   "name": "채널 규칙 글자·안전 영역·소리",
+   "number": "C2"
+  },
+  {
+   "id": "C3",
+   "kind": "task",
+   "lane": "L1",
+   "name": "TTS 도구·목소리",
+   "number": "C3"
+  },
+  {
+   "id": "C4",
+   "kind": "task",
+   "lane": "L0",
+   "name": "사용자 확인",
+   "number": "C4"
+  },
+  {
+   "id": "n1",
+   "kind": "task",
+   "lane": "L0",
+   "name": "소재 고르기",
+   "number": "1"
+  },
+  {
+   "id": "n2",
+   "kind": "task",
+   "lane": "L1",
+   "name": "내용 확인 출처 · 피할 단정",
+   "number": "2"
+  },
+  {
+   "id": "n3",
+   "kind": "task",
+   "lane": "L2",
+   "name": "대본(숏 리스트) 쓰기",
+   "number": "3"
+  },
+  {
+   "id": "n4",
+   "kind": "task",
+   "lane": "L3",
+   "name": "대본 보고 답하기",
+   "number": "4"
+  },
+  {
+   "id": "n5",
+   "kind": "task",
+   "lane": "L1",
+   "name": "패널 종합",
+   "number": "5"
+  },
+  {
+   "id": "D6",
+   "kind": "decision",
+   "lane": "L0",
+   "name": "대본 확정?"
+  },
+  {
+   "id": "n7",
+   "kind": "task",
+   "lane": "L4",
+   "name": "녹음 + 단어 시각표",
+   "number": "7"
+  },
+  {
+   "id": "D8",
+   "kind": "decision",
+   "lane": "L0",
+   "name": "들어 보고 OK?"
+  },
+  {
+   "id": "n9",
+   "kind": "task",
+   "lane": "L1",
+   "name": "구간·글자 표 + 소리 브리프 + 자산 기록",
+   "number": "9"
+  },
+  {
+   "id": "D10",
+   "kind": "decision",
+   "lane": "L0",
+   "name": "표현·카메라·글자 OK?"
+  },
+  {
+   "id": "n11",
+   "kind": "task",
+   "lane": "L2",
+   "name": "러프 + 내레이션 + 가림 영역 판",
+   "number": "11"
+  },
+  {
+   "id": "P1",
+   "kind": "parallel",
+   "lane": "L1"
+  },
+  {
+   "id": "n12a",
+   "kind": "task",
+   "lane": "L0",
+   "name": "폰으로 보기 소리 켜고",
+   "number": "12a"
+  },
+  {
+   "id": "n12b",
+   "kind": "task",
+   "lane": "L3",
+   "name": "러프 프레임 보고 답하기",
+   "number": "12b"
+  },
+  {
+   "id": "n12c",
+   "kind": "task",
+   "lane": "L1",
+   "name": "패널 종합",
+   "number": "12c"
+  },
+  {
+   "id": "P2",
+   "kind": "parallel",
+   "lane": "L1"
+  },
+  {
+   "id": "D13",
+   "kind": "decision",
+   "lane": "L0",
+   "name": "러프 OK?"
+  },
+  {
+   "id": "n14",
+   "kind": "task",
+   "lane": "L1",
+   "name": "브리프 확정본 + 러프 커밋",
+   "number": "14"
+  },
+  {
+   "id": "n15",
+   "kind": "task",
+   "lane": "L2",
+   "name": "디테일 + 내레이션 같은 코드 다듬기",
+   "number": "15"
+  },
+  {
+   "id": "D16",
+   "kind": "decision",
+   "lane": "L0",
+   "name": "폰으로 화면 OK?"
+  },
+  {
+   "id": "n17",
+   "kind": "task",
+   "lane": "L4",
+   "name": "음악·효과음 최종 믹스",
+   "number": "17"
+  },
+  {
+   "id": "D18",
+   "kind": "decision",
+   "lane": "L0",
+   "name": "소리 켜고·끄고 OK?"
+  },
+  {
+   "id": "n19",
+   "kind": "task",
+   "lane": "L1",
+   "name": "제목·설명·표지 + 자산 기록 대조",
+   "number": "19"
+  },
+  {
+   "id": "D20",
+   "kind": "decision",
+   "lane": "L0",
+   "name": "올려도 OK?"
+  },
+  {
+   "id": "n21",
+   "kind": "task",
+   "lane": "L0",
+   "name": "업로드",
+   "number": "21"
+  },
+  {
+   "id": "E",
+   "kind": "end",
+   "lane": "L0",
+   "name": "끝"
+  }
+ ],
+ "edges": [
+  {
+   "from": "S",
+   "to": "C1"
+  },
+  {
+   "from": "C1",
+   "to": "C2"
+  },
+  {
+   "from": "C2",
+   "to": "C3"
+  },
+  {
+   "from": "C3",
+   "to": "C4"
+  },
+  {
+   "from": "C4",
+   "to": "n1"
+  },
+  {
+   "from": "n1",
+   "to": "n2"
+  },
+  {
+   "from": "n2",
+   "to": "n3"
+  },
+  {
+   "from": "n3",
+   "to": "n4"
+  },
+  {
+   "from": "n4",
+   "to": "n5"
+  },
+  {
+   "from": "n5",
+   "to": "D6"
+  },
+  {
+   "from": "D6",
+   "to": "n7",
+   "label": "확정"
+  },
+  {
+   "from": "n7",
+   "to": "D8"
+  },
+  {
+   "from": "D8",
+   "to": "n9",
+   "label": "OK"
+  },
+  {
+   "from": "n9",
+   "to": "D10"
+  },
+  {
+   "from": "D10",
+   "to": "n11",
+   "label": "OK"
+  },
+  {
+   "from": "n11",
+   "to": "P1"
+  },
+  {
+   "from": "P1",
+   "to": "n12a"
+  },
+  {
+   "from": "P1",
+   "to": "n12b"
+  },
+  {
+   "from": "n12b",
+   "to": "n12c"
+  },
+  {
+   "from": "n12a",
+   "to": "P2"
+  },
+  {
+   "from": "n12c",
+   "to": "P2"
+  },
+  {
+   "from": "P2",
+   "to": "D13"
+  },
+  {
+   "from": "D13",
+   "to": "n14",
+   "label": "OK"
+  },
+  {
+   "from": "n14",
+   "to": "n15"
+  },
+  {
+   "from": "n15",
+   "to": "D16"
+  },
+  {
+   "from": "D16",
+   "to": "n17",
+   "label": "OK"
+  },
+  {
+   "from": "n17",
+   "to": "D18"
+  },
+  {
+   "from": "D18",
+   "to": "n19",
+   "label": "OK"
+  },
+  {
+   "from": "n19",
+   "to": "D20"
+  },
+  {
+   "from": "D20",
+   "to": "n21",
+   "label": "OK"
+  },
+  {
+   "from": "n21",
+   "to": "E"
+  },
+  {
+   "from": "D6",
+   "to": "n3",
+   "label": "고칠 곳"
+  },
+  {
+   "from": "D8",
+   "to": "n7",
+   "label": "목소리·발음"
+  },
+  {
+   "from": "D8",
+   "to": "n3",
+   "label": "너무 김"
+  },
+  {
+   "from": "D10",
+   "to": "n9",
+   "label": "고칠 곳"
+  },
+  {
+   "from": "D13",
+   "to": "n11",
+   "label": "화면만",
+   "change": "new"
+  },
+  {
+   "from": "D13",
+   "to": "n9",
+   "label": "브리프 결정",
+   "change": "new"
+  },
+  {
+   "from": "D13",
+   "to": "n3",
+   "label": "말이 바뀜"
+  },
+  {
+   "from": "D16",
+   "to": "n15",
+   "label": "고칠 곳"
+  },
+  {
+   "from": "D16",
+   "to": "n3",
+   "label": "말 (비쌈)"
+  },
+  {
+   "from": "D18",
+   "to": "n17",
+   "label": "고칠 곳"
+  },
+  {
+   "from": "D20",
+   "to": "n19",
+   "label": "고칠 곳"
+  }
+ ]
+}

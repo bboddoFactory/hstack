@@ -1,0 +1,10 @@
+{"diagram":"flowchart","title":"채널 준비","lanes":[{"id":"u","name":"사용자"},{"id":"m","name":"메인 (이 세션)"},{"id":"a","name":"맡긴 에이전트"}],
+ "steps":[
+  {"id":"s","kind":"start","lane":"u","name":"채널 시작"},
+  {"id":"c1","kind":"task","lane":"m","name":"법·정책 점검","number":"C1"},
+  {"id":"c2","kind":"task","lane":"m","name":"채널 규칙 글자·안전 영역·소리를 한 번에 정해 두기","number":"C2"},
+  {"id":"c3","kind":"task","lane":"a","name":"TTS 도구·목소리 사용 조건과 단어 시각","number":"12a"},
+  {"id":"d1","kind":"decision","lane":"u","name":"표현·카메라·글자 모두 OK?","number":"6"},
+  {"id":"c4","kind":"task","lane":"m","name":"사용자 확인 반영","number":"12a"},
+  {"id":"e","kind":"end","lane":"u"}],
+ "edges":[{"from":"s","to":"c1"},{"from":"c1","to":"c2"},{"from":"c2","to":"c3"},{"from":"c3","to":"d1"},{"from":"d1","to":"c4","label":"고칠 곳 있음"},{"from":"d1","to":"e","label":"OK"},{"from":"c4","to":"e"}]}

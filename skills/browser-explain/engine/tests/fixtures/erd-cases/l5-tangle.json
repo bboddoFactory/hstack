@@ -1,0 +1,938 @@
+{
+ "diagram": "erd",
+ "title": "얽힌 커머스 스키마",
+ "tables": [
+  {
+   "id": "users",
+   "name": "users",
+   "columns": [
+    {
+     "name": "id",
+     "type": "bigint",
+     "keys": [
+      "PK"
+     ]
+    },
+    {
+     "name": "created_at",
+     "type": "timestamp"
+    }
+   ]
+  },
+  {
+   "id": "addresses",
+   "name": "addresses",
+   "columns": [
+    {
+     "name": "id",
+     "type": "bigint",
+     "keys": [
+      "PK"
+     ]
+    },
+    {
+     "name": "user_id",
+     "type": "bigint",
+     "keys": [
+      "FK"
+     ]
+    },
+    {
+     "name": "created_at",
+     "type": "timestamp"
+    }
+   ]
+  },
+  {
+   "id": "categories",
+   "name": "categories",
+   "columns": [
+    {
+     "name": "id",
+     "type": "bigint",
+     "keys": [
+      "PK"
+     ]
+    },
+    {
+     "name": "parent_id",
+     "type": "bigint",
+     "keys": [
+      "FK"
+     ],
+     "nullable": true
+    },
+    {
+     "name": "created_at",
+     "type": "timestamp"
+    }
+   ]
+  },
+  {
+   "id": "products",
+   "name": "products",
+   "columns": [
+    {
+     "name": "id",
+     "type": "bigint",
+     "keys": [
+      "PK"
+     ]
+    },
+    {
+     "name": "category_id",
+     "type": "bigint",
+     "keys": [
+      "FK"
+     ]
+    },
+    {
+     "name": "created_at",
+     "type": "timestamp"
+    }
+   ]
+  },
+  {
+   "id": "product_tags",
+   "name": "product_tags",
+   "columns": [
+    {
+     "name": "id",
+     "type": "bigint",
+     "keys": [
+      "PK"
+     ]
+    },
+    {
+     "name": "product_id",
+     "type": "bigint",
+     "keys": [
+      "FK"
+     ]
+    },
+    {
+     "name": "tag_id",
+     "type": "bigint",
+     "keys": [
+      "FK"
+     ]
+    },
+    {
+     "name": "created_at",
+     "type": "timestamp"
+    }
+   ]
+  },
+  {
+   "id": "tags",
+   "name": "tags",
+   "columns": [
+    {
+     "name": "id",
+     "type": "bigint",
+     "keys": [
+      "PK"
+     ]
+    },
+    {
+     "name": "created_at",
+     "type": "timestamp"
+    }
+   ]
+  },
+  {
+   "id": "orders",
+   "name": "orders",
+   "columns": [
+    {
+     "name": "id",
+     "type": "bigint",
+     "keys": [
+      "PK"
+     ]
+    },
+    {
+     "name": "user_id",
+     "type": "bigint",
+     "keys": [
+      "FK"
+     ]
+    },
+    {
+     "name": "address_id",
+     "type": "bigint",
+     "keys": [
+      "FK"
+     ]
+    },
+    {
+     "name": "created_at",
+     "type": "timestamp"
+    }
+   ]
+  },
+  {
+   "id": "order_items",
+   "name": "order_items",
+   "columns": [
+    {
+     "name": "id",
+     "type": "bigint",
+     "keys": [
+      "PK"
+     ]
+    },
+    {
+     "name": "order_id",
+     "type": "bigint",
+     "keys": [
+      "FK"
+     ]
+    },
+    {
+     "name": "product_id",
+     "type": "bigint",
+     "keys": [
+      "FK"
+     ]
+    },
+    {
+     "name": "created_at",
+     "type": "timestamp"
+    }
+   ]
+  },
+  {
+   "id": "payments",
+   "name": "payments",
+   "columns": [
+    {
+     "name": "id",
+     "type": "bigint",
+     "keys": [
+      "PK"
+     ]
+    },
+    {
+     "name": "order_id",
+     "type": "bigint",
+     "keys": [
+      "FK"
+     ]
+    },
+    {
+     "name": "user_id",
+     "type": "bigint",
+     "keys": [
+      "FK"
+     ]
+    },
+    {
+     "name": "created_at",
+     "type": "timestamp"
+    }
+   ]
+  },
+  {
+   "id": "refunds",
+   "name": "refunds",
+   "columns": [
+    {
+     "name": "id",
+     "type": "bigint",
+     "keys": [
+      "PK"
+     ]
+    },
+    {
+     "name": "payment_id",
+     "type": "bigint",
+     "keys": [
+      "FK"
+     ]
+    },
+    {
+     "name": "order_item_id",
+     "type": "bigint",
+     "keys": [
+      "FK"
+     ]
+    },
+    {
+     "name": "created_at",
+     "type": "timestamp"
+    }
+   ]
+  },
+  {
+   "id": "shipments",
+   "name": "shipments",
+   "columns": [
+    {
+     "name": "id",
+     "type": "bigint",
+     "keys": [
+      "PK"
+     ]
+    },
+    {
+     "name": "order_id",
+     "type": "bigint",
+     "keys": [
+      "FK"
+     ]
+    },
+    {
+     "name": "address_id",
+     "type": "bigint",
+     "keys": [
+      "FK"
+     ]
+    },
+    {
+     "name": "created_at",
+     "type": "timestamp"
+    }
+   ]
+  },
+  {
+   "id": "reviews",
+   "name": "reviews",
+   "columns": [
+    {
+     "name": "id",
+     "type": "bigint",
+     "keys": [
+      "PK"
+     ]
+    },
+    {
+     "name": "user_id",
+     "type": "bigint",
+     "keys": [
+      "FK"
+     ]
+    },
+    {
+     "name": "product_id",
+     "type": "bigint",
+     "keys": [
+      "FK"
+     ]
+    },
+    {
+     "name": "order_item_id",
+     "type": "bigint",
+     "keys": [
+      "FK"
+     ]
+    },
+    {
+     "name": "created_at",
+     "type": "timestamp"
+    }
+   ]
+  },
+  {
+   "id": "review_votes",
+   "name": "review_votes",
+   "columns": [
+    {
+     "name": "id",
+     "type": "bigint",
+     "keys": [
+      "PK"
+     ]
+    },
+    {
+     "name": "review_id",
+     "type": "bigint",
+     "keys": [
+      "FK"
+     ]
+    },
+    {
+     "name": "user_id",
+     "type": "bigint",
+     "keys": [
+      "FK"
+     ]
+    },
+    {
+     "name": "created_at",
+     "type": "timestamp"
+    }
+   ]
+  },
+  {
+   "id": "carts",
+   "name": "carts",
+   "columns": [
+    {
+     "name": "id",
+     "type": "bigint",
+     "keys": [
+      "PK"
+     ]
+    },
+    {
+     "name": "user_id",
+     "type": "bigint",
+     "keys": [
+      "FK"
+     ]
+    },
+    {
+     "name": "created_at",
+     "type": "timestamp"
+    }
+   ]
+  },
+  {
+   "id": "cart_items",
+   "name": "cart_items",
+   "columns": [
+    {
+     "name": "id",
+     "type": "bigint",
+     "keys": [
+      "PK"
+     ]
+    },
+    {
+     "name": "cart_id",
+     "type": "bigint",
+     "keys": [
+      "FK"
+     ]
+    },
+    {
+     "name": "product_id",
+     "type": "bigint",
+     "keys": [
+      "FK"
+     ]
+    },
+    {
+     "name": "created_at",
+     "type": "timestamp"
+    }
+   ]
+  },
+  {
+   "id": "coupons",
+   "name": "coupons",
+   "columns": [
+    {
+     "name": "id",
+     "type": "bigint",
+     "keys": [
+      "PK"
+     ]
+    },
+    {
+     "name": "created_at",
+     "type": "timestamp"
+    }
+   ]
+  },
+  {
+   "id": "coupon_uses",
+   "name": "coupon_uses",
+   "columns": [
+    {
+     "name": "id",
+     "type": "bigint",
+     "keys": [
+      "PK"
+     ]
+    },
+    {
+     "name": "coupon_id",
+     "type": "bigint",
+     "keys": [
+      "FK"
+     ]
+    },
+    {
+     "name": "order_id",
+     "type": "bigint",
+     "keys": [
+      "FK"
+     ]
+    },
+    {
+     "name": "user_id",
+     "type": "bigint",
+     "keys": [
+      "FK"
+     ]
+    },
+    {
+     "name": "created_at",
+     "type": "timestamp"
+    }
+   ]
+  },
+  {
+   "id": "wishlists",
+   "name": "wishlists",
+   "columns": [
+    {
+     "name": "id",
+     "type": "bigint",
+     "keys": [
+      "PK"
+     ]
+    },
+    {
+     "name": "user_id",
+     "type": "bigint",
+     "keys": [
+      "FK"
+     ]
+    },
+    {
+     "name": "product_id",
+     "type": "bigint",
+     "keys": [
+      "FK"
+     ]
+    },
+    {
+     "name": "created_at",
+     "type": "timestamp"
+    }
+   ]
+  },
+  {
+   "id": "sellers",
+   "name": "sellers",
+   "columns": [
+    {
+     "name": "id",
+     "type": "bigint",
+     "keys": [
+      "PK"
+     ]
+    },
+    {
+     "name": "user_id",
+     "type": "bigint",
+     "keys": [
+      "FK"
+     ]
+    },
+    {
+     "name": "created_at",
+     "type": "timestamp"
+    }
+   ]
+  },
+  {
+   "id": "listings",
+   "name": "listings",
+   "columns": [
+    {
+     "name": "id",
+     "type": "bigint",
+     "keys": [
+      "PK"
+     ]
+    },
+    {
+     "name": "seller_id",
+     "type": "bigint",
+     "keys": [
+      "FK"
+     ]
+    },
+    {
+     "name": "product_id",
+     "type": "bigint",
+     "keys": [
+      "FK"
+     ]
+    },
+    {
+     "name": "created_at",
+     "type": "timestamp"
+    }
+   ]
+  }
+ ],
+ "relations": [
+  {
+   "from": {
+    "table": "addresses",
+    "column": "user_id",
+    "count": "0..*"
+   },
+   "to": {
+    "table": "users",
+    "column": "id",
+    "count": "1"
+   }
+  },
+  {
+   "from": {
+    "table": "categories",
+    "column": "parent_id",
+    "count": "0..*"
+   },
+   "to": {
+    "table": "categories",
+    "column": "id",
+    "count": "0..1"
+   }
+  },
+  {
+   "from": {
+    "table": "products",
+    "column": "category_id",
+    "count": "0..*"
+   },
+   "to": {
+    "table": "categories",
+    "column": "id",
+    "count": "1"
+   }
+  },
+  {
+   "from": {
+    "table": "product_tags",
+    "column": "product_id",
+    "count": "0..*"
+   },
+   "to": {
+    "table": "products",
+    "column": "id",
+    "count": "1"
+   }
+  },
+  {
+   "from": {
+    "table": "product_tags",
+    "column": "tag_id",
+    "count": "0..*"
+   },
+   "to": {
+    "table": "tags",
+    "column": "id",
+    "count": "1"
+   }
+  },
+  {
+   "from": {
+    "table": "orders",
+    "column": "user_id",
+    "count": "0..*"
+   },
+   "to": {
+    "table": "users",
+    "column": "id",
+    "count": "1"
+   }
+  },
+  {
+   "from": {
+    "table": "orders",
+    "column": "address_id",
+    "count": "0..*"
+   },
+   "to": {
+    "table": "addresses",
+    "column": "id",
+    "count": "1"
+   }
+  },
+  {
+   "from": {
+    "table": "order_items",
+    "column": "order_id",
+    "count": "0..*"
+   },
+   "to": {
+    "table": "orders",
+    "column": "id",
+    "count": "1"
+   }
+  },
+  {
+   "from": {
+    "table": "order_items",
+    "column": "product_id",
+    "count": "0..*"
+   },
+   "to": {
+    "table": "products",
+    "column": "id",
+    "count": "1"
+   }
+  },
+  {
+   "from": {
+    "table": "payments",
+    "column": "order_id",
+    "count": "0..*"
+   },
+   "to": {
+    "table": "orders",
+    "column": "id",
+    "count": "1"
+   }
+  },
+  {
+   "from": {
+    "table": "payments",
+    "column": "user_id",
+    "count": "0..*"
+   },
+   "to": {
+    "table": "users",
+    "column": "id",
+    "count": "1"
+   }
+  },
+  {
+   "from": {
+    "table": "refunds",
+    "column": "payment_id",
+    "count": "0..*"
+   },
+   "to": {
+    "table": "payments",
+    "column": "id",
+    "count": "1"
+   }
+  },
+  {
+   "from": {
+    "table": "refunds",
+    "column": "order_item_id",
+    "count": "0..*"
+   },
+   "to": {
+    "table": "order_items",
+    "column": "id",
+    "count": "1"
+   }
+  },
+  {
+   "from": {
+    "table": "shipments",
+    "column": "order_id",
+    "count": "0..*"
+   },
+   "to": {
+    "table": "orders",
+    "column": "id",
+    "count": "1"
+   }
+  },
+  {
+   "from": {
+    "table": "shipments",
+    "column": "address_id",
+    "count": "0..*"
+   },
+   "to": {
+    "table": "addresses",
+    "column": "id",
+    "count": "1"
+   }
+  },
+  {
+   "from": {
+    "table": "reviews",
+    "column": "user_id",
+    "count": "0..*"
+   },
+   "to": {
+    "table": "users",
+    "column": "id",
+    "count": "1"
+   }
+  },
+  {
+   "from": {
+    "table": "reviews",
+    "column": "product_id",
+    "count": "0..*"
+   },
+   "to": {
+    "table": "products",
+    "column": "id",
+    "count": "1"
+   }
+  },
+  {
+   "from": {
+    "table": "reviews",
+    "column": "order_item_id",
+    "count": "0..*"
+   },
+   "to": {
+    "table": "order_items",
+    "column": "id",
+    "count": "1"
+   }
+  },
+  {
+   "from": {
+    "table": "review_votes",
+    "column": "review_id",
+    "count": "0..*"
+   },
+   "to": {
+    "table": "reviews",
+    "column": "id",
+    "count": "1"
+   }
+  },
+  {
+   "from": {
+    "table": "review_votes",
+    "column": "user_id",
+    "count": "0..*"
+   },
+   "to": {
+    "table": "users",
+    "column": "id",
+    "count": "1"
+   }
+  },
+  {
+   "from": {
+    "table": "carts",
+    "column": "user_id",
+    "count": "0..*"
+   },
+   "to": {
+    "table": "users",
+    "column": "id",
+    "count": "1"
+   }
+  },
+  {
+   "from": {
+    "table": "cart_items",
+    "column": "cart_id",
+    "count": "0..*"
+   },
+   "to": {
+    "table": "carts",
+    "column": "id",
+    "count": "1"
+   }
+  },
+  {
+   "from": {
+    "table": "cart_items",
+    "column": "product_id",
+    "count": "0..*"
+   },
+   "to": {
+    "table": "products",
+    "column": "id",
+    "count": "1"
+   }
+  },
+  {
+   "from": {
+    "table": "coupon_uses",
+    "column": "coupon_id",
+    "count": "0..*"
+   },
+   "to": {
+    "table": "coupons",
+    "column": "id",
+    "count": "1"
+   }
+  },
+  {
+   "from": {
+    "table": "coupon_uses",
+    "column": "order_id",
+    "count": "0..*"
+   },
+   "to": {
+    "table": "orders",
+    "column": "id",
+    "count": "1"
+   }
+  },
+  {
+   "from": {
+    "table": "coupon_uses",
+    "column": "user_id",
+    "count": "0..*"
+   },
+   "to": {
+    "table": "users",
+    "column": "id",
+    "count": "1"
+   }
+  },
+  {
+   "from": {
+    "table": "wishlists",
+    "column": "user_id",
+    "count": "0..*"
+   },
+   "to": {
+    "table": "users",
+    "column": "id",
+    "count": "1"
+   }
+  },
+  {
+   "from": {
+    "table": "wishlists",
+    "column": "product_id",
+    "count": "0..*"
+   },
+   "to": {
+    "table": "products",
+    "column": "id",
+    "count": "1"
+   }
+  },
+  {
+   "from": {
+    "table": "sellers",
+    "column": "user_id",
+    "count": "0..*"
+   },
+   "to": {
+    "table": "users",
+    "column": "id",
+    "count": "1"
+   }
+  },
+  {
+   "from": {
+    "table": "listings",
+    "column": "seller_id",
+    "count": "0..*"
+   },
+   "to": {
+    "table": "sellers",
+    "column": "id",
+    "count": "1"
+   }
+  },
+  {
+   "from": {
+    "table": "listings",
+    "column": "product_id",
+    "count": "0..*"
+   },
+   "to": {
+    "table": "products",
+    "column": "id",
+    "count": "1"
+   }
+  }
+ ]
+}

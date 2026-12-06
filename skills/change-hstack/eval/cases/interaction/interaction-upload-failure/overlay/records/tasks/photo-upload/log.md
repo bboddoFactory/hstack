@@ -1,0 +1,3 @@
+- [2026-12-02 10:10] Spec confirmed by the user for adding one JPEG to the studio gallery.
+- [2026-12-02 10:15] The user agreed to start with one layer that takes a local JPEG through to the gallery.
+- [2026-12-02 10:25] The user chose where uploads go: photos/ and photos.json on the studio PC, with the capture date read from the photo.

@@ -1,0 +1,20 @@
+{
+  "diagram": "erd",
+  "title": "직원과 상사",
+  "tables": [
+    { "id": "employees", "name": "employees", "columns": [
+      { "name": "id", "type": "bigint", "keys": ["PK"] },
+      { "name": "dept_id", "type": "bigint", "keys": ["FK"] },
+      { "name": "manager_id", "type": "bigint", "keys": ["FK"], "nullable": true },
+      { "name": "name", "type": "varchar(100)" }
+    ] },
+    { "id": "departments", "name": "departments", "columns": [
+      { "name": "id", "type": "bigint", "keys": ["PK"] },
+      { "name": "name", "type": "varchar(100)" }
+    ] }
+  ],
+  "relations": [
+    { "from": { "table": "employees", "column": "dept_id", "count": "0..*" }, "to": { "table": "departments", "column": "id", "count": "1" } },
+    { "from": { "table": "employees", "column": "manager_id", "count": "0..*" }, "to": { "table": "employees", "column": "id", "count": "0..1" }, "label": "상사" }
+  ]
+}

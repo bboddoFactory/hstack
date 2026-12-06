@@ -1,0 +1,34 @@
+{
+  "diagram": "sequence",
+  "title": "사람 배지",
+  "participants": [
+    {
+      "id": "u",
+      "name": "사용자",
+      "role": "person",
+      "change": "new"
+    },
+    {
+      "id": "a",
+      "name": "앱"
+    },
+    {
+      "id": "s",
+      "name": "기록",
+      "role": "store",
+      "change": "new"
+    }
+  ],
+  "messages": [
+    {
+      "from": "u",
+      "to": "a",
+      "label": "요청"
+    },
+    {
+      "from": "a",
+      "to": "s",
+      "label": "저장"
+    }
+  ]
+}

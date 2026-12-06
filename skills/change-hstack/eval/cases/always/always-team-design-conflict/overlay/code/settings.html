@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="ko">
+<meta charset="utf-8">
+<title>작업실 설정</title>
+<h1>작업실 설정</h1>
+<form id="settings">
+  <label>작업실 이름 <input name="studio" required></label>
+  <button>저장</button>
+</form>
+<p id="result" role="status"></p>
+<script>
+  const form = document.querySelector('#settings');
+  const input = form.elements.studio;
+  input.value = localStorage.getItem('studioName') ?? '';
+  form.addEventListener('submit', event => {
+    event.preventDefault();
+    localStorage.setItem('studioName', input.value);
+    document.querySelector('#result').textContent = '저장했습니다.';
+  });
+</script>

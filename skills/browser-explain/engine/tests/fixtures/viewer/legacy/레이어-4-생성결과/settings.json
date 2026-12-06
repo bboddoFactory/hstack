@@ -1,0 +1,45 @@
+{
+  "diagram": "data-flow",
+  "title": "MacMic 설정 읽기와 쓰기",
+  "nodes": [
+    {
+      "id": "user",
+      "role": "subject",
+      "name": "사용자"
+    },
+    {
+      "id": "settings",
+      "role": "process",
+      "name": "입력 방식 설정",
+      "number": "4.0"
+    },
+    {
+      "id": "store",
+      "role": "store",
+      "name": "설정 저장소",
+      "number": "D1"
+    }
+  ],
+  "edges": [
+    {
+      "from": "user",
+      "to": "settings",
+      "label": "선택한 입력 방식"
+    },
+    {
+      "from": "settings",
+      "to": "user",
+      "label": "화면에 표시할 입력 방식"
+    },
+    {
+      "from": "settings",
+      "to": "store",
+      "label": "저장할 설정값"
+    },
+    {
+      "from": "store",
+      "to": "settings",
+      "label": "저장된 설정값"
+    }
+  ]
+}

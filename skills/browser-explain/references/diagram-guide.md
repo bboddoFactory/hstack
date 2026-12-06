@@ -1,60 +1,60 @@
-# 질문에 맞는 그림과 의미 점검
+# Choose a diagram and check its meaning
 
-## 무엇을 보여 주려는가
+## What the user wants to see
 
-| 사용자가 확인하려는 것 | 먼저 고려할 표현 | 확인할 핵심 |
+| What the user wants to check | Form to consider first | What to check |
 |---|---|---|
-| 어떤 조건에서 어느 길로 진행하는가 | 흐름도 | 조건별 분기·합류·반복·종료가 실제 선으로 연결되는가 |
-| 누가 누구에게 언제 요청하고 응답하는가 | 시퀀스 다이어그램 | 참여자와 시간 순서, 호출 상대와 응답 상대, 조건이 다른 경로 |
-| 어느 상태에서 어떤 사건으로 바뀌는가 | 상태 전이도 | 상태와 동작을 구분하고 사건·전환 조건을 적었는가 |
-| 누가 어느 책임을 맡고 서로 의존하는가 | 구성도·책임 경계도. 위치가 중요하면 코드 지도를 함께 쓴다 | 실제 대상과 책임, 경계와 연결의 뜻이 분명하며 시간 순서처럼 보이지 않는가 |
-| 어떤 데이터가 어디에서 와서 어디에 남는가 | 데이터 흐름도·테이블 관계도 | 데이터의 출처·변환·저장·관계가 호출 순서와 구분되는가 |
-| 설계안이 무엇을 어떻게 바꾸는가, 후보가 어떻게 다른가 | 아래 「설계안을 보여 줄 때」 | 바뀌는 가장 높은 수준에서 시작하고, 후보의 차이를 그 차이가 드러나는 그림 위에 얹었는가 |
-| 코드를 고치면 처리 흐름이 어떻게 달라지는가 | 고치기 전·후의 짧은 의사 코드나 흐름도를 나란히 | 실제 이름과 책임을 표시하고 같은 조건에서 바뀌는 연결을 비교하는가 |
+| Which path runs under which condition | Flowchart | Lines connect the branches, joins, loops, and exits for each condition |
+| Who asks whom for what, and when the answer comes | Sequence diagram | Participants, time order, who calls and answers, and paths that differ by condition |
+| Which event moves something from one state to another | State transition diagram | States and actions are distinct, and events and transition conditions are named |
+| Who is responsible for what, and who depends on whom | Structure or responsibility boundary diagram. Add a code map if location matters | Make the actual parts, responsibilities, boundaries, and connections clear. The structure should read as structure, without suggesting a time sequence |
+| Where data comes from and where it ends up | Data flow diagram or table relationship diagram | Data sources, transformations, storage, and relationships are distinguishable from call order |
+| What a design changes and how, or how candidates differ | [Show a design](#show-a-design) below | Start at the highest level that changes and mark the differences on the diagram that reveals them |
+| How changing the code changes the flow | Short pseudocode or flowcharts side by side, before and after | Name the actual parts and responsibilities. Compare the changed connections under the same conditions |
 
-위 표는 선택 기준의 시작점이다. 사용자가 익숙한 그림 이름을 말했을 때도 실제 질문을 해석해 고른다.
+Use the table as a starting point. Even when the user names a familiar diagram type, choose based on what they are asking.
 
-## 설계안을 보여 줄 때
+## Show a design
 
-- **C4 순서로, 바뀌는 가장 높은 수준에서 시작한다.** System Context(만드는 것의 경계와 바깥) → Container(따로 실행되는 것과 저장소, 추가·변경·삭제 표시) → 바뀌는 곳의 Component → Sequence. 바뀌는 곳까지만 확대한다. 작은 변경은 Component부터 시작할 수 있다. container 사이를 오가는 데이터는 모양과 읽는 쪽을 함께 적는다. (흔한 관행: [C4 model](https://c4model.com), Simon Brown)
-- **정상 흐름을 먼저, 후보는 갈리는 곳에서만** 보여 준다.
-- **후보의 차이는 그 차이가 드러나는 그림 위에 얹는다.** 표는 보조로만 쓴다.
-  - 실행 중 동작이 다르면 sequence 안의 "후보" 상자로 묶는다. UML의 `alt`를 빌리되 이름은 "후보"로 해 실행 중 분기와 구분한다. 공통 메시지는 한 번만 그리고, 갈리는 메시지만 상자의 칸마다 후보 하나로 둔다.
-  - 바꿀 때 비용이 다르면 구조도(ERD 등) 위에 흔히 생길 같은 변경 하나를 후보마다 얹고, 같이 고칠 곳(migration, SQL이 있는 코드 등)을 선으로 잇는다. 데이터가 쌓인 뒤 되돌리기 비싼 변경을 우선 고르고, 그 기능을 미리 만들지는 않는다.
-- **구조 그림에는 구조와 동작만** 그린다. 작업 단계(레이어)나 이력("L2 구현")을 상자로 그리지 않는다. 레이어가 구조 어디에 해당하는지는 해당 책임 옆 주석으로 단다. 실패 경로는 실패가 생기는 호출에서 갈라 그린다.
+- **Use C4 order, starting at the highest level that changes.** Start with System Context (the system boundary and what is outside it), then Container (independently running parts and data stores, with additions, changes, and removals marked), then Component for the parts that change, then Sequence. Go only as deep as the change. A small change can start at Component. For data that passes between containers, give its shape and name what reads it. (Common practice, Simon Brown's [C4 model](https://c4model.com).)
+- **Show the normal flow first. Show candidates only where they diverge.**
+- **Mark differences on the diagram that shows them.** Use tables as support.
+  - For differences in runtime behaviour, group the alternatives in a “Candidates” frame in the sequence. Borrow UML's `alt` notation and name the frame “Candidates” to distinguish it from a runtime branch. Draw common messages once. Use one part of the frame per candidate and draw only the messages that differ there.
+  - For differences in the cost of making a change, put the same likely change on each candidate's structure diagram (e.g. an ERD). Draw lines between the things that must change together, such as a migration and the code that contains SQL. Prefer a change that would be expensive to reverse once data accumulates. Leave the feature unbuilt.
+- **Draw structure and behaviour in a structure diagram.** Leave out boxes for work layers or history such as “L2 implementation”. To show where a layer fits, put a note beside the relevant responsibility. Branch a failure path from the call that fails.
 
-## 흐름도
+## Flowchart
 
-- “쿠폰이 유효한가?”와 같이 답에 따라 다음 행동이 달라지는 곳을 분기로 표시한다. 각 선에 조건을 붙인다.
-- 다음 쿠폰을 확인하는 반복선과 확인을 끝내는 경로를 모두 표시한다. 단계 번호를 참조하는 문장으로 선을 대신하지 않는다.
-- 쿠폰이 유효하지 않은 경우와 쿠폰 서비스에 접근하지 못한 경우처럼 결과가 달라지는 조건은 다른 경로로 드러낸다. 처리 정책을 아직 정하지 않았다면 그 지점만 미정으로 표시한다.
-- 각 노드는 알아볼 수 있는 행동 또는 판단 하나를 뜻한다. 긴 명세 문단을 상자로 감싸고 아래 화살표를 붙인 것은 관계를 그린 것과 다르다.
-- 실행 중 조건에 따라 갈라지는 경로와 설계에서 고를 두 후보를 구별한다. 설계 후보를 앱이 매번 묻는 실행 단계로 그리지 않는다.
+- Mark a branch where the answer changes the next action, as in “Is the coupon valid?” Label each line with its condition.
+- Show both the loop to check the next coupon and the path that ends the check. Draw the lines instead of referring to a step number in text.
+- Give different outcomes different paths, such as an invalid coupon and a coupon service that cannot be reached. If the handling policy is undecided, mark only that point as open.
+- Give each node one recognisable action or decision. Boxes containing long spec paragraphs with arrows below them do not show the relationships.
+- Distinguish paths that branch at runtime from candidates the user will choose between during design. Do not draw that design choice as a step the app asks about every time.
 
-## 시퀀스 다이어그램
+## Sequence diagram
 
-- 시간은 위에서 아래로 흐른다. 참여자는 질문에 필요한 책임을 가진 주체이며, 메시지는 그 주체 사이를 오간다.
-- DB를 조회한 서버가 화면에 결과를 전달한다면, 질문의 수준에서 서버를 표시해 놓고 DB가 화면에 직접 응답하는 것처럼 생략하지 않는다. 데이터가 화면에 보인다는 개념만 설명할 때는 데이터 흐름도로 구분한다.
-- 요청·응답, 비동기 이벤트, 자기 안의 처리를 필요에 맞게 구분한다. 시간 초과는 응답이 없어서 호출자가 판단하는 경우가 있으므로, 응답을 받았다는 화살표로 무조건 그리지 않는다.
-- 선택 실행은 `opt`, 조건에 따른 대안은 `alt/else`, 반복은 `loop` 같은 의미로 표현할 수 있다. 그 도구를 사용하지 않더라도 경로가 서로 대안인지 연속 과정인지 알아볼 수 있어야 한다.
-- 색이나 작은 번호로 빈틈을 표시할 수 있다.
+- Time runs from top to bottom. Participants have the responsibilities that matter to the question, and messages pass between them.
+- If a server queries the DB and passes the result to the screen, keep the server in the diagram at that level of detail. The DB does not reply straight to the screen. Use a data flow diagram if the point is simply that the data appears on the screen.
+- Distinguish requests and replies, async events, and internal processing where needed. A caller can decide that a request timed out without receiving a reply. Do not always draw a reply arrow for a timeout.
+- You can show an optional action with `opt`, alternatives by condition with `alt/else`, and repetition with `loop`. Whatever the tool, make clear whether paths are alternatives or consecutive steps.
+- You can mark gaps with a colour or a small number.
 
-## 상태 전이도
+## State transition diagram
 
-- 무엇의 상태인지 주체를 이름 붙인다. 주문 상태와 배송 상태처럼 독립적으로 움직이는 대상은 구분한다.
-- 상자에는 상태를, 화살표에는 상태가 바뀌는 사건과 조건을 적는다. 단순한 작업 순서와 상태 변화를 섞지 않는다.
-- 실패와 취소가 어느 상태에서 가능한지, 그 뒤 상태와 데이터가 어떻게 되는지 중 현재 질문에 필요한 범위를 보여 준다. 미정인 재시도·보관 정책을 임의로 더하지 않는다.
+- Name what has the state. Keep independently changing subjects distinct, such as the order state and the delivery state.
+- Put states in boxes and the events and conditions that change them on arrows. Keep the order of actions distinct from state changes.
+- Show what the question calls for about which states allow failure or cancellation and what happens to the state and data afterward. Leave undecided retry and retention policies open.
 
-## 정보량과 표현 수준
+## How much to show
 
-“첫 화면에 핵심을, 필요할 때 세부를” 보여 주는 점진적 공개는 활용할 수 있는 설계 기법이다. 그러나 핵심 관계를 클릭 뒤에 숨기거나 불필요한 단계를 먼저 만드는 이유가 되지는 않는다. 한 장 전체를 비교해야 하는 질문이면 함께 보여 준다. 사용자의 장면이 다른 경우에는 탭이나 여러 그림이 도움이 될 수 있다.
+Progressive disclosure puts the essentials on the first screen and shows detail when needed. Keep the main relationship visible and leave out needless preliminary steps. Show everything together when the question calls for comparing the whole picture. Tabs or separate figures can help when the user's scenes differ.
 
-실제 SDK·기억 저장 위치의 차이가 판단 대상이면 그 이름과 짧은 뜻을 남긴다.
+If the decision turns on differences between actual SDKs or where memory is stored, keep the real names and give each a short meaning.
 
-## 참고 출처와 적용 범위
+## Sources and how to use them
 
-- [Mermaid 시퀀스 문서](https://mermaid.js.org/syntax/sequenceDiagram.html): 참여자·메시지·조건·반복의 표현과 문법. Mermaid가 아니어도 같은 관계의 의미를 보존하는 데 참고한다.
-- [Mermaid 흐름도 문서](https://mermaid.js.org/syntax/flowchart.html): 노드·연결선·방향·분기 표현. Mermaid 사용 자체를 강제하는 근거가 아니다.
-- [NN/g, Progressive Disclosure](https://www.nngroup.com/articles/progressive-disclosure/): 핵심과 부차 정보를 구분하는 흔한 설계 기법.
+- Use the sequence reference for participants, messages, conditions, loops, and syntax. The same relationships matter when using a different tool. [Mermaid sequence diagrams](https://mermaid.js.org/syntax/sequenceDiagram.html)
+- Use the flowchart reference for nodes, connections, direction, and branches. The tool remains a choice. [Mermaid flowcharts](https://mermaid.js.org/syntax/flowchart.html)
+- Progressive disclosure is a common technique for distinguishing core and secondary information. [NN/g, Progressive Disclosure](https://www.nngroup.com/articles/progressive-disclosure/)
 
-참고 문서는 필요할 때 해당 표현의 정확한 문법과 개념을 확인하는 데 사용한다. 이 스킬을 쓸 때마다 세 문서를 모두 읽거나 이론 설명을 사용자에게 반복하지 않는다.
+Consult the source you need to check the exact syntax or concept. There is no need to read all three sources each time or repeat the theory to the user.

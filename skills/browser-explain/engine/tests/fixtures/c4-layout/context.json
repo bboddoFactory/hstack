@@ -1,0 +1,104 @@
+{
+  "diagram": "system-context",
+  "title": "시스템 컨텍스트 확장",
+  "boundary": {
+    "id": "product",
+    "name": "브라우저 MCP 서버의 책임 범위"
+  },
+  "nodes": [
+    {
+      "id": "server",
+      "role": "system",
+      "name": "브라우저 MCP 서버",
+      "description": [
+        "작업별 책·페이지 생성과 보관",
+        "그림 엔진 내장 · 브라우저 열람 제공"
+      ],
+      "technology": "로컬 서버"
+    },
+    {
+      "id": "agent",
+      "role": "external",
+      "name": "에이전트",
+      "description": [
+        "책·페이지 생성 및 수정 요청",
+        "그림의 의미 데이터를 전달"
+      ]
+    },
+    {
+      "id": "reader",
+      "role": "person",
+      "name": "사용자",
+      "description": [
+        "브라우저에서 책을 읽음",
+        "이전 페이지와 그림을 탐색"
+      ]
+    },
+    {
+      "id": "external0",
+      "role": "external",
+      "name": "처리기 external0",
+      "description": [
+        "요청을 받아 결과를 전달"
+      ]
+    },
+    {
+      "id": "external1",
+      "role": "external",
+      "name": "처리기 external1",
+      "description": [
+        "요청을 받아 결과를 전달"
+      ]
+    },
+    {
+      "id": "external2",
+      "role": "external",
+      "name": "처리기 external2",
+      "description": [
+        "요청을 받아 결과를 전달"
+      ]
+    }
+  ],
+  "edges": [
+    {
+      "from": "agent",
+      "to": "server",
+      "label": "MCP · 책·페이지 생성/수정 요청",
+      "result": {
+        "label": "MCP · 결과·책 URL 또는 오류"
+      }
+    },
+    {
+      "from": "reader",
+      "to": "server",
+      "label": "HTTP · 책 열람 요청",
+      "result": {
+        "label": "HTTP · 설명과 그림이 담긴 페이지"
+      }
+    },
+    {
+      "from": "server",
+      "to": "external0",
+      "label": "조회 요청 0",
+      "result": {
+        "label": "조회 결과 0"
+      }
+    },
+    {
+      "from": "server",
+      "to": "external1",
+      "label": "조회 요청 1",
+      "result": {
+        "label": "조회 결과 1"
+      }
+    },
+    {
+      "from": "server",
+      "to": "external2",
+      "label": "조회 요청 2",
+      "result": {
+        "label": "조회 결과 2"
+      }
+    }
+  ]
+}

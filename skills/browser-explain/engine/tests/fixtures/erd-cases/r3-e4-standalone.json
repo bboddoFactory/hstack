@@ -1,0 +1,256 @@
+{
+ "diagram": "erd",
+ "title": "독립 테이블 8개",
+ "tables": [
+  {
+   "id": "users",
+   "name": "users",
+   "columns": [
+    {
+     "name": "id",
+     "type": "bigint",
+     "keys": [
+      "PK"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "orders",
+   "name": "orders",
+   "columns": [
+    {
+     "name": "id",
+     "type": "bigint",
+     "keys": [
+      "PK"
+     ]
+    },
+    {
+     "name": "user_id",
+     "type": "bigint",
+     "keys": [
+      "FK"
+     ],
+     "nullable": false
+    }
+   ]
+  },
+  {
+   "id": "items",
+   "name": "order_items",
+   "columns": [
+    {
+     "name": "id",
+     "type": "bigint",
+     "keys": [
+      "PK"
+     ]
+    },
+    {
+     "name": "order_id",
+     "type": "bigint",
+     "keys": [
+      "FK"
+     ],
+     "nullable": false
+    }
+   ]
+  },
+  {
+   "id": "pay",
+   "name": "payments",
+   "columns": [
+    {
+     "name": "id",
+     "type": "bigint",
+     "keys": [
+      "PK"
+     ]
+    },
+    {
+     "name": "order_id",
+     "type": "bigint",
+     "keys": [
+      "FK"
+     ],
+     "nullable": false
+    }
+   ]
+  },
+  {
+   "id": "settings",
+   "name": "settings",
+   "columns": [
+    {
+     "name": "id",
+     "type": "bigint",
+     "keys": [
+      "PK"
+     ]
+    },
+    {
+     "name": "value",
+     "type": "text"
+    }
+   ]
+  },
+  {
+   "id": "migrations",
+   "name": "migrations",
+   "columns": [
+    {
+     "name": "id",
+     "type": "bigint",
+     "keys": [
+      "PK"
+     ]
+    },
+    {
+     "name": "value",
+     "type": "text"
+    }
+   ]
+  },
+  {
+   "id": "feature_flags",
+   "name": "feature_flags",
+   "columns": [
+    {
+     "name": "id",
+     "type": "bigint",
+     "keys": [
+      "PK"
+     ]
+    },
+    {
+     "name": "value",
+     "type": "text"
+    }
+   ]
+  },
+  {
+   "id": "audit_log",
+   "name": "audit_log",
+   "columns": [
+    {
+     "name": "id",
+     "type": "bigint",
+     "keys": [
+      "PK"
+     ]
+    },
+    {
+     "name": "value",
+     "type": "text"
+    }
+   ]
+  },
+  {
+   "id": "jobs",
+   "name": "jobs",
+   "columns": [
+    {
+     "name": "id",
+     "type": "bigint",
+     "keys": [
+      "PK"
+     ]
+    },
+    {
+     "name": "value",
+     "type": "text"
+    }
+   ]
+  },
+  {
+   "id": "failed_jobs",
+   "name": "failed_jobs",
+   "columns": [
+    {
+     "name": "id",
+     "type": "bigint",
+     "keys": [
+      "PK"
+     ]
+    },
+    {
+     "name": "value",
+     "type": "text"
+    }
+   ]
+  },
+  {
+   "id": "cache",
+   "name": "cache",
+   "columns": [
+    {
+     "name": "id",
+     "type": "bigint",
+     "keys": [
+      "PK"
+     ]
+    },
+    {
+     "name": "value",
+     "type": "text"
+    }
+   ]
+  },
+  {
+   "id": "sessions",
+   "name": "sessions",
+   "columns": [
+    {
+     "name": "id",
+     "type": "bigint",
+     "keys": [
+      "PK"
+     ]
+    },
+    {
+     "name": "value",
+     "type": "text"
+    }
+   ]
+  }
+ ],
+ "relations": [
+  {
+   "from": {
+    "table": "orders",
+    "column": "user_id",
+    "count": "0..*"
+   },
+   "to": {
+    "table": "users",
+    "column": "id",
+    "count": "1"
+   }
+  },
+  {
+   "from": {
+    "table": "items",
+    "column": "order_id",
+    "count": "1..*"
+   },
+   "to": {
+    "table": "orders",
+    "column": "id",
+    "count": "1"
+   }
+  },
+  {
+   "from": {
+    "table": "pay",
+    "column": "order_id",
+    "count": "0..*"
+   },
+   "to": {
+    "table": "orders",
+    "column": "id",
+    "count": "1"
+   }
+  }
+ ]
+}

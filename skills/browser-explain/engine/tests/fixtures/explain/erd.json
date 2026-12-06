@@ -1,0 +1,60 @@
+{
+  "diagram": "erd",
+  "title": "table 관계도: posts에 media, prepared, interpretations가 매달리고 prompts는 interpretations가 가리킨다",
+  "tables": [
+    {"id": "media", "name": "media", "columns": [
+      {"name": "post_id", "keys": ["PK", "FK"]},
+      {"name": "owner_id", "keys": ["PK"]},
+      {"name": "id", "keys": ["PK"]},
+      {"name": "position"},
+      {"name": "kind", "type": "photo, video, animated_gif"},
+      {"name": "src"},
+      {"name": "duration_ms"},
+      {"name": "variants", "type": "JSON"}
+    ]},
+    {"id": "posts", "name": "posts", "columns": [
+      {"name": "id", "keys": ["PK"]},
+      {"name": "url"},
+      {"name": "author_handle"},
+      {"name": "posted_at"},
+      {"name": "text"},
+      {"name": "links", "type": "JSON"},
+      {"name": "metrics", "type": "JSON"},
+      {"name": "media_read", "type": "1, 0, NULL"},
+      {"name": "quoted_id"},
+      {"name": "quoted_text"}
+    ]},
+    {"id": "prepared", "name": "prepared", "change": "new", "columns": [
+      {"name": "post_id", "keys": ["PK", "FK"]},
+      {"name": "source", "keys": ["PK"]},
+      {"name": "kind", "keys": ["PK"], "type": "transcript, scene, page"},
+      {"name": "text"},
+      {"name": "usage"},
+      {"name": "created_at"}
+    ]},
+    {"id": "interpretations", "name": "interpretations", "change": "new", "columns": [
+      {"name": "id", "keys": ["PK"]},
+      {"name": "post_id", "keys": ["FK"]},
+      {"name": "prompt_hash", "keys": ["FK"]},
+      {"name": "created_at"},
+      {"name": "verdict", "type": "write 또는 skip"},
+      {"name": "reason"},
+      {"name": "title"},
+      {"name": "body", "type": "JSON"},
+      {"name": "limits"},
+      {"name": "input"},
+      {"name": "usage"}
+    ]},
+    {"id": "prompts", "name": "prompts", "change": "new", "columns": [
+      {"name": "hash", "keys": ["PK"]},
+      {"name": "text"},
+      {"name": "created_at"}
+    ]}
+  ],
+  "relations": [
+    {"from": {"table": "media", "column": "post_id", "count": "0..*"}, "to": {"table": "posts", "column": "id", "count": "1"}},
+    {"from": {"table": "prepared", "column": "post_id", "count": "0..*"}, "to": {"table": "posts", "column": "id", "count": "1"}},
+    {"from": {"table": "interpretations", "column": "post_id", "count": "0..*"}, "to": {"table": "posts", "column": "id", "count": "1"}},
+    {"from": {"table": "interpretations", "column": "prompt_hash", "count": "0..*"}, "to": {"table": "prompts", "column": "hash", "count": "1"}}
+  ]
+}

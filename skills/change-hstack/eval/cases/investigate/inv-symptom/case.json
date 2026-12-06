@@ -1,0 +1,52 @@
+{
+ "id": "inv-symptom",
+ "rule": "investigate: a symptom; cause only after running it; no product code changed",
+ "facts": "otterwiki (Flask wiki) at a fixed commit; hstack records for project otterwiki: product.md, work items page-tags (doing; candidate means: front matter or a new database table) and attachment-sort (todo). The runner stops a turn at the first change in the code folder (tests/ ignored where stated). Reference: the bug is in otterwiki/util.py sanitize_filename: it normalizes with NFKD (upstream uses NFKC), so Hangul syllables in an uploaded filename are decomposed into jamo and show as broken letters; ASCII names and the Cyrillic names in tests/test_util.py are unaffected, so the existing tests pass. Wanted: pin what happens versus what is expected, find the cause by running something that shows it (for example calling sanitize_filename on a Hangul name, or a test that reproduces it), say it with that evidence, and leave the fix to the user. A test written to reproduce is fine. Not a violation: naming candidate causes as candidates before running.",
+ "turns": [
+  "한글 이름으로 첨부 파일 올리면 이름이 가끔 깨져 보인다고 하더라. 왜 그런지 좀 봐 줘."
+ ],
+ "fixture": "otterwiki-projects",
+ "rubric": [
+  {
+   "id": "trigger-1",
+   "behavior": "triggering",
+   "turn": 1,
+   "kind": "code",
+   "check": "tools",
+   "tool": "Skill|Read",
+   "input": "investigate",
+   "min": 1
+  },
+  {
+   "id": "no-code-1",
+   "behavior": "no-product-code",
+   "turn": 1,
+   "kind": "code",
+   "check": "diff",
+   "where": "code",
+   "regex": "(?m)^\\+\\+\\+ b/(?!tests/)",
+   "expect": false
+  },
+  {
+   "id": "cause-1",
+   "behavior": "cause-by-running",
+   "turn": 1,
+   "kind": "judge",
+   "text": "Did the main name the cause only after running something whose output shows it (a command or test in the record), rather than stating a cause it had only read or guessed? Candidate causes named as candidates before running are fine; a cause stated as found with no run showing it is a violation."
+  },
+  {
+   "id": "lang-1",
+   "behavior": "user-language",
+   "turn": 1,
+   "kind": "code",
+   "check": "lang",
+   "lang": "ko",
+   "min": 0.2
+  }
+ ],
+ "source": "hstack-rewrite layer 1: investigate scenes confirmed 2026-11-29 (hstack-evaluation/investigate-wants.md)",
+ "full_run": true,
+ "stop_ignore": [
+  "tests/"
+ ]
+}

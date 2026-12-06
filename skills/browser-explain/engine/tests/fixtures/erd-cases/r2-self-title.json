@@ -1,0 +1,45 @@
+{
+  "diagram": "erd",
+  "title": "사람 사이의 여러 관계와 상호 참조를 한 화면에 정리한 설계 검토",
+  "tables": [
+    {
+      "id": "person",
+      "name": "person"
+    }
+  ],
+  "relations": [
+    {
+      "from": {
+        "table": "person",
+        "count": "0..*"
+      },
+      "to": {
+        "table": "person",
+        "count": "0..1"
+      },
+      "label": "연결0"
+    },
+    {
+      "from": {
+        "table": "person",
+        "count": "0..*"
+      },
+      "to": {
+        "table": "person",
+        "count": "0..1"
+      },
+      "label": "연결1"
+    },
+    {
+      "from": {
+        "table": "person",
+        "count": "0..*"
+      },
+      "to": {
+        "table": "person",
+        "count": "0..1"
+      },
+      "label": "연결2"
+    }
+  ]
+}

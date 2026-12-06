@@ -1,0 +1,63 @@
+{
+  "diagram": "flowchart",
+  "title": "판단으로 되돌아오는 두 반복선",
+  "lanes": [
+    {
+      "id": "A",
+      "name": "A"
+    }
+  ],
+  "steps": [
+    {
+      "id": "t",
+      "kind": "task",
+      "lane": "A",
+      "name": "준비"
+    },
+    {
+      "id": "d1",
+      "kind": "decision",
+      "lane": "A",
+      "name": "다음?"
+    },
+    {
+      "id": "d2",
+      "kind": "decision",
+      "lane": "A",
+      "name": "끝낼까?"
+    },
+    {
+      "id": "end",
+      "kind": "end",
+      "lane": "A",
+      "name": "끝"
+    }
+  ],
+  "edges": [
+    {
+      "from": "t",
+      "to": "d1"
+    },
+    {
+      "from": "d1",
+      "to": "t",
+      "label": "준비 수정"
+    },
+    {
+      "from": "d1",
+      "to": "d2",
+      "label": "다음"
+    },
+    {
+      "from": "d2",
+      "to": "d1",
+      "label": "앞 판단으로",
+      "change": "new"
+    },
+    {
+      "from": "d2",
+      "to": "end",
+      "label": "완료"
+    }
+  ]
+}

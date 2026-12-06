@@ -1,0 +1,46 @@
+{
+  "diagram": "sequence",
+  "title": "조각 안 자기 호출 배지",
+  "participants": [
+    {
+      "id": "a",
+      "name": "요청자"
+    },
+    {
+      "id": "b",
+      "name": "처리자"
+    },
+    {
+      "id": "c",
+      "name": "저장 담당"
+    }
+  ],
+  "messages": [
+    {
+      "from": "a",
+      "to": "b",
+      "label": "요청"
+    },
+    {
+      "kind": "loop",
+      "branches": [
+        {
+          "condition": "최대 3번",
+          "messages": [
+            {
+              "from": "b",
+              "to": "b",
+              "label": "임시 파일과 녹음 버퍼를 모두 정리하고 상태를 초기화",
+              "change": "new"
+            },
+            {
+              "from": "b",
+              "to": "c",
+              "label": "저장"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

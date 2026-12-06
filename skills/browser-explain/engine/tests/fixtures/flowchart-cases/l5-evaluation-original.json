@@ -1,0 +1,238 @@
+{
+ "diagram": "flowchart",
+ "title": "평가 한 번은 누가 어떤 순서로 하고, 어디서 고르나",
+ "lanes": [
+  {
+   "id": "u",
+   "name": "사용자"
+  },
+  {
+   "id": "m",
+   "name": "메인 (이 세션)"
+  },
+  {
+   "id": "r",
+   "name": "실행기 (스크립트)"
+  },
+  {
+   "id": "t",
+   "name": "시험 대상 (Opus·Sol)"
+  },
+  {
+   "id": "j",
+   "name": "판정자 둘"
+  }
+ ],
+ "steps": [
+  {
+   "id": "s",
+   "kind": "start",
+   "lane": "u",
+   "name": "지침을 고쳤다"
+  },
+  {
+   "id": "a",
+   "kind": "task",
+   "lane": "m",
+   "name": "평가 실행 지시 사례 파일 묶음으로",
+   "note": "? 갈림 2: 공개할까"
+  },
+  {
+   "id": "b",
+   "kind": "task",
+   "lane": "r",
+   "name": "세계·설정 깔기",
+   "note": "실행마다 새 격리 폴더"
+  },
+  {
+   "id": "c",
+   "kind": "task",
+   "lane": "r",
+   "name": "앞선 대화 보내기 출발점의 사용자 말",
+   "note": "? 갈림 1: 재활용"
+  },
+  {
+   "id": "d",
+   "kind": "task",
+   "lane": "t",
+   "name": "앞선 대화에 답함"
+  },
+  {
+   "id": "f",
+   "kind": "task",
+   "lane": "r",
+   "name": "사례의 말 보내기"
+  },
+  {
+   "id": "g",
+   "kind": "task",
+   "lane": "t",
+   "name": "답하고 도구 씀"
+  },
+  {
+   "id": "h",
+   "kind": "task",
+   "lane": "r",
+   "name": "원문 보존",
+   "note": "시도마다, 지우지 않음"
+  },
+  {
+   "id": "q",
+   "kind": "decision",
+   "lane": "r",
+   "name": "모두 돌았나?"
+  },
+  {
+   "id": "k",
+   "kind": "task",
+   "lane": "r",
+   "name": "판정 묶음 만들기",
+   "note": "조건 이름 가림"
+  },
+  {
+   "id": "p1",
+   "kind": "parallel",
+   "lane": "r"
+  },
+  {
+   "id": "j1",
+   "kind": "task",
+   "lane": "j",
+   "name": "Claude 쪽"
+  },
+  {
+   "id": "j2",
+   "kind": "task",
+   "lane": "j",
+   "name": "OpenAI 쪽"
+  },
+  {
+   "id": "p2",
+   "kind": "parallel",
+   "lane": "r"
+  },
+  {
+   "id": "l",
+   "kind": "task",
+   "lane": "r",
+   "name": "항목별 비교",
+   "note": "충족·위반·확인 불가"
+  },
+  {
+   "id": "q2",
+   "kind": "decision",
+   "lane": "r",
+   "name": "두 판정이 같나?"
+  },
+  {
+   "id": "x",
+   "kind": "task",
+   "lane": "u",
+   "name": "갈린 항목 판정",
+   "note": "? 갈림 3: 얼마나"
+  },
+  {
+   "id": "y",
+   "kind": "task",
+   "lane": "m",
+   "name": "규칙별 결과 보고",
+   "note": "pass^3 · 해석"
+  },
+  {
+   "id": "e",
+   "kind": "end",
+   "lane": "u",
+   "name": "뺄·고칠 후보 판단"
+  }
+ ],
+ "edges": [
+  {
+   "from": "s",
+   "to": "a"
+  },
+  {
+   "from": "a",
+   "to": "b"
+  },
+  {
+   "from": "b",
+   "to": "c"
+  },
+  {
+   "from": "c",
+   "to": "d"
+  },
+  {
+   "from": "d",
+   "to": "f"
+  },
+  {
+   "from": "f",
+   "to": "g"
+  },
+  {
+   "from": "g",
+   "to": "h"
+  },
+  {
+   "from": "h",
+   "to": "q"
+  },
+  {
+   "from": "q",
+   "to": "k",
+   "label": "다 돎"
+  },
+  {
+   "from": "q",
+   "to": "b",
+   "label": "켬/끔 × 두 도구 × 3회 남음"
+  },
+  {
+   "from": "k",
+   "to": "p1"
+  },
+  {
+   "from": "p1",
+   "to": "j1"
+  },
+  {
+   "from": "p1",
+   "to": "j2"
+  },
+  {
+   "from": "j1",
+   "to": "p2"
+  },
+  {
+   "from": "j2",
+   "to": "p2"
+  },
+  {
+   "from": "p2",
+   "to": "l"
+  },
+  {
+   "from": "l",
+   "to": "q2"
+  },
+  {
+   "from": "q2",
+   "to": "x",
+   "label": "갈림"
+  },
+  {
+   "from": "q2",
+   "to": "y",
+   "label": "같음"
+  },
+  {
+   "from": "x",
+   "to": "y"
+  },
+  {
+   "from": "y",
+   "to": "e"
+  }
+ ]
+}

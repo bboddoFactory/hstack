@@ -1,0 +1,108 @@
+{
+  "diagram": "sequence",
+  "title": "세 단계 중첩",
+  "participants": [
+    {
+      "id": "u",
+      "name": "사용자",
+      "role": "person"
+    },
+    {
+      "id": "a",
+      "name": "요청자"
+    },
+    {
+      "id": "b",
+      "name": "처리자"
+    },
+    {
+      "id": "c",
+      "name": "저장 담당"
+    },
+    {
+      "id": "x",
+      "name": "외부 결제",
+      "role": "external"
+    }
+  ],
+  "messages": [
+    {
+      "from": "u",
+      "to": "a",
+      "label": "결제 시작"
+    },
+    {
+      "kind": "loop",
+      "branches": [
+        {
+          "condition": "결제가 끝나거나 사용자가 취소할 때까지 매 5초마다 상태를 다시 확인한다",
+          "messages": [
+            {
+              "from": "a",
+              "to": "b",
+              "label": "상태 확인"
+            },
+            {
+              "kind": "alt",
+              "branches": [
+                {
+                  "condition": "결제 대행사가 승인 응답을 보냈고 금액이 주문 금액과 일치함",
+                  "messages": [
+                    {
+                      "kind": "opt",
+                      "branches": [
+                        {
+                          "condition": "영수증 메일 수신에 동의한 사용자이고 메일 주소가 확인됨",
+                          "messages": [
+                            {
+                              "from": "b",
+                              "to": "b",
+                              "label": "영수증 내용 만들기",
+                              "change": "changed"
+                            },
+                            {
+                              "kind": "note",
+                              "over": [
+                                "b"
+                              ],
+                              "text": "영수증 양식은 지난주에 바뀐 새 양식을 쓴다"
+                            },
+                            {
+                              "from": "b",
+                              "to": "x",
+                              "label": "메일 발송 요청",
+                              "kind": "async",
+                              "change": "new"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "from": "b",
+                      "to": "a",
+                      "label": "승인",
+                      "kind": "return"
+                    }
+                  ]
+                },
+                {
+                  "condition": "거절",
+                  "messages": [
+                    {
+                      "from": "b",
+                      "to": "a",
+                      "label": "거절 사유",
+                      "kind": "return",
+                      "change": "removed"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

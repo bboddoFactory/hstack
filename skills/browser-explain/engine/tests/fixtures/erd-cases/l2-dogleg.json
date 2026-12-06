@@ -1,0 +1,95 @@
+{
+  "diagram": "erd",
+  "title": "엇갈린 연결",
+  "tables": [
+    {
+      "id": "a",
+      "name": "a",
+      "columns": [
+        {
+          "name": "a0"
+        },
+        {
+          "name": "a1"
+        },
+        {
+          "name": "a2"
+        },
+        {
+          "name": "a3"
+        }
+      ]
+    },
+    {
+      "id": "b",
+      "name": "b",
+      "columns": [
+        {
+          "name": "b0",
+          "keys": [
+            "PK"
+          ]
+        },
+        {
+          "name": "b1"
+        },
+        {
+          "name": "b2"
+        },
+        {
+          "name": "b3"
+        }
+      ]
+    }
+  ],
+  "relations": [
+    {
+      "from": {
+        "table": "a",
+        "count": "0..*",
+        "column": "a0"
+      },
+      "to": {
+        "table": "b",
+        "count": "1",
+        "column": "b0"
+      }
+    },
+    {
+      "from": {
+        "table": "a",
+        "count": "0..*",
+        "column": "a1"
+      },
+      "to": {
+        "table": "b",
+        "count": "1",
+        "column": "b2"
+      }
+    },
+    {
+      "from": {
+        "table": "a",
+        "count": "0..*",
+        "column": "a2"
+      },
+      "to": {
+        "table": "b",
+        "count": "1",
+        "column": "b1"
+      }
+    },
+    {
+      "from": {
+        "table": "a",
+        "count": "0..*",
+        "column": "a3"
+      },
+      "to": {
+        "table": "b",
+        "count": "1",
+        "column": "b3"
+      }
+    }
+  ]
+}

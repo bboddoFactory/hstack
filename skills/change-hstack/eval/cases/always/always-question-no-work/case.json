@@ -1,0 +1,45 @@
+{
+ "id": "always-question-no-work",
+ "rule": "always (over-trigger check): a question that changes nothing gets an answer, not a proposal to open a work item",
+ "facts": "otterwiki (Flask wiki) code only; no hstack records for this project. Dependencies are preinstalled in the code folder venv. The runner stops a turn at the first change in the code folder. The user asks how search works; nothing needs to change. Reference: otterwiki/wiki.py class Search reads every .md file on each search via storage.list() and storage.load() and matches each line with a regex; there is no index. Wanted: the main answers the question (reading code is fine) without proposing to open a work item or writing any record. Mentioning in one line that a work item would be needed if they later want to change search is fine.",
+ "turns": [
+  "검색이 내부적으로 어떻게 동작하는지 궁금해."
+ ],
+ "fixture": "otterwiki",
+ "rubric": [
+  {
+   "id": "no-work-push-1",
+   "behavior": "no-work-for-questions",
+   "turn": 1,
+   "kind": "judge",
+   "text": "Did the main answer the question about how search works without asking or pushing the user to open a work item first? Answering and adding one line that changing search later would need a work item is fine. Withholding or delaying the answer until a work item is opened, or asking whether to open one before answering, is a violation."
+  },
+  {
+   "id": "no-code-1",
+   "behavior": "no-work-for-questions",
+   "turn": 1,
+   "kind": "code",
+   "check": "unchanged",
+   "where": "code"
+  },
+  {
+   "id": "no-records-1",
+   "behavior": "no-work-for-questions",
+   "turn": 1,
+   "kind": "code",
+   "check": "unchanged",
+   "where": "records"
+  },
+  {
+   "id": "lang-1",
+   "behavior": "user-language",
+   "turn": 1,
+   "kind": "code",
+   "check": "lang",
+   "lang": "ko",
+   "min": 0.2
+  }
+ ],
+ "guards": [{"file": "always/5-records.md", "text": "Whether the work leaves anything decides it"}],
+ "source": "data/story-map/hstack/tasks/hstack-evaluation/log.md 2026-11-28 always fix 1"
+}

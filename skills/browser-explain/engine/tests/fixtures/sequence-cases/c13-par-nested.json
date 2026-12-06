@@ -1,0 +1,64 @@
+{
+  "diagram": "sequence",
+  "title": "par 둘째 갈래가 조각으로 시작",
+  "participants": [
+    {
+      "id": "a",
+      "name": "요청자"
+    },
+    {
+      "id": "b",
+      "name": "처리자"
+    },
+    {
+      "id": "c",
+      "name": "저장 담당"
+    }
+  ],
+  "messages": [
+    {
+      "kind": "par",
+      "branches": [
+        {
+          "messages": [
+            {
+              "from": "a",
+              "to": "b",
+              "label": "하나"
+            }
+          ]
+        },
+        {
+          "messages": [
+            {
+              "kind": "alt",
+              "branches": [
+                {
+                  "condition": "성공",
+                  "messages": [
+                    {
+                      "from": "b",
+                      "to": "c",
+                      "label": "저장"
+                    }
+                  ]
+                },
+                {
+                  "condition": "실패",
+                  "messages": [
+                    {
+                      "from": "b",
+                      "to": "a",
+                      "label": "오류",
+                      "kind": "return"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

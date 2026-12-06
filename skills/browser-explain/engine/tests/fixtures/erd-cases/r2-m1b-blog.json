@@ -1,0 +1,152 @@
+{
+ "diagram": "erd",
+ "title": "블로그",
+ "tables": [
+  {
+   "id": "orgs",
+   "name": "orgs",
+   "columns": [
+    {
+     "name": "id",
+     "type": "bigint",
+     "keys": [
+      "PK"
+     ]
+    },
+    {
+     "name": "name",
+     "type": "bigint"
+    }
+   ]
+  },
+  {
+   "id": "users",
+   "name": "users",
+   "columns": [
+    {
+     "name": "id",
+     "type": "bigint",
+     "keys": [
+      "PK"
+     ]
+    },
+    {
+     "name": "org_id",
+     "type": "bigint",
+     "keys": [
+      "FK"
+     ]
+    },
+    {
+     "name": "email",
+     "type": "bigint"
+    }
+   ]
+  },
+  {
+   "id": "posts",
+   "name": "posts",
+   "columns": [
+    {
+     "name": "id",
+     "type": "bigint",
+     "keys": [
+      "PK"
+     ]
+    },
+    {
+     "name": "user_id",
+     "type": "bigint",
+     "keys": [
+      "FK"
+     ]
+    },
+    {
+     "name": "title",
+     "type": "bigint"
+    }
+   ]
+  },
+  {
+   "id": "comments",
+   "name": "comments",
+   "columns": [
+    {
+     "name": "id",
+     "type": "bigint",
+     "keys": [
+      "PK"
+     ]
+    },
+    {
+     "name": "user_id",
+     "type": "bigint",
+     "keys": [
+      "FK"
+     ]
+    },
+    {
+     "name": "post_id",
+     "type": "bigint",
+     "keys": [
+      "FK"
+     ]
+    },
+    {
+     "name": "body",
+     "type": "bigint"
+    }
+   ]
+  }
+ ],
+ "relations": [
+  {
+   "from": {
+    "table": "users",
+    "column": "org_id",
+    "count": "0..*"
+   },
+   "to": {
+    "table": "orgs",
+    "column": "id",
+    "count": "1"
+   }
+  },
+  {
+   "from": {
+    "table": "posts",
+    "column": "user_id",
+    "count": "0..*"
+   },
+   "to": {
+    "table": "users",
+    "column": "id",
+    "count": "1"
+   }
+  },
+  {
+   "from": {
+    "table": "comments",
+    "column": "user_id",
+    "count": "0..*"
+   },
+   "to": {
+    "table": "users",
+    "column": "id",
+    "count": "1"
+   }
+  },
+  {
+   "from": {
+    "table": "comments",
+    "column": "post_id",
+    "count": "0..*"
+   },
+   "to": {
+    "table": "posts",
+    "column": "id",
+    "count": "1"
+   }
+  }
+ ]
+}

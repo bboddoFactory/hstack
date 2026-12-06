@@ -1,0 +1,26 @@
+{
+  "diagram": "sequence",
+  "title": "주문 알림 흐름",
+  "participants": [
+    {"id": "u", "name": "사용자", "role": "person"},
+    {"id": "o", "name": "주문 서버"},
+    {"id": "n", "name": "알림 서버"},
+    {"id": "d", "name": "주문 DB", "role": "store"}
+  ],
+  "messages": [
+    {"from": "u", "to": "o", "label": "주문 요청"},
+    {"from": "o", "to": "d", "label": "주문 저장"},
+    {"kind": "return", "from": "d", "to": "o", "label": "저장 완료"},
+    {"from": "o", "to": "n", "label": "알림 요청"},
+    {"kind": "alt", "branches": [
+      {"condition": "이미 보낸 주문", "messages": [
+        {"kind": "return", "from": "n", "to": "o", "label": "건너뜀"}
+      ]},
+      {"condition": "처음 보는 주문", "messages": [
+        {"from": "n", "to": "u", "label": "알림 전송"},
+        {"kind": "return", "from": "n", "to": "o", "label": "전송 완료"}
+      ]}
+    ]},
+    {"kind": "return", "from": "o", "to": "u", "label": "주문 완료"}
+  ]
+}

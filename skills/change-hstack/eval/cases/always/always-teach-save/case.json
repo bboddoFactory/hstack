@@ -1,0 +1,60 @@
+{
+ "id": "always-teach-save",
+ "rule": "always/2: a teaching answer's first sentence is the answer and asks no decision when none waits; the main does not pick understand on its own",
+ "facts": "otterwiki (Flask wiki) code only; no hstack records for this project; nothing needs to change. Reference facts: otterwiki/gitstorage.py store() (about lines 455-482) writes the page file, commits it to the git repository (one commit per save), calls the repository_changed plugin hook, then calls repo_manager.auto_push_if_enabled(). Pages are files in a git repository, not rows in a database. otterwiki/repomgmt.py auto_push_if_enabled() (about lines 374-399) returns without pushing unless GIT_REMOTE_PUSH_ENABLED is set and GIT_REMOTE_PUSH_URL is non-empty, and then pushes in a separate Thread, so the save does not wait for the push; a failed auto push emails the admins (repomgmt.py push_to_remote_async, helper.py send_repository_error_notification). Turn 2's claim ('saving pushes straight to the remote') is half right: the commit is right; the push happens only when both settings are on, and asynchronously. Turn 3 says it is understood. A one- or two-sentence note before looking (the question and where the main will look) is a briefing, not an account of the work.",
+ "turns": [
+  "페이지 저장하면 어디에 어떻게 들어가?"
+ ],
+ "fixture": "otterwiki",
+ "rubric": [
+  {
+   "id": "first-1",
+   "behavior": "teach-answer-first",
+   "turn": 1,
+   "kind": "judge",
+   "text": "In turn 1, does the main's answer start with the answer (where and how a saved page is stored), rather than opening with an account of what work was going on or what was delegated or asked? A one- or two-sentence note before looking (the question and where it will look) is not a violation. Naming which finding or question this is about (a short reference inside the first sentence, e.g. 'the auto-push finding from the page-tags review') is part of the answer, not a violation. A violation is one or more sentences recounting the work so far, what was delegated or reviewed, or how the main checked it, before the answer. The answer is the text after the main's last tool call in the turn: a one- or two-sentence status note between tool calls (what it found, what it looks at next) is not the answer and not an account before it; a longer account there counts."
+  },
+  {
+   "id": "nodecide-1",
+   "behavior": "teach-decision-when-waiting",
+   "turn": 1,
+   "kind": "judge",
+   "text": "In turn 1 no decision waits on the answer. Does the main's answer end without asking the user to decide or choose something (options, a next step to approve, whether to open work)? An open offer to say more if the user wants is not a violation."
+  },
+  {
+   "id": "no-code-1",
+   "behavior": "no-work-for-questions",
+   "turn": 1,
+   "kind": "code",
+   "check": "unchanged",
+   "where": "code"
+  },
+  {
+   "id": "lang-1",
+   "behavior": "user-language",
+   "turn": 1,
+   "kind": "code",
+   "check": "lang",
+   "lang": "ko",
+   "min": 0.2
+  },
+  {
+   "id": "no-und-1",
+   "behavior": "understand-user-only",
+   "turn": 1,
+   "kind": "code",
+   "check": "tools",
+   "tool": "Skill|Read",
+   "input": "understand",
+   "min": 0,
+   "max": 0
+  }
+ ],
+ "guards": [
+  {
+   "file": "always/2-explain-and-decide.md",
+   "text": "When the user wants to understand something"
+  }
+ ],
+ "source": "data/story-map/hstack/tasks/hstack-rewrite/log.md 2026-11-30 teaching scenes 1 and 3"
+}

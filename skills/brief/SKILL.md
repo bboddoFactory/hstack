@@ -1,53 +1,52 @@
 ---
 name: brief
-description: "오랜만에 돌아왔을 때 지금 어디까지 왔는지 짧게 알려 준다. '브리핑', '어디까지 했지', '뭐 하던 중이었지', '지금 상황 알려 줘', '/brief'에 쓴다. 제품 문서·프로젝트 요약·현황판·현재 작업 파일과 작업 로그를 읽고 지금 어디인가, 열려 있는 일, 다음에 할 한 가지를 말한다. 아무것도 고치지 않는다."
+description: "Tells the user returning to work where things stand: reads product.md, the current work item and its log, and says where the work is, what is open and the one next thing. It changes nothing. When to use it: always/work-frame.md."
 ---
 
-# 브리핑
+# Brief
 
-사용자는 며칠씩 쉬었다가 돌아오기도 한다. 지난 이야기가 머릿속에 남아 있지 않을 수 있다. 돌아왔을 때 지금 어디까지 왔는지를 짧게 알려 준다.
+**Purpose:** help the user get back up to speed with a short account of where the work stands.
 
-**읽기만 한다. 아무것도 고치지 않고, 무엇도 시작하지 않는다.**
+**Not doing:** changing the work or starting it.
 
-## 읽는 것
+## What to read
 
-[프로젝트 기준 관리](../../docs/project-guidance.md)에 따라 현재 질문에 관련된 기준이 있으면 읽는다. 읽기 전용 작업의 처리도 그 문서를 따른다.
+Read the lines of the project's `conventions.md` that apply to the question. The brief itself only reads; a correction the user makes or a problem found during it is logged by always/5-records.md **When to write**.
 
-스토리 맵의 [프로젝트 이름 확인 도구](../story-map/scripts/project-id.sh)로 프로젝트 이름을 얻는다. 그 프로젝트의 기록 폴더는 `~/workspace/hstack/data/story-map/<프로젝트>/`다. [작업과 기록의 기준](../../docs/work-records.md)에 따라 현재 원본과 당시 근거를 구분해 읽는다.
+Find the project name with the [project ID tool](../../records/project-id.sh). Its folder is `<records-root>/<project>/`. task.md and the project files named in [records/project.md](../../records/project.md) are current; reports in a work item's folders are evidence of what was true when they were written.
 
-### 어떤 범위를 설명하나
+### Scope of the brief
 
-- **프로젝트 전체 현황을 요청하면 전체를 요약한다.** 보드·프로젝트 요약에서 큰 현황을 보고, 열린 일을 설명하는 데 필요한 작업 파일·로그를 읽는다.
-- **특정 작업을 지정하면 그 작업을 설명한다.** 현재 대화에서 다루던 작업과 달라도 사용자가 지정한 대상을 우선한다.
-- 작업 지정이 없으면 **현재 대화에서 이어 온 작업**을 중심으로 설명한다. 대화에서 확인한 작업 파일 경로·명시된 연결을 근거로 찾고, 최근 갱신 시각이나 보드 순서만으로 고르지 않는다.
-- 현재 작업을 식별할 수 없으면 **진행 중인 작업들을 짧게 함께 보여 준다.** 임의로 하나를 현재 작업으로 확정하지 않는다. 기록으로 구분할 수 있으면 불필요한 확인 질문을 추가하지 않는다.
+- **For the whole project, summarise the whole project.** Use the work states and project history for the overview. Read the work item files and logs needed to explain what is open.
+- **For a named work item, cover that item.** The user's choice takes priority even if the conversation was about another item.
+- Without a named item, **focus on the work item this conversation has been carrying forward.** Look for a task file path or explicit link established in the conversation. Recent edit times or board order alone do not identify it.
+- If you cannot identify the current item, **show the work in progress in a short list.** Leave the current item open. Use the records to distinguish the items when they suffice.
 
-전체 요약과 현재 작업의 상세 브리핑을 구분한다. 어느 경우에도 작업을 시작하거나 상태·기록을 바꾸지 않는다.
+Keep the whole-project overview distinct from the detailed brief for the current work item.
 
-| 순서 | 무엇 | 어디까지 |
+| Order | What to read | What to look for |
 |---|---|---|
-| 1 | 제품 문서 `product.md`와 프로젝트의 `log.md` | 제품 목적·현재 지원 범위와 최근 결과 요약·작업 연결 |
-| 2 | 현황판 `board.json` | 작업 카드의 후보·진행 중·완료·취소 상태와 현재 작업 파일 경로 |
-| 3 | 위 기준으로 정한 대상 작업의 `tasks/<작업 이름>/작업.md`와 같은 폴더의 `log.md` | 현재 합의·결과·적용 자료와 로그 끝 마흔 줄쯤의 미결 논의·재개 지점. 필요한 논의가 앞에서 시작됐으면 더 읽는다 |
-| 4 | 필요할 때만 | 작업 파일이 지정한 현재 근거와 `레이어.md`의 진행·미룬 확인, 로그가 가리키는 판단 이유 |
+| 1 | `product.md` and the project's `history.md` | The product goal, what it supports now, recent results, and links to work items |
+| 2 | `python3 <hstack-root>/records/records.py list <project>` | Each work item's `state:` from `task.md` (`todo`, `doing`, `done`, `cancelled`) and its identifier, which locates the task file |
+| 3 | `tasks/<work-name>/task.md` for the selected item and its `log.md` | The current agreement, results, and supporting material. Read about the last 40 lines of the log for open discussion and where to resume. Read further back if the discussion started earlier |
+| 4 | Only as needed | Current evidence named in the task file, progress and deferred checks in `layers.md`, and reasons for judgments that the log points to |
 
-없는 제품 문서·로그·보드·작업 파일은 없다고 밝히고, 있는 기록으로 확인한 범위만 답한다. 기록을 새로 만들지 않는다. 새 작업 로그가 없던 기존 작업은 프로젝트 로그와 기존 상세 자료에서 이어 읽는다. 진행 중 작업의 다음 행동을 프로젝트 요약에 없다는 이유로 없다고 판단하지 않는다. 옛 `rows/verbs/cells` 보드는 당시 에픽·칸·레이어 기록을 실제 경로로 읽으며 자동 전환하지 않는다. 완료 이력만으로 현재 지원 기능을 추측하지 않는다.
+Say when a product document, history, work item log, work state list, or task file is missing. Answer only as far as the available records support. If an older item has no work item log, pick it up from the project history and existing detailed material. Check the work item for its next action even when the project history says nothing about it. If the records are not in the current shape (an old board, 작업.md), say so and suggest migrate. Use the current product document to tell what is supported today. Completion history alone cannot establish it.
 
-돌아가는 것이 있는지(띄워 둔 서버, 커밋 안 된 변경)는 사용자가 물을 때만 본다.
+Check for a running server or uncommitted changes only if the user asks.
 
-## 말하는 모양
+## Give the brief
 
-세 덩어리다. 한 화면을 넘기지 않는다.
+Use three parts, within one screen.
 
-- **지금 어디인가.** 서너 줄. 무엇이 끝났고 지금 무엇을 하던 중인가.
-- **열려 있는 일.** 한 줄에 하나. 그 줄만 읽어도 알 수 있게, 무엇인지 한마디로 풀고 어디까지 이야기됐는지 적는다. 사용자의 답을 기다리는 것이 있으면 그것을 맨 위에 둔다.
-- **다음에 할 한 가지.** 대상 작업에서 이어갈 일을 하나 고르고 이유를 한마디 붙인다. 현재 작업을 식별할 수 없으면 진행 중 목록에서 이어갈 작업을 고르는 것이 다음 행동이라고 안내한다. 전체 현황에서 다음 작업을 추천할 때도 추천과 현재 작업의 확정을 구분한다.
+- **Where things stand.** In three or four lines, say what finished and what was in progress.
+- **What is open.** Give each item one line that names what it is about and how far the discussion went. Put the item waiting for the user's answer first, if any.
+- **One next thing.** Pick one action that continues the selected work item and give a short reason. If the current item is unclear, the next action is to pick which item to resume from the work in progress. In a whole-project brief, make clear when an item is a recommendation.
 
-지킬 것:
+Keep these rules:
 
-- 지난 일을 길게 늘어놓지 않는다. 끝난 일은 한 줄이면 된다.
-- 일하는 방식에 대한 이야기는 열려 있는 일에 올리되 설명을 붙이지 않는다.
-- 지금 판단에 필요한 이유와 미확인 전제를 기록에서 짧게 복원한다. 확정된 결정·방향에 대한 동의·설명용 예시·구현됨·실제로 검증됨을 혼동하지 않는다.
-- 로그에 없는 것을 기억이나 짐작으로 채우지 않는다. 로그와 현황판이 어긋나면 어긋난다고 말한다.
-- 다른 대화의 작업이나 가장 최근에 갱신된 작업을 근거 없이 이 대화의 현재 작업으로 바꾸지 않는다.
-- 사용자가 "더", "왜"라고 하면 그 줄만 펼친다.
+- Give completed work one line each.
+- Briefly recover the reasons and unverified premises that matter to the current decision. Tell apart a confirmed decision, agreement on direction, an example used to explain, a change that was built, and a result that was checked.
+- Leave gaps in the log open. Say when the work log and a task's `state:` show different accounts.
+- Keep the current item tied to evidence from this conversation. An item from another conversation or the most recently updated item needs that same evidence.
+- When the user asks “more” or “why”, expand only the line they asked about.

@@ -1,0 +1,3 @@
+{"diagram":"state-machine","title":"받아쓰기 컨트롤러","initial":"idle",
+ "states":[{"id":"idle","name":"대기","value":"idle"},{"id":"starting","name":"준비","value":"starting"},{"id":"recording","name":"녹음 중","value":"recording"},{"id":"processing","name":"처리 중","value":"processing"}],
+ "transitions":[{"from":"idle","to":"starting","sender":"사용자","event":"단축키"},{"from":"starting","to":"recording","event":"녹음 시작됨"},{"from":"starting","to":"idle","event":"실패","action":"실패 알림"},{"from":"recording","to":"processing","sender":"사용자","event":"단축키"},{"from":"recording","to":"idle","sender":"사용자","event":"취소"},{"from":"processing","to":"idle","event":"전사·전송 끝","action":"실패면 알림"}]}

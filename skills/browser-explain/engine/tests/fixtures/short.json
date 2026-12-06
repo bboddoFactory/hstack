@@ -1,0 +1,9 @@
+{
+  "card": {
+    "name": "전사 클라이언트",
+    "kind": "내부 컴포넌트",
+    "description": ["음성 파일을 서버로 전송", "전사문 또는 오류를 조율부에 전달"],
+    "implementation": "HTTPTranscriber · URLSession"
+  },
+  "relationLabel": "음성 · 전사문"
+}

@@ -1,0 +1,13 @@
+{"diagram":"state-machine","title":"자기 전이 여럿","initial":"a",
+ "states":[{"id":"a","name":"편집 중","value":"editing"},{"id":"b","name":"검토"},{"id":"c","name":"게시"}],
+ "transitions":[
+  {"from":"a","to":"a","event":"글자 입력","action":"초안 저장"},
+  {"from":"a","to":"a","sender":"자동 저장 타이머","event":"30초 지남","guard":"바뀐 내용 있음","action":"서버에 초안을 올리고 저장 시각을 표시"},
+  {"from":"a","to":"a","event":"붙여넣기"},
+  {"from":"a","to":"b","event":"검토 요청"},
+  {"from":"b","to":"a","event":"반려"},
+  {"from":"b","to":"b","event":"댓글"},
+  {"from":"b","to":"c","event":"승인"},
+  {"from":"c","final":true,"event":"보관"},
+  {"from":"b","final":true,"event":"폐기"},
+  {"from":"a","final":true}]}

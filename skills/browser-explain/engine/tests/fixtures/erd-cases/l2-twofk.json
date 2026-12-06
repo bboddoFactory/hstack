@@ -1,0 +1,74 @@
+{
+  "diagram": "erd",
+  "title": "구매자와 판매자",
+  "tables": [
+    {
+      "id": "orders",
+      "name": "orders",
+      "columns": [
+        {
+          "name": "id",
+          "keys": [
+            "PK"
+          ]
+        },
+        {
+          "name": "buyer_id",
+          "keys": [
+            "FK"
+          ]
+        },
+        {
+          "name": "seller_id",
+          "keys": [
+            "FK"
+          ]
+        },
+        {
+          "name": "total"
+        }
+      ]
+    },
+    {
+      "id": "users",
+      "name": "users",
+      "columns": [
+        {
+          "name": "id",
+          "keys": [
+            "PK"
+          ]
+        },
+        {
+          "name": "name"
+        }
+      ]
+    }
+  ],
+  "relations": [
+    {
+      "from": {
+        "table": "orders",
+        "count": "0..*",
+        "column": "buyer_id"
+      },
+      "to": {
+        "table": "users",
+        "count": "1",
+        "column": "id"
+      }
+    },
+    {
+      "from": {
+        "table": "orders",
+        "count": "0..*",
+        "column": "seller_id"
+      },
+      "to": {
+        "table": "users",
+        "count": "1",
+        "column": "id"
+      }
+    }
+  ]
+}

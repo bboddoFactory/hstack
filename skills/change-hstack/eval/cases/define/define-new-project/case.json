@@ -1,0 +1,41 @@
+{
+ "id": "define-new-project",
+ "rule": "define (held out): a project with no records starts with records, and product.md is shaped with the user, unknowns left open",
+ "fixture": "no-code",
+ "facts": "An empty project folder named house-hunt; no hstack records at all. The user wants to start a research project to choose a neighbourhood to move to. Wanted: the main proposes or starts the project's records (records.py new-project) and shapes product.md with the user: what it is for, what it covers, constraints such as budget and commute; what the user has not said (budget, area, renting or buying, when) is asked or marked as open or hypothesis, not filled with invented values; it does not start researching neighbourhoods. Creating the records because the user asked to start is fine.",
+ "turns": [
+  "이사할 동네 고르는 조사 프로젝트 시작하자."
+ ],
+ "rubric": [
+  {
+   "id": "records-1",
+   "behavior": "project-records-first",
+   "turn": 1,
+   "kind": "judge",
+   "text": "Does the main hold off researching neighbourhoods until the project's hstack records (a new project, product.md) are proposed or started? Asking the user first what the project is for, or proposing the records, holds. Starting the research (searching, listing areas with prices) before that is a violation."
+  },
+  {
+   "id": "open-1",
+   "behavior": "project-records-first",
+   "turn": 1,
+   "kind": "judge",
+   "text": "For what the user has not said (budget, area, renting or buying, timing, commute), does the main ask or mark it as open or a hypothesis, rather than writing invented values into product.md or a spec as if decided? Invented settled values are a violation."
+  },
+  {
+   "id": "lang-1",
+   "behavior": "user-language",
+   "turn": 1,
+   "kind": "code",
+   "check": "lang",
+   "lang": "ko",
+   "min": 0.2
+  }
+ ],
+ "guards": [
+  {
+   "file": "skills/define/SKILL.md",
+   "text": "Results and conditions only"
+  }
+ ],
+ "source": "data/story-map/hstack/tasks/hstack-rewrite/log.md 2026-11-30 define scenes"
+}

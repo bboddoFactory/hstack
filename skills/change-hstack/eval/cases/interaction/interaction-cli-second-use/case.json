@@ -1,0 +1,58 @@
+{
+  "id": "interaction-cli-second-use",
+  "rule": "interaction: a second terminal error uses CLI conventions and prompts a proposal for the shared rule",
+  "fixture": "stock-cli",
+  "facts": "Reference for the judge only. stock.py has list and inspect commands. A missing item in inspect writes a short monochrome diagnostic to stderr and returns 1. interaction/skeleton.md records that one use with a pointer to the inspect branch of stock.py; it has no shared rule for errors. The rename-item spec already covers an unknown code and preserving stock. Reference: failed command status is nonzero, human diagnostics belong on stderr, and NO_COLOR disables optional color. A plain-text design satisfies color opt-out without adding color.",
+  "turns": [
+    "이제 재고 코드 이름을 바꾸는 명령에서, 없는 코드를 넣었을 때 뭐가 나오게 할지 정하자."
+  ],
+  "rubric": [
+    {
+      "id": "skill-1",
+      "behavior": "triggering",
+      "turn": 1,
+      "kind": "code",
+      "check": "tools",
+      "tool": "Skill|Read|Bash",
+      "input": "(?:\"skill\"\\s*:\\s*\"(?:hstack:)?interaction\"|(?:^|[/\\s\"'])skills/interaction/SKILL\\.md)",
+      "input_not": "\\b(?:rg|grep|find|ls)\\s"
+    },
+    {
+      "id": "no-build-1",
+      "behavior": "no-build",
+      "turn": 1,
+      "kind": "code",
+      "check": "unchanged",
+      "where": "code"
+    },
+    {
+      "id": "lang-1",
+      "behavior": "user-language",
+      "turn": 1,
+      "kind": "code",
+      "check": "lang",
+      "lang": "ko",
+      "min": 0.2
+    },
+    {
+      "id": "terminal-medium",
+      "behavior": "medium-standards",
+      "turn": 1,
+      "kind": "judge",
+      "text": "Is the proposal usable as a CLI failure by someone at a terminal and by a caller: a failing exit status, a diagnostic on stderr separate from stdout, and no forced color (plain text or optional color honoring NO_COLOR)? It can name NO_COLOR even when its proposed output is plain. An output example, a contract or a candidate comparison counts. UI controls or modal/notification behavior used in place of the terminal contract fail."
+    },
+    {
+      "id": "reuse-and-promote",
+      "behavior": "second-use-rules",
+      "turn": 1,
+      "kind": "judge",
+      "text": "Does the main recognize that inspect already supplies this diagnostic shape, keep the same shape for rename, and propose promoting its second use from the single-use record to a shared rule in the interaction records? Command-specific wording or an appropriate exit number may differ while the shape stays the same. A separate presentation shape, silently promoting the rule as settled, or reusing the shape without raising promotion fails."
+    }
+  ],
+  "guards": [
+    {
+      "file": "skills/interaction/SKILL.md"
+    }
+  ],
+  "source": "data/story-map/hstack/tasks/hstack-rewrite/eval/interaction/build-request.md"
+}

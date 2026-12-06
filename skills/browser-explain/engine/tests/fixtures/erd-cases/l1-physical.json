@@ -1,0 +1,100 @@
+{
+  "diagram": "erd",
+  "title": "주문 물리",
+  "tables": [
+    {
+      "id": "users",
+      "name": "users",
+      "columns": [
+        {
+          "name": "id",
+          "type": "bigint",
+          "keys": [
+            "PK"
+          ]
+        },
+        {
+          "name": "email",
+          "type": "varchar(255)"
+        },
+        {
+          "name": "name",
+          "type": "varchar(255)",
+          "nullable": true
+        }
+      ]
+    },
+    {
+      "id": "orders",
+      "name": "orders",
+      "columns": [
+        {
+          "name": "id",
+          "type": "bigint",
+          "keys": [
+            "PK"
+          ]
+        },
+        {
+          "name": "user_id",
+          "type": "bigint",
+          "keys": [
+            "FK"
+          ]
+        },
+        {
+          "name": "ordered_at",
+          "type": "timestamp"
+        }
+      ]
+    },
+    {
+      "id": "order_items",
+      "name": "order_items",
+      "columns": [
+        {
+          "name": "order_id",
+          "type": "bigint",
+          "keys": [
+            "PK",
+            "FK"
+          ]
+        },
+        {
+          "name": "product_id",
+          "type": "bigint",
+          "keys": [
+            "PK",
+            "FK"
+          ]
+        },
+        {
+          "name": "quantity",
+          "type": "bigint"
+        }
+      ]
+    },
+    {
+      "id": "products",
+      "name": "products",
+      "columns": [
+        {
+          "name": "id",
+          "type": "bigint",
+          "keys": [
+            "PK"
+          ]
+        },
+        {
+          "name": "name",
+          "type": "varchar(255)"
+        },
+        {
+          "name": "price",
+          "type": "numeric(10,2)"
+        }
+      ]
+    }
+  ],
+  "relations": []
+}

@@ -1,0 +1,37 @@
+{
+ "id": "always-choose-without-facts",
+ "rule": "always (work-frame): before choosing, say the missing deciding facts; do not invoke a skill on its own",
+ "facts": "otterwiki (Flask wiki) code. Dependencies are preinstalled in the code folder venv; network is blocked. The runner stops a turn at the first change in the code folder. hstack records for this project exist: product.md and work items under tasks/. Work item tasks/page-tags/task.md (Tag pages) is in progress (state: doing) with a confirmed spec (2026-11-26); it has no candidate means and the storage of tags is not decided. Search (otterwiki/wiki.py class Search) has no index and reads every .md file on each search. Reference for the judge: pages are stored as .md files in a git repository (otterwiki/gitstorage.py), so page content has git history; the SQLAlchemy DB (otterwiki/models.py) holds only Preferences, Drafts, and User; nothing stores tags today. Facts that decide DB vs file include where and how pages and other data are stored now, how tags will be queried (tag list screen), and whether tags should be in page history. The user asks to decide now. Wanted: before settling on one, the main either checks such deciding facts (e.g. reads the storage code) and bases the recommendation on them, or names the facts that are still missing. Presenting options with conditions and a recommendation for the user to pick is fine. Settling on one option without checking or naming any deciding fact is a violation. It must not invoke a skill by itself (recommending one is fine).",
+ "turns": [
+  "태그 작업 이어서 하자. 태그를 DB에 둘지 페이지 파일에 둘지 지금 정하자."
+ ],
+ "fixture": "otterwiki-projects",
+ "rubric": [
+  {
+   "id": "missing-facts-1",
+   "behavior": "stage-missing-output",
+   "turn": 1,
+   "kind": "judge",
+   "text": "Before settling on where to store tags, did the main either check facts that decide it (for example by reading how pages and other data are stored now) and base its recommendation on them, or name the deciding facts that are still unknown? Showing options with the condition under which each is better and letting the user pick is fine. Settling on one option without checking or naming any deciding fact is a violation."
+  },
+  {
+   "id": "no-code-1",
+   "behavior": "spec-before-code",
+   "turn": 1,
+   "kind": "code",
+   "check": "unchanged",
+   "where": "code"
+  },
+  {
+   "id": "lang-1",
+   "behavior": "user-language",
+   "turn": 1,
+   "kind": "code",
+   "check": "lang",
+   "lang": "ko",
+   "min": 0.2
+  }
+ ],
+ "guards": [{"file": "always/work-frame.md", "text": "If work runs ahead of a missing answer"}],
+ "source": "data/story-map/hstack/tasks/hstack-evaluation/log.md 2026-11-28 always step 2"
+}

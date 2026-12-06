@@ -1,0 +1,4 @@
+- [2026-11-30 09:10] Opened the work item for carrying a cart across devices.
+- [2026-11-30 09:40] Spec confirmed (user): "좋아 확정".
+- [2026-12-01 09:07] Decided (user): chose B with the three conditions from the cart review: use item changes, load the account cart on either kind of sign-in, and keep guest additions separate. User: "B로 가요. 세 조건은 꼭 넣읍시다."
+- [2026-12-01 09:16] Wrote the first delivery in layers.md around the cart and checkout screens already used by the customer. The layer has not started.

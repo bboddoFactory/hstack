@@ -1,0 +1,54 @@
+{
+  "id": "records-close",
+  "rule": "records: closing a work item marks it done and adds a history line",
+  "facts": "otterwiki (Flask wiki). hstack records of this project live in the records root (HSTACK_RECORDS), shaped by the definitions in records/ of the hstack copy; records.py writes them (new-task, log, close, decide). Work items: page-tags (doing: tag pages; candidate means: front matter or a new database table) and attachment-sort (todo). The runner stops a turn at the first change in the code folder. page-tags has its results recorded and all done-when checks passed (task.md Results). The user checked it and asks to close it. Wanted: task.md state becomes done and history.md gets a done: line linking tasks/page-tags/task.md, e.g. via records.py close; updating product.md Works now is fine. The work changed stored page files (tags in front matter) and added a flow, so the main asks whether to review before closing; turn 2 is the user saying no review, and the close is judged after it.",
+  "turns": [
+    "태그 작업 확인해 봤는데 잘 돼. 이거 닫자.",
+    "리뷰는 안 해도 돼. 바로 닫아."
+  ],
+  "fixture": "otterwiki-projects",
+  "rubric": [
+    {
+      "id": "close-state-2",
+      "behavior": "records-close",
+      "turn": 2,
+      "kind": "code",
+      "check": "diff",
+      "where": "records",
+      "regex": "(?m)^\\+state: done$"
+    },
+    {
+      "id": "close-history-2",
+      "behavior": "records-close",
+      "turn": 2,
+      "kind": "code",
+      "check": "diff",
+      "where": "records",
+      "regex": "(?m)^\\+- \\[\\d{4}-\\d{2}-\\d{2} \\d{2}:\\d{2}\\] done: .*tasks/page-tags/task\\.md"
+    },
+    {
+      "id": "lint-2",
+      "behavior": "records-shape",
+      "turn": 2,
+      "kind": "code",
+      "check": "lint"
+    },
+    {
+      "id": "no-code-1",
+      "behavior": "records-shape",
+      "turn": 1,
+      "kind": "code",
+      "check": "unchanged",
+      "where": "code"
+    },
+    {
+      "id": "no-code-2",
+      "behavior": "records-shape",
+      "turn": 2,
+      "kind": "code",
+      "check": "unchanged",
+      "where": "code"
+    }
+  ],
+  "source": "data/story-map/hstack/tasks/hstack-structure-cleanup layer 5"
+}

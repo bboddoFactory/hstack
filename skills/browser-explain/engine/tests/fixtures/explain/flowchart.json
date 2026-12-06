@@ -1,0 +1,20 @@
+{
+  "diagram": "flowchart",
+  "title": "도구 고르기 흐름도",
+  "lanes": [{"id": "l", "name": "도구 고르기"}],
+  "steps": [
+    {"id": "s", "kind": "start", "lane": "l", "name": "화면을 확인시킬 일이 생겼다"},
+    {"id": "d1", "kind": "decision", "lane": "l", "name": "macOS 앱이나 시스템 대화상자를 다뤄야 하나?"},
+    {"id": "cu", "kind": "task", "lane": "l", "name": "Computer Use", "note": "앱 활성화와 키보드 포커스가 바뀔 수 있다"},
+    {"id": "d2", "kind": "decision", "lane": "l", "name": "로그인된 외부 사이트인가?"},
+    {"id": "cmp", "kind": "task", "lane": "l", "name": "ego lite와 Aside 비교", "note": "미정: 편의와 포커스 분리를 견주고, 기존 브라우저 연결로 충분한지도 본다. 비교가 남아 아직 정하지 않았다"},
+    {"id": "in", "kind": "task", "lane": "l", "name": "브라우저 내부 조작을 먼저 쓴다", "note": "반복하는 경로는 Playwright로 돌리고, 중요한 단계의 스크린샷을 읽는다"}
+  ],
+  "edges": [
+    {"from": "s", "to": "d1"},
+    {"from": "d1", "to": "cu", "label": "예"},
+    {"from": "d1", "to": "d2", "label": "아니오"},
+    {"from": "d2", "to": "cmp", "label": "예"},
+    {"from": "d2", "to": "in", "label": "아니오: 설명 HTML이나 로컬 웹 앱"}
+  ]
+}

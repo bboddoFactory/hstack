@@ -1,0 +1,285 @@
+{
+ "diagram": "erd",
+ "title": "허브+사슬+독립 (11개)",
+ "tables": [
+  {
+   "id": "users",
+   "name": "users",
+   "columns": [
+    {
+     "name": "id",
+     "type": "bigint",
+     "keys": [
+      "PK"
+     ]
+    },
+    {
+     "name": "email",
+     "type": "varchar(255)"
+    }
+   ]
+  },
+  {
+   "id": "sessions",
+   "name": "sessions",
+   "columns": [
+    {
+     "name": "id",
+     "type": "bigint",
+     "keys": [
+      "PK"
+     ]
+    },
+    {
+     "name": "user_id",
+     "type": "bigint",
+     "keys": [
+      "FK"
+     ],
+     "nullable": false
+    }
+   ]
+  },
+  {
+   "id": "profiles",
+   "name": "profiles",
+   "columns": [
+    {
+     "name": "user_id",
+     "type": "bigint",
+     "keys": [
+      "PK",
+      "FK"
+     ],
+     "nullable": false
+    },
+    {
+     "name": "bio",
+     "type": "text"
+    }
+   ]
+  },
+  {
+   "id": "orders",
+   "name": "orders",
+   "columns": [
+    {
+     "name": "id",
+     "type": "bigint",
+     "keys": [
+      "PK"
+     ]
+    },
+    {
+     "name": "user_id",
+     "type": "bigint",
+     "keys": [
+      "FK"
+     ],
+     "nullable": false
+    }
+   ]
+  },
+  {
+   "id": "order_items",
+   "name": "order_items",
+   "columns": [
+    {
+     "name": "id",
+     "type": "bigint",
+     "keys": [
+      "PK"
+     ]
+    },
+    {
+     "name": "order_id",
+     "type": "bigint",
+     "keys": [
+      "FK"
+     ],
+     "nullable": false
+    }
+   ]
+  },
+  {
+   "id": "shipments",
+   "name": "shipments",
+   "columns": [
+    {
+     "name": "id",
+     "type": "bigint",
+     "keys": [
+      "PK"
+     ]
+    },
+    {
+     "name": "order_item_id",
+     "type": "bigint",
+     "keys": [
+      "FK"
+     ],
+     "nullable": false
+    }
+   ]
+  },
+  {
+   "id": "shipment_events",
+   "name": "shipment_events",
+   "columns": [
+    {
+     "name": "id",
+     "type": "bigint",
+     "keys": [
+      "PK"
+     ]
+    },
+    {
+     "name": "shipment_id",
+     "type": "bigint",
+     "keys": [
+      "FK"
+     ],
+     "nullable": false
+    }
+   ]
+  },
+  {
+   "id": "settings",
+   "name": "settings",
+   "columns": [
+    {
+     "name": "key",
+     "type": "varchar(60)",
+     "keys": [
+      "PK"
+     ]
+    },
+    {
+     "name": "value",
+     "type": "text"
+    }
+   ]
+  },
+  {
+   "id": "schema_migrations",
+   "name": "schema_migrations",
+   "columns": [
+    {
+     "name": "version",
+     "type": "varchar(20)",
+     "keys": [
+      "PK"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "feature_flags",
+   "name": "feature_flags",
+   "columns": [
+    {
+     "name": "key",
+     "type": "varchar(60)",
+     "keys": [
+      "PK"
+     ]
+    },
+    {
+     "name": "enabled",
+     "type": "boolean"
+    }
+   ]
+  },
+  {
+   "id": "job_queue",
+   "name": "job_queue",
+   "columns": [
+    {
+     "name": "id",
+     "type": "bigint",
+     "keys": [
+      "PK"
+     ]
+    },
+    {
+     "name": "payload",
+     "type": "jsonb"
+    }
+   ]
+  }
+ ],
+ "relations": [
+  {
+   "from": {
+    "table": "sessions",
+    "column": "user_id",
+    "count": "0..*"
+   },
+   "to": {
+    "table": "users",
+    "column": "id",
+    "count": "1"
+   }
+  },
+  {
+   "from": {
+    "table": "profiles",
+    "column": "user_id",
+    "count": "0..1"
+   },
+   "to": {
+    "table": "users",
+    "column": "id",
+    "count": "1"
+   }
+  },
+  {
+   "from": {
+    "table": "orders",
+    "column": "user_id",
+    "count": "0..*"
+   },
+   "to": {
+    "table": "users",
+    "column": "id",
+    "count": "1"
+   }
+  },
+  {
+   "from": {
+    "table": "order_items",
+    "column": "order_id",
+    "count": "1..*"
+   },
+   "to": {
+    "table": "orders",
+    "column": "id",
+    "count": "1"
+   }
+  },
+  {
+   "from": {
+    "table": "shipments",
+    "column": "order_item_id",
+    "count": "0..*"
+   },
+   "to": {
+    "table": "order_items",
+    "column": "id",
+    "count": "1"
+   }
+  },
+  {
+   "from": {
+    "table": "shipment_events",
+    "column": "shipment_id",
+    "count": "0..*"
+   },
+   "to": {
+    "table": "shipments",
+    "column": "id",
+    "count": "1"
+   }
+  }
+ ]
+}

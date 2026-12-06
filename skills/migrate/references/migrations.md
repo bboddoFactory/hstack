@@ -1,0 +1,12 @@
+# What changed per version
+
+A summary for people: what each version changed in project records. Migrate does not follow it; it brings records to the current shape in one go by records/ and lint (skills/migrate/SKILL.md). The newest version goes on top. A version with no effect on records says so in one line. Earlier entries described the old layout and are in git history.
+
+---
+
+## 0.19.0 (2026-12-06)
+
+- Records leave the hstack repository: `data/story-map/<project>/` moves to the records root (`records.py where`; `HSTACK_RECORDS`, else `$XDG_DATA_HOME/hstack/projects`, else `~/.local/share/hstack/projects`), its own git repository with no remote. There is no board; a work item's state is in its task.md.
+- File shapes: 작업.md becomes task.md, project-guide.md becomes conventions.md, the project log.md becomes history.md, product.md takes a new template; work items' `breaktest/` becomes `redteam/`.
+- Skills: hippo-mode and story-map → define; prepare → layer; design → architecture, with red-team; ui-design → interaction (DESIGN.md and design/ stay and are read by interaction's foundation); understand's fact-finding → investigate, understand now only teaches when called; hstack-guide → change-hstack; codex-automation, prototype, pstack-guide and retro are gone. When to use each skill is in always/work-frame.md.
+- Migrate now brings records to the latest shape in one go instead of stepping through versions.

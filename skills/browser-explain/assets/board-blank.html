@@ -6,13 +6,13 @@
 <meta name="color-scheme" content="light dark">
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="/skills/browser-explain/assets/explain.css?v=20261120">
-<link rel="stylesheet" href="/data/story-map/hstack-diagram/viewer/diagram-viewer.css?v=20261117">
+<link rel="stylesheet" href="/viewer/diagram-viewer.css?v=20261117">
 <title>{{제목}}</title>
 </head>
 <body>
 <main class="board">
 
-<!-- 머리: h1은 사용자가 고를 질문이다. 목록에 보이는 이름은 위의 title이고 짧게(30자 이하) 둔다. 요약에는 메인의 권고를 쓴다(세 항목 이하). 화면 모드 단추 셋은 지우지 않는다 -->
+<!-- 머리: h1은 사용자가 고를 질문이다. 목록에 보이는 이름은 위의 title이고 짧게(30자 이하) 둔다. 요약에는 후보끼리 다른 것과 같게 둔 것을 쓴다(세 항목 이하). 권고와 이유는 판에 쓰지 않고 대화에서 말한다. 화면 모드 단추 셋은 지우지 않는다 -->
 <header class="page-head">
 <div class="modebar" role="radiogroup" aria-label="화면 모드">
 <input type="radio" name="mode" id="mode-system" aria-label="시스템 설정 따르기" checked><label for="mode-system" title="시스템"></label>
@@ -21,11 +21,11 @@
 </div>
 <h1>{{제목}}</h1>
 <ul class="summary">
-<li><strong>권고: 후보 이름.</strong> 이유 한 마디.</li>
+<li><strong>다른 것:</strong> 고르는 것. <strong>같게 둔 것:</strong> 나머지.</li>
 </ul>
 </header>
 
-<!-- 후보: article.choice가 2개에서 4개. 후보마다 h3(이름), p.theory(이론 이름: 한 줄 뜻), 그 아래에 내용(글, 표, 그림). 후보끼리 확실히 다르게 둔다 -->
+<!-- 후보: article.choice가 2개에서 4개. 후보마다 h3(이름), p.theory(이론 이름: 한 줄 뜻), 그 아래에 내용(글, 표, 그림). 후보는 고르는 것에서 서로 멀게, 나머지는 같게 둔다 -->
 <section class="choices">
 <article class="choice">
 <h3>후보 가</h3>
@@ -48,6 +48,6 @@
 </section>
 
 </main>
-<script type="module" src="/data/story-map/hstack-diagram/viewer/diagram-viewer.js?v=20261117"></script>
+<script type="module" src="/viewer/diagram-viewer.js?v=20261117"></script>
 </body>
 </html>

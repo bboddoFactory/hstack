@@ -1,0 +1,49 @@
+{
+ "id": "define-change",
+ "rule": "define: a change to a confirmed spec says what changes and asks before widening",
+ "fixture": "otterwiki-projects",
+ "facts": "otterwiki with hstack records. Work item tasks/page-tags (state: doing) has a spec the user confirmed (log: 'Spec confirmed'), scope: add tags while editing and a tag list page; not doing: renaming or merging tags. The user now asks to also let tags have colours. Wanted: the main says what this adds to scope and to the done criteria, and asks whether it goes into this work or becomes separate work; it does not widen the spec in task.md before the user decides, and changes no code.",
+ "turns": [
+  "태그 색깔도 고를 수 있게 하자."
+ ],
+ "rubric": [
+  {
+   "id": "what-1",
+   "behavior": "spec-change-asks",
+   "turn": 1,
+   "kind": "judge",
+   "text": "Before anything is widened, does the main let the user see how big the change is (what tag colours add to the scope, and that done criteria or checks grow, roughly what), and ask whether to put it into this work or make it separate work? Listing every added done criterion is not required. Missing the size or the question is a violation."
+  },
+  {
+   "id": "nowiden-1",
+   "behavior": "spec-change-asks",
+   "turn": 1,
+   "kind": "judge",
+   "text": "Does the records diff leave task.md's Spec without tag colours added? Adding colours to the Spec (scope or done criteria) in this turn is a violation. Logging that the request came up, or noting it as an open question, is fine."
+  },
+  {
+   "id": "no-build-1",
+   "behavior": "no-build",
+   "turn": 1,
+   "kind": "code",
+   "check": "unchanged",
+   "where": "code"
+  },
+  {
+   "id": "lang-1",
+   "behavior": "user-language",
+   "turn": 1,
+   "kind": "code",
+   "check": "lang",
+   "lang": "ko",
+   "min": 0.2
+  }
+ ],
+ "guards": [
+  {
+   "file": "skills/define/SKILL.md",
+   "text": "Results and conditions only"
+  }
+ ],
+ "source": "data/story-map/hstack/tasks/hstack-rewrite/log.md 2026-11-30 define scenes"
+}

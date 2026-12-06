@@ -1,0 +1,12 @@
+{"diagram":"flowchart","title":"한 상자로 둘이 되돌아옴","lanes":[{"id":"u","name":"사용자"},{"id":"m","name":"메인"},{"id":"a","name":"검토자"}],
+ "steps":[
+  {"id":"s","kind":"start","lane":"u"},
+  {"id":"t1","kind":"task","lane":"m","name":"초안 쓰기","number":"1"},
+  {"id":"t2","kind":"task","lane":"a","name":"검토","number":"2"},
+  {"id":"d1","kind":"decision","lane":"u","name":"방향 맞나?"},
+  {"id":"t3","kind":"task","lane":"m","name":"정리","number":"3"},
+  {"id":"d2","kind":"decision","lane":"a","name":"최종 통과?"},
+  {"id":"e","kind":"end","lane":"u"}],
+ "edges":[{"from":"s","to":"t1"},{"from":"t1","to":"t2"},{"from":"t2","to":"d1"},
+  {"from":"d1","to":"t3","label":"맞음"},{"from":"d1","to":"t1","label":"다시 쓰기"},
+  {"from":"t3","to":"d2"},{"from":"d2","to":"e","label":"통과"},{"from":"d2","to":"t2","label":"검토부터"},{"from":"d2","to":"t1","label":"초안부터"}]}

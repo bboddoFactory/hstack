@@ -1,0 +1,60 @@
+{
+  "diagram": "flowchart",
+  "title": "병렬 단계에 반복선 진입과 진출",
+  "lanes": [
+    {
+      "id": "A",
+      "name": "A"
+    }
+  ],
+  "steps": [
+    {
+      "id": "t",
+      "kind": "task",
+      "lane": "A",
+      "name": "자료 준비"
+    },
+    {
+      "id": "p",
+      "kind": "parallel",
+      "lane": "A"
+    },
+    {
+      "id": "d",
+      "kind": "decision",
+      "lane": "A",
+      "name": "재시도?"
+    },
+    {
+      "id": "end",
+      "kind": "end",
+      "lane": "A",
+      "name": "끝"
+    }
+  ],
+  "edges": [
+    {
+      "from": "t",
+      "to": "p"
+    },
+    {
+      "from": "p",
+      "to": "d"
+    },
+    {
+      "from": "p",
+      "to": "t",
+      "label": "다시 준비"
+    },
+    {
+      "from": "d",
+      "to": "p",
+      "label": "재시도"
+    },
+    {
+      "from": "d",
+      "to": "end",
+      "label": "완료"
+    }
+  ]
+}

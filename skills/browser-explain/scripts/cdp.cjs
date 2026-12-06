@@ -1,4 +1,4 @@
-// check가 쓰는 만큼만 Chrome을 모는 작은 DevTools Protocol 클라이언트. puppeteer-core(엔진 저장소의 node_modules)에 기대지 않으려고 둔다.
+// 그림 엔진과 check가 쓰는 작은 Chrome DevTools Protocol 클라이언트.
 // Node 22 이상의 내장 WebSocket을 쓴다. 쓰는 법: const browser = await launch({executablePath}); const page = await browser.newPage(); ... await browser.close();
 const {spawn} = require('node:child_process');
 const {mkdtempSync, rmSync} = require('node:fs');
@@ -33,6 +33,7 @@ class Connection {
     ws.addEventListener('close', () => { for (const call of this.pending.values()) call.reject(new Error('Chrome 연결이 끊겼다')); this.pending.clear(); });
   }
   send(method, params = {}, sessionId) {
+    if (this.ws.readyState !== WebSocket.OPEN) return Promise.reject(new Error('Chrome 연결이 끊겼다'));
     return new Promise((resolve, reject) => {
       const id = ++this.id;
       this.pending.set(id, {resolve, reject});
@@ -45,11 +46,14 @@ class Connection {
 class Page {
   constructor(connection, targetId, sessionId) {
     Object.assign(this, {connection, targetId, sessionId});
-    this.inflight = new Set(); this.loaded = false; this.main = null; this.notify = () => {};
+    this.inflight = new Set(); this.loaders = new Set(); this.loaded = false; this.main = null; this.notify = () => {};
     connection.on(message => {
       if (message.sessionId !== sessionId) return;
       const p = message.params;
-      if (message.method === 'Network.requestWillBeSent' && !p.request.url.startsWith('data:')) this.inflight.add(p.requestId);
+      // 떠나는 문서의 요청은 시작 이벤트가 새 문서의 것보다 늦게 오기도 하고 끝 이벤트는 끝내 오지 않는다.
+      // 그래서 settle이 시작된 뒤 처음 보인 문서(loaderId)에 속한 요청만 센다.
+      if (message.method === 'Network.requestWillBeSent' && p.type === 'Document') this.loaders.add(p.loaderId);
+      if (message.method === 'Network.requestWillBeSent' && !p.request.url.startsWith('data:') && this.loaders.has(p.loaderId)) this.inflight.add(p.requestId);
       else if (message.method === 'Network.loadingFinished' || message.method === 'Network.loadingFailed') this.inflight.delete(p.requestId);
       // 맨 위 문서의 frameId는 target id와 같다. 처음 오는 문서 응답이 리디렉션 뒤의 마지막 응답이다.
       else if (message.method === 'Network.responseReceived' && p.type === 'Document' && p.frameId === targetId && !this.main) this.main = {requestId: p.requestId, status: p.response.status};
@@ -59,25 +63,31 @@ class Page {
     });
   }
   send(method, params) { return this.connection.send(method, params, this.sessionId); }
-  // puppeteer의 networkidle0: 읽기를 마친 뒤 요청이 하나도 없는 채로 500ms
-  async settle(start, timeout) {
-    this.inflight.clear(); this.loaded = false; this.main = null;
-    const idle = new Promise((resolve, reject) => {
-      let timer;
-      const limit = setTimeout(() => { this.notify = () => {}; clearTimeout(timer); reject(new Error(`페이지를 여는 데 ${timeout}ms가 넘게 걸렸다`)); }, timeout);
+  // networkidle0: 읽기를 마친 뒤 요청이 하나도 없는 채로 500ms
+  async settle(start, timeout, waitUntil) {
+    this.inflight.clear(); this.loaders.clear(); this.loaded = false; this.main = null;
+    let timer, limit;
+    const ready = new Promise((resolve, reject) => {
+      limit = setTimeout(() => reject(new Error(`페이지를 여는 데 ${timeout}ms가 넘게 걸렸다`)), timeout);
       this.notify = () => {
         clearTimeout(timer);
-        if (this.loaded && !this.inflight.size) timer = setTimeout(() => { clearTimeout(limit); this.notify = () => {}; resolve(); }, 500);
+        if (!this.loaded) return;
+        if (waitUntil === 'load') resolve();
+        else if (!this.inflight.size) timer = setTimeout(resolve, 500);
       };
     });
-    await start();
-    await idle;
+    try { await Promise.all([start(), ready]); }
+    finally {
+      clearTimeout(limit);
+      clearTimeout(timer);
+      this.notify = () => {};
+    }
   }
-  async goto(url, {timeout = 30000} = {}) {
+  async goto(url, {timeout = 30000, waitUntil = 'load'} = {}) {
     await this.settle(async () => {
       const {errorText} = await this.send('Page.navigate', {url});
       if (errorText) throw new Error(`${url}: ${errorText}`);
-    }, timeout);
+    }, timeout, waitUntil);
     const main = this.main;
     if (!main) return null;
     return {
@@ -85,8 +95,25 @@ class Page {
       text: async () => { const body = await this.send('Network.getResponseBody', {requestId: main.requestId}); return body.base64Encoded ? Buffer.from(body.body, 'base64').toString('utf8') : body.body; },
     };
   }
-  reload({timeout = 30000} = {}) { return this.settle(() => this.send('Page.reload'), timeout); }
-  setViewport({width, height}) { return this.send('Emulation.setDeviceMetricsOverride', {width, height, deviceScaleFactor: 1, mobile: false}); }
+  reload({timeout = 30000} = {}) { return this.settle(() => this.send('Page.reload'), timeout, 'networkidle0'); }
+  setViewport({width, height, deviceScaleFactor = 1}) { return this.send('Emulation.setDeviceMetricsOverride', {width, height, deviceScaleFactor, mobile: false}); }
+  async setContent(html) {
+    await this.evaluate(async content => {
+      document.open();
+      document.write(content);
+      document.close();
+      if (document.readyState !== 'complete') {
+        await new Promise(resolve => window.addEventListener('load', () => resolve(), {once: true}));
+      }
+    }, html);
+  }
+  async createCDPSession() {
+    const {sessionId} = await this.connection.send('Target.attachToTarget', {targetId: this.targetId, flatten: true});
+    return {
+      send: (method, params) => this.connection.send(method, params, sessionId),
+      detach: () => this.connection.send('Target.detachFromTarget', {sessionId}),
+    };
+  }
   emulateMediaFeatures(features) { return this.send('Emulation.setEmulatedMedia', {features}); }
   async evaluate(fn, ...args) {
     const result = await this.send('Runtime.evaluate', {expression: `(${fn})(...${JSON.stringify(args)})`, awaitPromise: true, returnByValue: true});
@@ -96,8 +123,27 @@ class Page {
   close() { return this.connection.send('Target.closeTarget', {targetId: this.targetId}).catch(() => {}); }
 }
 
-async function launch({executablePath}) {
+async function connect(url) {
   if (typeof WebSocket === 'undefined') throw new Error('Node 22 이상이 필요합니다(내장 WebSocket을 씁니다)');
+  const ws = new WebSocket(url);
+  await new Promise((resolve, reject) => { ws.addEventListener('open', resolve, {once: true}); ws.addEventListener('error', () => reject(new Error('Chrome에 연결하지 못했다')), {once: true}); });
+  const connection = new Connection(ws);
+  return {
+    async newPage() {
+      const {targetId} = await connection.send('Target.createTarget', {url: 'about:blank'});
+      const {sessionId} = await connection.send('Target.attachToTarget', {targetId, flatten: true});
+      const page = new Page(connection, targetId, sessionId);
+      await Promise.all([page.send('Page.enable'), page.send('Network.enable')]);
+      return page;
+    },
+    async close() {
+      try { await connection.send('Browser.close'); }
+      finally { ws.close(); }
+    },
+  };
+}
+
+async function launch({executablePath}) {
   const profile = mkdtempSync(join(tmpdir(), 'explain-chrome-'));
   const flags = ['--headless=new', '--remote-debugging-port=0', `--user-data-dir=${profile}`, '--hide-scrollbars', '--mute-audio', '--no-first-run', '--no-default-browser-check', '--disable-extensions', '--disable-background-networking', '--disable-component-update', 'about:blank'];
   const child = spawn(executablePath, flags, {stdio: ['ignore', 'ignore', 'pipe']});
@@ -112,19 +158,11 @@ async function launch({executablePath}) {
       child.once('exit', () => { clearTimeout(limit); reject(new Error('Chrome이 바로 종료됐다')); });
       child.stderr.on('data', chunk => { text += chunk; const found = text.match(/DevTools listening on (ws:\/\/\S+)/); if (found) { clearTimeout(limit); resolve(found[1]); } });
     });
-    const ws = new WebSocket(url);
-    await new Promise((resolve, reject) => { ws.addEventListener('open', resolve, {once: true}); ws.addEventListener('error', () => reject(new Error('Chrome에 연결하지 못했다')), {once: true}); });
-    const connection = new Connection(ws);
+    const browser = await connect(url);
     return {
-      async newPage() {
-        const {targetId} = await connection.send('Target.createTarget', {url: 'about:blank'});
-        const {sessionId} = await connection.send('Target.attachToTarget', {targetId, flatten: true});
-        const page = new Page(connection, targetId, sessionId);
-        await Promise.all([page.send('Page.enable'), page.send('Network.enable')]);
-        return page;
-      },
+      newPage: browser.newPage,
       async close() {
-        await connection.send('Browser.close').catch(() => {});
+        await browser.close().catch(() => {});
         await Promise.race([exited, new Promise(resolve => setTimeout(resolve, 3000))]);
         await cleanup();
       },
@@ -132,4 +170,4 @@ async function launch({executablePath}) {
   } catch (error) { await cleanup(); throw error; }
 }
 
-module.exports = {launch, findChrome};
+module.exports = {launch, connect, findChrome};

@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="color-scheme" content="light dark">
 <link rel="icon" href="data:,">
-<link rel="stylesheet" href="/skills/browser-explain/assets/explain.css?v=20261120">
+<link rel="stylesheet" href="/skills/browser-explain/assets/explain.css?v=20261123-2">
 <title>허브</title>
 <!-- 허브 화면 한 파일. 색과 글자 크기는 explain.css의 이름만 부른다(값의 원본은 DESIGN.md의 「허브」). 허브 서버가 `/`로 내보낸다 -->
 <style>
@@ -16,11 +16,14 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 
 #app{display:flex;flex-direction:column;height:100vh;height:100dvh}
-.top{flex:none;display:flex;align-items:center;gap:8px;min-height:56px;padding:4px 16px 4px 8px;border-bottom:1px solid var(--rule)}
-#path{font-size:var(--fs-s);min-width:0}
+.top{flex:none;display:flex;align-items:center;gap:8px;min-height:56px;padding:4px 16px 4px 8px;border-bottom:1px solid var(--rule);background:var(--bg)}
+#path{flex:1;min-width:0;font-size:var(--fs-s);color:var(--muted)}
 
 .menu{position:relative;flex:none;width:44px;height:44px;display:grid;place-items:center;border-radius:8px}
-.menu:hover{background:var(--hover)}
+.menu:hover,.home-title:hover{background:var(--hover)}
+.home-title{flex:none;display:flex;align-items:center;min-height:44px;padding:0 12px;border-radius:8px;color:var(--ink);font-size:var(--fs-t);font-weight:600;text-decoration:none}
+.home-title[aria-current=page]{background:var(--sel)}
+.home-title:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 .menu svg{width:24px;height:24px}
 .menu .pill{position:absolute;top:0;right:-4px}
 .pill{display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 6px;border-radius:999px;background:var(--accent);color:var(--bg);font-size:var(--fs-s);font-weight:600;line-height:1;font-variant-numeric:tabular-nums}
@@ -38,7 +41,48 @@ button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 #main{flex:1;min-height:0;position:relative}
 #main iframe{position:absolute;inset:0;width:100%;height:100%;border:0;display:block}
 #main .note{padding:24px 16px}
-#main .home{color:var(--muted)}
+
+/* 홈: 프로젝트 현황. 선 카드 격자(값의 원본은 DESIGN.md 「홈: 프로젝트 현황」). 격자는 본문 폭으로 열 수를 정한다 */
+.overview{position:absolute;inset:0;overflow-y:auto;container-type:inline-size}
+.ov{display:grid;align-content:start;gap:32px;padding:16px}
+:where(.overview) :is(h2,h3,p,ul){margin:0;padding:0;max-width:none;list-style:none}
+.overview .st{font-size:var(--fs-s);font-weight:600;line-height:1.6;color:var(--muted)}
+.sec{display:grid;gap:8px;min-width:0}
+.grid{display:grid;grid-template-columns:minmax(0,1fr);gap:0 16px;align-items:start;margin-bottom:-16px}
+.pj{position:relative;isolation:isolate;grid-row:span 5;display:grid;grid-template-rows:subgrid;row-gap:0;min-width:0;align-self:stretch;padding:16px;margin-bottom:16px;background:var(--paper);border:1px solid var(--rule);border-radius:8px;cursor:pointer}
+.pj:hover{background:var(--hover)}
+.pj .hd{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+.pj .nm{font-weight:600;line-height:1.3;min-width:0}
+.pj .nm::after{content:"";position:absolute;inset:0}
+.pj .nm:focus-visible{outline:none}
+.pj .nm:focus-visible::after{outline:3px solid var(--accent);outline-offset:2px;border-radius:8px}
+.pj .ago,.pj .tm{font-size:var(--fs-s);color:var(--muted);white-space:nowrap;font-variant-numeric:tabular-nums}
+.pj .sm{font-size:var(--fs-s);color:var(--muted);margin-top:4px}
+.pj .sm:empty{margin:0}
+.sbar{display:flex;height:12px;width:100%;margin-top:12px;border:1px solid var(--strong);border-radius:4px;overflow:hidden}
+.sbar i{display:block;flex:var(--v);min-width:0}
+.sbar i+i{border-left:1px solid var(--strong)}
+.f-doing{background:var(--accent)}
+.f-todo{background:var(--soft)}
+.f-done{background:var(--strong)}
+.f-cancelled{background:repeating-linear-gradient(135deg,var(--alt) 0 3px,var(--strong) 3px 4px)}
+.cn{display:flex;flex-wrap:wrap;gap:4px 16px;margin-top:8px;font-size:var(--fs-s);line-height:1.4}
+.cn li{display:inline-flex;align-items:center;gap:4px;font-variant-numeric:tabular-nums}
+.cn .kc{flex:none;width:12px;height:12px;border:1px solid var(--strong);border-radius:4px}
+.cn .kn{color:var(--muted)}
+.cn .zero b{color:var(--muted);font-weight:400}
+.dl{display:grid;align-content:start;gap:4px;margin-top:16px}
+.dl:empty{margin:0}
+.tk{display:flex;align-items:baseline;justify-content:space-between;gap:8px;font-size:var(--fs-s);line-height:1.4;min-width:0}
+.tk .tn{min-width:0}
+.pj.rest .nm,.pj.rest .sm{color:var(--muted)}
+.empty{border:1px dashed var(--strong);border-radius:8px;padding:24px 16px;text-align:center}
+.empty .et{font-weight:600}
+.empty .es{font-size:var(--fs-s);color:var(--muted);margin-top:4px}
+.overview .state-place{min-height:100%;display:grid;place-items:center;padding:16px 16px 12vh}
+#main > .state-place{height:100%;display:grid;place-items:center;padding:16px 16px 12vh}
+@container (min-width:640px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.ov{padding:24px}}
+@container (min-width:960px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 
 /* 서랍: 본문 위를 덮는 modal navigation drawer */
 #scrim{position:fixed;inset:0;background:var(--scrim);z-index:10}
@@ -71,6 +115,7 @@ button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
     <button class="menu" id="menu" type="button" aria-label="목록 열기" aria-expanded="false" aria-controls="drawer">
       <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
     </button>
+    <a class="home-title" id="home" href="#">Hstack 허브</a>
     <div id="path"></div>
   </header>
   <section id="notice" aria-label="새 자료" hidden></section>
@@ -85,8 +130,8 @@ button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
   </div>
 </aside>
 
-<script>
-'use strict';
+<script type="module">
+import { read, failBlock } from '/skills/browser-explain/assets/state.js';
 // 상태: 본 상태의 원본은 서버(seen.json). 여기에는 지금 연 것(주소 hash), 펼침과 접힘(메모리), 닫은 알림(localStorage)만 둔다. 목록은 API 결과를 그대로 그린다.
 const $ = id => document.getElementById(id);
 const el = (tag, attrs = {}, ...kids) => {
@@ -136,6 +181,26 @@ async function load() {
   renderBody(); renderChrome();
 }
 
+// ---- 홈의 프로젝트 현황: 홈에 들어올 때(와 홈 버튼을 다시 누를 때) 한 번 읽는다. 목록과 달리 주기로 다시 읽지 않는다 ----
+let overview = null;      // 마지막으로 받은 현황 { projects } (아직 없으면 null)
+let overviewFailed = null;
+let overviewId = 0;
+async function loadOverview() {
+  const mine = ++overviewId;
+  if (overviewFailed) { overviewFailed = null; drawHome(); }
+  const result = await read('/api/projects', { cache: 'no-store' });
+  if (mine !== overviewId) return;
+  if (result.kind !== 'ok' || !Array.isArray(result.data?.projects)) {
+    if (!overview) {
+      overviewFailed = result.kind === 'ok' ? 'server' : result.kind;
+      drawHome();
+    }
+    return;
+  }
+  overview = result.data;
+  drawHome();
+}
+
 // ---- 지금 연 것: hash가 원본 ----
 const hashText = () => { try { return decodeURIComponent(location.hash.slice(1)); } catch { return null; } };
 const findMaterial = id => {
@@ -176,12 +241,26 @@ const setBody = (key, make) => {
   return true;
 };
 const frame = (title, src) => el('iframe', { title, src });
+let boardRequest = 0;
+async function openBoard(project) {
+  const mine = ++boardRequest;
+  const hash = location.hash;
+  const src = `/skills/browser-explain/board/?p=${encodeURIComponent(project)}`;
+  const result = await read(src, { method: 'HEAD' });
+  if (mine !== boardRequest || hash !== location.hash) return;
+  if (result.kind === 'ok') {
+    main.replaceChildren(frame(`${project} 작업 보드`, src));
+  } else {
+    const failure = failBlock({ what: '작업 보드를', kind: result.kind, retry: () => openBoard(project) });
+    main.replaceChildren(el('div', { class: 'state-place' }, failure));
+  }
+}
 function renderBody(force = false) {
   const cur = current();
-  if (cur.kind === 'home') setBody('home', () => el('p', { class: 'note home' }, '대시보드 (예정)'));
+  if (cur.kind !== 'board' && main.dataset.key?.startsWith('b:')) boardRequest++;
+  if (cur.kind === 'home') { if (setBody('home', homeView) || force) loadOverview(); }
   else if (cur.kind === 'board') {
-    const src = `/skills/story-map/board/?p=${encodeURIComponent(cur.project)}`;
-    if (!setBody(`b:${cur.project}`, () => frame(`${cur.project} 작업 보드`, src)) && force) main.firstChild.setAttribute('src', src);
+    if (setBody(`b:${cur.project}`, () => document.createDocumentFragment()) || force) openBoard(cur.project);
   } else if (cur.kind === 'material') {
     const { material } = cur;
     const opened = setBody(`m:${material.id}`, () => frame(material.title, material.url));
@@ -208,17 +287,50 @@ function closeDrawer() {
   menu.focus();
 }
 menu.addEventListener('click', openDrawer);
+$('home').addEventListener('click', e => { if (e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return; e.preventDefault(); go(''); });
 scrim.addEventListener('click', closeDrawer);
 document.addEventListener('keydown', e => { if (e.key === 'Escape') closeDrawer(); });
 $('retry').addEventListener('click', load);
 
 // ---- 그리기: 상태(목록, 연 것, 펼침, 닫은 알림)에서 매번 파생 ----
 const pad = n => String(n).padStart(2, '0');
-const clock = iso => {
-  const d = new Date(iso), n = new Date();
+const clock = when => { // ISO 문자열이나 밀리초: 오늘은 시각, 그 전은 월-일
+  const d = new Date(when), n = new Date();
   return d.toDateString() === n.toDateString() ? `${pad(d.getHours())}:${pad(d.getMinutes())}` : `${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 };
 const unseenOf = task => task.materials.filter(m => m.unseen);
+
+// 홈: 카드 한 장이 프로젝트 하나의 현황. 카드 어디를 눌러도 그 프로젝트의 작업 보드가 열린다
+const STATES = [['doing', '진행 중'], ['todo', '후보'], ['done', '완료'], ['cancelled', '취소']];
+function projectCard(p) {
+  const open = () => go(`보드/${p.id}`);
+  const name = el('button', { class: 'nm', type: 'button' }, p.id);
+  const card = el('article', { class: p.resting ? 'pj rest' : 'pj' }, el('div', { class: 'hd' }, el('h3', {}, name), el('span', { class: 'ago' }, p.last ? clock(p.last) : '')));
+  card.addEventListener('click', open);
+  if (p.broken) { card.append(el('p', { class: 'sm' }, '보드를 읽지 못했습니다')); return card; }
+  const label = STATES.map(([k, n]) => `${n} ${p.counts[k]}`).join(', ');
+  card.append(
+    el('p', { class: 'sm' }, p.summary ?? ''),
+    el('span', { class: 'sbar', role: 'img', 'aria-label': `${p.id}: ${label}` }, ...STATES.filter(([k]) => p.counts[k]).map(([k]) => el('i', { class: `f-${k}`, style: `--v:${p.counts[k]}` }))),
+    el('ul', { class: 'cn' }, ...STATES.map(([k, n]) => el('li', { class: p.counts[k] ? null : 'zero' }, el('span', { class: `kc f-${k}` }), el('span', { class: 'kn' }, n), el('b', {}, String(p.counts[k]))))),
+    el('ul', { class: 'dl' }, ...p.doing.map(t => el('li', { class: 'tk' }, el('span', { class: 'tn' }, t.name), el('span', { class: 'tm' }, t.moved ? clock(t.moved) : '')))));
+  return card;
+}
+const homeSection = (title, ps) => el('section', { class: 'sec' }, el('h2', { class: 'st' }, `${title} ${ps.length}개`), el('div', { class: 'grid' }, ...ps.map(projectCard)));
+function homeView() {
+  let body = [];
+  if (overviewFailed) {
+    const failure = failBlock({ what: '프로젝트 현황을', kind: overviewFailed, retry: loadOverview });
+    return el('section', { class: 'overview', 'aria-label': '프로젝트 현황' }, el('div', { class: 'state-place' }, failure));
+  } else if (overview && !overview.projects.length) {
+    body = [el('div', { class: 'empty' }, el('p', { class: 'et' }, '아직 프로젝트가 없습니다.'), el('p', { class: 'es' }, '작업을 시작하면 여기에 프로젝트가 모입니다.'))];
+  } else if (overview) {
+    const resting = overview.projects.filter(p => p.resting), working = overview.projects.filter(p => !p.resting);
+    body = [working.length && homeSection('하고 있는 프로젝트', working), resting.length && homeSection('쉬는 프로젝트', resting)].filter(Boolean);
+  }
+  return el('section', { class: 'overview', 'aria-label': '프로젝트 현황' }, el('div', { class: 'ov' }, ...body));
+}
+const drawHome = () => { if (main.dataset.key === 'home') main.replaceChildren(homeView()); };
 
 // 목록은 평평한 tree다: 항목은 aria-level로 깊이를 말하고, 항목 하나는 자기 줄만 든다
 function node(key, level, props, row) {
@@ -295,11 +407,24 @@ function renderNotice() {
   box.replaceChildren(...items);
 }
 
+let pathParts = [];
+function renderPath() {
+  const path = $('path');
+  path.style.whiteSpace = 'nowrap';
+  path.textContent = pathParts.join(' / ');
+  for (let hidden = 1; path.scrollWidth > path.clientWidth && hidden < pathParts.length; hidden++) {
+    path.textContent = ['…', ...pathParts.slice(hidden)].join(' / ');
+  }
+  path.style.whiteSpace = '';
+}
+new ResizeObserver(renderPath).observe($('path'));
+
 function renderChrome() {
   const cur = current();
-  $('path').textContent = cur.kind === 'home' ? '홈'
-    : cur.kind === 'board' ? `${cur.project} / 작업 보드`
-    : cur.kind === 'material' ? `${cur.project.id} / ${cur.task.name} / ${cur.material.title}` : '';
+  pathParts = cur.kind === 'board' ? [cur.project, '작업 보드']
+    : cur.kind === 'material' ? [cur.project.id, cur.task.name, cur.material.title] : [];
+  renderPath();
+  if (cur.kind === 'home') $('home').setAttribute('aria-current', 'page'); else $('home').removeAttribute('aria-current');
   const total = list ? list.projects.reduce((n, p) => n + p.tasks.reduce((m, t) => m + unseenOf(t).length, 0), 0) : 0;
   menu.setAttribute('aria-label', total ? `목록 열기, 새 자료 ${total}개` : '목록 열기');
   menu.querySelector('.pill')?.remove();

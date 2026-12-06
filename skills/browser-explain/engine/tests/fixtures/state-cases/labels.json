@@ -1,0 +1,3 @@
+{"diagram":"state-machine","title":"라벨 조합","initial":"a",
+ "states":[{"id":"a","name":"가"},{"id":"b","name":"나"},{"id":"c","name":"다"},{"id":"d","name":"라"},{"id":"e","name":"마"}],
+ "transitions":[{"from":"a","to":"b"},{"from":"a","to":"c","guard":"조건만"},{"from":"a","to":"d","action":"동작만"},{"from":"b","to":"e","event":"사건","guard":"조건","action":"동작"},{"from":"c","to":"e","sender":"아주 긴 이름의 외부 시스템","event":"아주 긴 사건 이름이 붙은 전이로 줄바꿈이 필요할 수도 있음","guard":"긴 조건이 참일 때만 넘어감","action":"긴 동작을 하고 기록을 남김"},{"from":"d","to":"a","event":"되돌림"},{"from":"a","to":"b","event":"같은 방향 두 번째"},{"from":"b","to":"a","event":"반대 방향"}]}

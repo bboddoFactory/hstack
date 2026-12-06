@@ -1,0 +1,4 @@
+- [2026-11-29 13:10] Decided (user): Use a single silent cut with optional captions on the local screening page — "가상 지도 컷은 소리 없이 하나로 두고, 상영 페이지에서 자막을 켤 수 있게 해요."
+- [2026-11-29 14:20] The user checked the opening caption, the blue-route shortcut and the text guide in the screening page. Both layers are checked.
+- [2026-11-29 14:45] Decided (user): Watch on a phone from the page as someone new to the channel — "채널을 처음 보는 사람이 저녁에 폰으로 페이지를 열었다고 생각하고, 두 경로를 끝까지 따라가 봐요."
+- [2026-11-29 14:48] Sent the same screening request to two reviewers to watch the cut separately.

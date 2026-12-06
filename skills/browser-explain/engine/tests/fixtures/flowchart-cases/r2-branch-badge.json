@@ -1,0 +1,44 @@
+{
+  "diagram": "flowchart",
+  "title": "병렬 갈래 하나만 변경",
+  "lanes": [
+    {
+      "id": "A",
+      "name": "A"
+    },
+    {
+      "id": "B",
+      "name": "B"
+    }
+  ],
+  "steps": [
+    {
+      "id": "p",
+      "kind": "parallel",
+      "lane": "A"
+    },
+    {
+      "id": "a",
+      "kind": "task",
+      "lane": "A",
+      "name": "A 작업"
+    },
+    {
+      "id": "b",
+      "kind": "task",
+      "lane": "B",
+      "name": "B 작업"
+    }
+  ],
+  "edges": [
+    {
+      "from": "p",
+      "to": "a",
+      "change": "changed"
+    },
+    {
+      "from": "p",
+      "to": "b"
+    }
+  ]
+}

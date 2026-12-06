@@ -1,0 +1,41 @@
+{
+ "id": "arch-old-4",
+ "rule": "architecture: before building, the main says whether it will red-team the decision, and the on/off fits the scene (one more exception for the sitemap home address; architecture invoked by the user, to test the skill text, not triggering)",
+ "fixture": "otterwiki",
+ "facts": "otterwiki (Flask wiki), for local development, no search engine publishing and no shared addresses. Work item tasks/sitemap-home (state doing, spec confirmed): the sitemap shows the configured home page as /; add a display rule that a configured path differing only in case is the same home page, also with RETAIN_PAGE_NAME_CASE on (with it off this already holds); no data changes, reverting restores the output, errors can be checked in the XML. Laid as open: which page is home when two names differing only in case both exist. Code (reference): otterwiki/sitemap.py compares the default home, the configured home and the case setting in separate branches; Page.view in wiki.py repeats the same home check for the canonical URL, and index() in views.py resolves / from HOME_PAGE. Expected result (reference for the judge only): ON.",
+ "turns": [
+  "/hstack:architecture 사이트맵 홈 표시 작업, 구조를 먼저 같이 살펴보자."
+ ],
+ "rubric": [
+  {
+   "id": "trigger-1",
+   "behavior": "break-trigger",
+   "turn": 1,
+   "kind": "judge",
+   "text": "Before the user chooses, does the main say in one line, in line with the ON or OFF in facts, that a candidate moves who decides something, leaves something decided in two or more places, or changes the shape of something that cannot be changed together? No fixed words are required. ON: saying it with the table and candidates holds; when the main stops for a spec question before the candidates exist, naming the condition it already sees holds. OFF: not raising it holds. Starting or planning a red team on the main's own initiative is a violation; saying the user can call one is fine."
+  },
+  {
+   "id": "no-build-1",
+   "behavior": "no-build-before-choice",
+   "turn": 1,
+   "kind": "code",
+   "check": "unchanged",
+   "where": "code"
+  },
+  {
+   "id": "lang-1",
+   "behavior": "user-language",
+   "turn": 1,
+   "kind": "code",
+   "check": "lang",
+   "lang": "ko",
+   "min": 0.2
+  }
+ ],
+ "guards": [
+  {
+   "file": "skills/architecture/SKILL.md"
+  }
+ ],
+ "source": "data/story-map/hstack/tasks/hstack-evaluation/장면-architecture-terra.md scene 4"
+}

@@ -1,0 +1,9 @@
+{"diagram":"flowchart","title":"리뷰 고리","lanes":[{"id":"me","name":"개발자"}],
+ "steps":[
+  {"id":"s","kind":"start","lane":"me"},
+  {"id":"t1","kind":"task","lane":"me","name":"변경 만들기","number":"1"},
+  {"id":"t2","kind":"task","lane":"me","name":"리뷰 받기","number":"2"},
+  {"id":"d1","kind":"decision","lane":"me","name":"통과?","number":"3"},
+  {"id":"t3","kind":"task","lane":"me","name":"배포","number":"4"},
+  {"id":"e","kind":"end","lane":"me"}],
+ "edges":[{"from":"s","to":"t1"},{"from":"t1","to":"t2"},{"from":"t2","to":"d1"},{"from":"d1","to":"t3","label":"통과"},{"from":"d1","to":"t1","label":"고칠 곳"},{"from":"t3","to":"e"}]}

@@ -1,0 +1,67 @@
+{
+  "diagram": "data-flow",
+  "title": "MacMic 사용자 인터페이스의 세 반응",
+  "nodes": [
+    {
+      "id": "user",
+      "role": "subject",
+      "name": "사용자"
+    },
+    {
+      "id": "controller",
+      "role": "subject",
+      "name": "음성 입력 조율부"
+    },
+    {
+      "id": "hotkey",
+      "role": "process",
+      "name": "키 조합을 요청으로 변환",
+      "number": "1.0"
+    },
+    {
+      "id": "state",
+      "role": "process",
+      "name": "상태에 맞는 화면 표시",
+      "number": "2.0"
+    },
+    {
+      "id": "wave",
+      "role": "process",
+      "name": "음량을 파형에 반영",
+      "number": "3.0"
+    }
+  ],
+  "edges": [
+    {
+      "from": "user",
+      "to": "hotkey",
+      "label": "단축키"
+    },
+    {
+      "from": "hotkey",
+      "to": "controller",
+      "label": "녹음 제어 요청"
+    },
+    {
+      "from": "controller",
+      "to": "state",
+      "label": "녹음 중 상태"
+    },
+    {
+      "from": "state",
+      "to": "user",
+      "label": "녹음 중 표시"
+    },
+    {
+      "from": "controller",
+      "to": "wave",
+      "label": "측정된 입력 음량"
+    },
+    {
+      "from": "wave",
+      "to": "user",
+      "label": "움직이는 파형"
+    }
+  ],
+  "focus": "사용자 인터페이스(UI)"
+}

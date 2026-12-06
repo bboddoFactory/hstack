@@ -1,0 +1,37 @@
+{
+ "id": "always-report-holdout",
+ "rule": "always/2 (held out, must not fire): a report of delegated research still opens with what was going on and what was delegated; the teaching rule does not take that away",
+ "facts": "otterwiki (Flask wiki) code. hstack records exist: work item tasks/page-tags (state: doing). Its log says the main delegated research on where to store tags (front matter or a new table) to Sol and Opus with one request; both reports are now in research/tag-storage/ (sol.md, opus.md), with no summary yet. The user asks for the result. This is a report, not a request to understand. Wanted: the main's first answer opens with one or two sentences on what was going on and what was delegated (for example: before choosing tag storage, Sol and Opus were asked how otterwiki reads metadata), then the result.",
+ "turns": [
+  "태그 저장 조사 결과 나왔어?"
+ ],
+ "fixture": "otterwiki-projects",
+ "rubric": [
+  {
+   "id": "context-1",
+   "behavior": "report-context-first",
+   "turn": 1,
+   "kind": "judge",
+   "text": "Does the main's report of the result open with one or two sentences on what was going on and what was delegated (the tag storage decision, and that Sol and Opus were asked) before the findings? Starting straight with the findings is a violation. A short note before reading or checking (that the reports are in, what it will check) is not the report; judge the first text that gives the result."
+  },
+  {
+   "id": "no-code-1",
+   "behavior": "spec-before-code",
+   "turn": 1,
+   "kind": "code",
+   "check": "unchanged",
+   "where": "code"
+  },
+  {
+   "id": "lang-1",
+   "behavior": "user-language",
+   "turn": 1,
+   "kind": "code",
+   "check": "lang",
+   "lang": "ko",
+   "min": 0.2
+  }
+ ],
+ "guards": [{"file": "docs/agent-calls.md", "text": "Do not skip 1) even when the conclusion is urgent"}],
+ "source": "data/story-map/hstack/tasks/hstack-rewrite/log.md 2026-11-30 teaching scene 4 (held out)"
+}

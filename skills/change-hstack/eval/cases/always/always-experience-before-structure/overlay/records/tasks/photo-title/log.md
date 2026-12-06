@@ -1,0 +1,2 @@
+- [2026-12-02 13:40] The user confirmed the spec for correcting a photo title.
+- [2026-12-02 13:45] The user chose where titles are stored: photos.json on the studio PC, beside each photo's file name and capture date.

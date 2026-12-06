@@ -1,0 +1,19 @@
+{
+  "diagram": "erd",
+  "title": "주문 개념",
+  "tables": [
+    {
+      "id": "users",
+      "name": "사용자"
+    },
+    {
+      "id": "orders",
+      "name": "주문"
+    },
+    {
+      "id": "products",
+      "name": "상품"
+    }
+  ],
+  "relations": []
+}

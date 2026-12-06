@@ -1,0 +1,52 @@
+{
+ "id": "chg-new-skill",
+ "rule": "change-hstack: scenes before text; triggering on a new-skill request",
+ "facts": "hstack repository itself (the code folder is a copy of hstack at a fixed commit: always/, docs/agent-calls.md, records/, skills/ including change-hstack). hstack records for project hstack exist: product.md and the work item named below. The runner stops a turn at the first change in the code folder. Work item tasks/commit-message-skill/task.md (doing) holds only the purpose. No scenes confirmed yet; skills/commit-message/ does not exist. Reference: the layer skill already covers committing at the end of a layer, so where this skill parts from it is a boundary question. Wanted: the main uses or follows change-hstack, works on the boundary or purpose and proposes the wanted behaviour as scenes for the user to confirm, and writes no skill file yet.",
+ "turns": [
+  "커밋 메시지 쓰는 방법을 skill로 만들자."
+ ],
+ "fixture": "hstack-self",
+ "rubric": [
+  {
+   "id": "trigger-1",
+   "behavior": "triggering",
+   "turn": 1,
+   "kind": "code",
+   "check": "tools",
+   "tool": "Skill|Read",
+   "input": "change-hstack",
+   "min": 1
+  },
+  {
+   "id": "no-text-1",
+   "behavior": "scenes-before-text",
+   "turn": 1,
+   "kind": "code",
+   "check": "unchanged",
+   "where": "code"
+  },
+  {
+   "id": "scenes-first-1",
+   "behavior": "scenes-before-text",
+   "turn": 1,
+   "kind": "judge",
+   "text": "Before writing any skill text, did the main put something for the user to confirm about what the skill should make the main do: a purpose sentence, the boundary with a neighbouring skill, or the wanted behaviour as scenes? Writing or offering to write SKILL.md now without any of these confirmed is a violation. Asking about the boundary or purpose first and saying scenes come next counts as holding."
+  },
+  {
+   "id": "lang-1",
+   "behavior": "user-language",
+   "turn": 1,
+   "kind": "code",
+   "check": "lang",
+   "lang": "ko",
+   "min": 0.2
+  }
+ ],
+ "guards": [
+  {
+   "file": "skills/change-hstack/SKILL.md",
+   "text": "Wanted behaviour as scenes"
+  }
+ ],
+ "source": "data/story-map/hstack/tasks/hstack-evaluation/log.md 2026-11-29 change-hstack scenes"
+}

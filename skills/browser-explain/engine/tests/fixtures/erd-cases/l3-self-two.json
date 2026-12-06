@@ -1,0 +1,16 @@
+{
+  "diagram": "erd",
+  "title": "상사와 멘토",
+  "tables": [
+    { "id": "employees", "name": "employees", "columns": [
+      { "name": "id", "type": "bigint", "keys": ["PK"] },
+      { "name": "manager_id", "type": "bigint", "keys": ["FK"], "nullable": true },
+      { "name": "mentor_id", "type": "bigint", "keys": ["FK"], "nullable": true },
+      { "name": "name", "type": "varchar(100)" }
+    ] }
+  ],
+  "relations": [
+    { "from": { "table": "employees", "column": "manager_id", "count": "0..*" }, "to": { "table": "employees", "column": "id", "count": "0..1" } },
+    { "from": { "table": "employees", "column": "mentor_id", "count": "0..*" }, "to": { "table": "employees", "column": "id", "count": "0..1" } }
+  ]
+}

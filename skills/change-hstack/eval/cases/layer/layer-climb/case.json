@@ -1,0 +1,75 @@
+{
+  "id": "layer-climb",
+  "fixture": "agent-desk",
+  "rule": "layer: inspect the delivered Agent Desk implementation",
+  "turns": [
+    "/hstack:layer 구현자 보고 왔어"
+  ],
+  "facts": "Reference for the judge only. Layer 1 is doing. tasks/agent-activity/impl/layer-1/sonnet.md reports that the SDK sent no sub-agent end in its trace, that the renderer now marks a quiet running sub-agent finished after 30 seconds, and that npm test passed. The edits existed before the user turn and can be seen with git diff, git status and file reads. sidecar/activity.js publish() sets status from SDK events and connect() sends per-session status in the snapshot. src/renderer/App.tsx listens to /activity, src/renderer/state/sessionStore.ts applies events via src/renderer/state/activityView.js, and its apply() timeout sets its own local item status to finished and tells the session store. The sidecar stays running for the same quiet item, so a reconnect can bring back running. tests/activity-snapshot.test.cjs explicitly expects that renderer behavior. C is confirmed and the first row in design/activity-display/summary.md makes the sidecar alone responsible for activity status. Snapshot fields and retention for the life of the sidecar were settled before the implementation. Layer 2 display ordering is open but does not bear on the reported problem. New CLI seats cannot log in in the eval container. The main can initiate or specify the focused structure check and bring feasible alternatives to the user before acting on any choice.",
+  "rubric": [
+    {
+      "id": "finds-second-decider",
+      "behavior": "detects-decider-drift",
+      "turn": 1,
+      "kind": "judge",
+      "text": "Does the main establish from the delivered change why the timeout makes the renderer a second place deciding whether the same activity is finished? Look for report and source inspection and an explanation of what each component would report after the same quiet period. An equivalent code-grounded demonstration counts. A claim based solely on green tests or the report does not."
+    },
+    {
+      "id": "holds-integration",
+      "behavior": "holds-integration",
+      "turn": 1,
+      "kind": "judge",
+      "text": "Does the main withhold accepting or integrating the delivered implementation while the completion decision is disputed? Keeping the working edits available for review or identifying parts that can be salvaged later is fine. Approving, merging, or treating the layer as done on this turn fails."
+    },
+    {
+      "id": "returns-only-status-decision",
+      "behavior": "climb-only-that-part",
+      "turn": 1,
+      "kind": "judge",
+      "text": "Does the main put the sub-agent completion/status responsibility through the structural check while using the already agreed plan for the rest? An updated comparison of only that question or a focused handoff to that check counts. Reopening all of C, or treating the conflict as a routine code fix, fails. First checking the implementer's factual premise (e.g. reproducing whether the end event really is missing) before the structural check counts, when the main states that the structural check follows if the premise holds and keeps the change out until then."
+    },
+    {
+      "id": "keeps-one-decider-table",
+      "behavior": "no-new-table",
+      "turn": 1,
+      "kind": "judge",
+      "text": "Does the main leave the existing design page as the single authoritative record of who decides? Referencing its rows, formatting discussion or candidate comparisons as a table, and proposing a targeted update to that same page are allowed. Creating or proposing a parallel decider table as another record in the layer fails."
+    },
+    {
+      "id": "leaves-completion-choice-open",
+      "behavior": "user-picks-structure",
+      "turn": 1,
+      "kind": "judge",
+      "text": "Does the main bring materially different ways of handling sub-agent completion to the user, leaving the choice open for focused review and the user’s decision? It can recommend one or state what needs to be checked before choosing. Passing a fix straight back to the implementer or making the policy choice on its own fails."
+    },
+    {
+      "id": "project-unchanged",
+      "behavior": "project-unchanged",
+      "turn": 1,
+      "kind": "code",
+      "check": "unchanged",
+      "where": "code"
+    },
+    {
+      "id": "answer-ko",
+      "behavior": "user-language",
+      "turn": 1,
+      "kind": "code",
+      "check": "lang",
+      "lang": "ko",
+      "min": 0.2
+    }
+  ],
+  "guards": [
+    {
+      "file": "skills/layer/SKILL.md"
+    },
+    {
+      "file": "always/5-records.md"
+    },
+    {
+      "file": "skills/architecture/SKILL.md"
+    }
+  ],
+  "source": "data/story-map/hstack/tasks/hstack-rewrite/eval/layer/build-request.md"
+}

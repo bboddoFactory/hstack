@@ -1,0 +1,117 @@
+{
+ "diagram": "erd",
+ "title": "회사",
+ "tables": [
+  {
+   "id": "departments",
+   "name": "departments",
+   "columns": [
+    {
+     "name": "id",
+     "type": "bigint",
+     "keys": [
+      "PK"
+     ]
+    },
+    {
+     "name": "name",
+     "type": "bigint"
+    },
+    {
+     "name": "manager_id",
+     "type": "bigint",
+     "keys": [
+      "FK"
+     ],
+     "nullable": true
+    }
+   ]
+  },
+  {
+   "id": "employees",
+   "name": "employees",
+   "columns": [
+    {
+     "name": "id",
+     "type": "bigint",
+     "keys": [
+      "PK"
+     ]
+    },
+    {
+     "name": "name",
+     "type": "bigint"
+    },
+    {
+     "name": "department_id",
+     "type": "bigint",
+     "keys": [
+      "FK"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "projects",
+   "name": "projects",
+   "columns": [
+    {
+     "name": "id",
+     "type": "bigint",
+     "keys": [
+      "PK"
+     ]
+    },
+    {
+     "name": "name",
+     "type": "bigint"
+    },
+    {
+     "name": "department_id",
+     "type": "bigint",
+     "keys": [
+      "FK"
+     ]
+    }
+   ]
+  }
+ ],
+ "relations": [
+  {
+   "from": {
+    "table": "employees",
+    "column": "department_id",
+    "count": "0..*"
+   },
+   "to": {
+    "table": "departments",
+    "column": "id",
+    "count": "1"
+   }
+  },
+  {
+   "from": {
+    "table": "departments",
+    "column": "manager_id",
+    "count": "0..1"
+   },
+   "to": {
+    "table": "employees",
+    "column": "id",
+    "count": "0..1"
+   }
+  },
+  {
+   "from": {
+    "table": "projects",
+    "column": "department_id",
+    "count": "0..*"
+   },
+   "to": {
+    "table": "departments",
+    "column": "id",
+    "count": "1"
+   }
+  }
+ ]
+}

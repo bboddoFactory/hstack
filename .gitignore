@@ -1,3 +1,5 @@
 .DS_Store
-data/story-map/hstack/research/agent-era/transcripts/
-data/
+
+# Python caches
+__pycache__/
+*.pyc

@@ -1,0 +1,14 @@
+{"diagram":"flowchart","title":"세 갈래 동시에","lanes":[{"id":"a","name":"기획"},{"id":"b","name":"개발"},{"id":"c","name":"디자인"}],
+ "steps":[
+  {"id":"s","kind":"start","lane":"a"},
+  {"id":"t0","kind":"task","lane":"a","name":"요구 정리"},
+  {"id":"p1","kind":"parallel","lane":"a"},
+  {"id":"x","kind":"task","lane":"a","name":"문구 쓰기"},
+  {"id":"y","kind":"task","lane":"b","name":"API 만들기"},
+  {"id":"z","kind":"task","lane":"c","name":"화면 그리기"},
+  {"id":"y2","kind":"task","lane":"b","name":"화면 붙이기"},
+  {"id":"p2","kind":"parallel","lane":"a"},
+  {"id":"t9","kind":"task","lane":"a","name":"함께 확인"},
+  {"id":"e","kind":"end","lane":"a"}],
+ "edges":[{"from":"s","to":"t0"},{"from":"t0","to":"p1"},{"from":"p1","to":"x"},{"from":"p1","to":"y"},{"from":"p1","to":"z"},
+  {"from":"y","to":"y2"},{"from":"z","to":"y2"},{"from":"x","to":"p2"},{"from":"y2","to":"p2"},{"from":"p2","to":"t9"},{"from":"t9","to":"e"}]}

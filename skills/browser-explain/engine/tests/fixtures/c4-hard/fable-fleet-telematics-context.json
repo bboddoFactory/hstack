@@ -1,0 +1,273 @@
+{
+  "diagram": "system-context",
+  "title": "화물차 운행 관제 플랫폼 시스템 컨텍스트",
+  "boundary": {
+    "id": "scope",
+    "name": "운행 관제 플랫폼의 책임 범위"
+  },
+  "nodes": [
+    {
+      "id": "platform",
+      "role": "system",
+      "name": "화물차 운행 관제 플랫폼",
+      "description": [
+        "차량 위치·운행기록 수집과 실시간 관제",
+        "배차, 법정 운행기록 제출, 운전 습관 분석"
+      ],
+      "technology": "클라우드 SaaS · 운수사별 테넌트"
+    },
+    {
+      "id": "driver",
+      "role": "person",
+      "name": "화물차 기사",
+      "description": [
+        "모바일 앱으로 배차를 받고 운행을 보고"
+      ]
+    },
+    {
+      "id": "dispatcher",
+      "role": "person",
+      "name": "배차 관리자",
+      "description": [
+        "차량을 배정하고 지도에서 운행을 관제"
+      ]
+    },
+    {
+      "id": "owner",
+      "role": "person",
+      "name": "운수사 대표·정산 담당자",
+      "description": [
+        "운행 실적, 유류비, 위반 리포트를 확인"
+      ]
+    },
+    {
+      "id": "mechanic",
+      "role": "person",
+      "name": "협력 정비소 정비사",
+      "description": [
+        "고장 코드를 받고 정비 이력을 등록"
+      ]
+    },
+    {
+      "id": "device",
+      "role": "external",
+      "name": "차량 단말기(DTG·OBD)",
+      "description": [
+        "위치·속도·RPM·고장 코드를 1초 주기로 기록",
+        "원격 설정과 펌웨어를 수신"
+      ],
+      "technology": "LTE-M 통신 모듈"
+    },
+    {
+      "id": "telco",
+      "role": "external",
+      "name": "통신사 IoT 회선 관리 시스템",
+      "description": [
+        "단말기 회선 개통·정지",
+        "데이터 사용량 초과를 통지"
+      ]
+    },
+    {
+      "id": "map",
+      "role": "external",
+      "name": "지도·경로 API",
+      "description": [
+        "경로와 도착 예정 시각 계산",
+        "화물차 통행 제한 구간 정보"
+      ]
+    },
+    {
+      "id": "push",
+      "role": "external",
+      "name": "모바일 푸시 서비스(FCM·APNs)",
+      "description": [
+        "기사·정비사의 휴대폰에 알림 전달"
+      ]
+    },
+    {
+      "id": "tms",
+      "role": "external",
+      "name": "화주사 운송관리시스템(TMS)",
+      "description": [
+        "운송 주문을 보내고 배차·도착 상태를 받음"
+      ]
+    },
+    {
+      "id": "etas",
+      "role": "external",
+      "name": "교통안전공단 운행기록분석시스템",
+      "description": [
+        "법정 디지털 운행기록 제출을 접수"
+      ]
+    },
+    {
+      "id": "insurer",
+      "role": "external",
+      "name": "보험사 운전습관 연계 보험 시스템",
+      "description": [
+        "운전 습관 점수로 보험료 할인 산정",
+        "사고 접수를 통지"
+      ]
+    },
+    {
+      "id": "fuel",
+      "role": "external",
+      "name": "유류카드사 결제 내역 시스템",
+      "description": [
+        "차량별 주유 결제 내역 제공"
+      ]
+    }
+  ],
+  "edges": [
+    {
+      "from": "driver",
+      "to": "platform",
+      "label": "운행 시작·종료, 상하차 완료, 차량 점검 보고",
+      "technology": "모바일 앱 · HTTPS",
+      "result": {
+        "label": "배차 지시와 추천 경로"
+      }
+    },
+    {
+      "from": "dispatcher",
+      "to": "platform",
+      "label": "차량 배정, 경로 변경, 실시간 위치 관제",
+      "technology": "웹 · HTTPS + WebSocket",
+      "result": {
+        "label": "차량 위치와 지연·이탈 경보"
+      }
+    },
+    {
+      "from": "owner",
+      "to": "platform",
+      "label": "운행 실적·유류비·위반 리포트 조회",
+      "technology": "웹 · HTTPS",
+      "result": {
+        "label": "월간 리포트"
+      }
+    },
+    {
+      "from": "mechanic",
+      "to": "platform",
+      "label": "정비 이력과 부품 교체 내역 등록",
+      "technology": "웹 · HTTPS"
+    },
+    {
+      "from": "driver",
+      "to": "device",
+      "label": "운행 시작 버튼 조작, 운전자 카드 삽입"
+    },
+    {
+      "from": "device",
+      "to": "platform",
+      "label": "위치·속도·운행기록·고장 코드 전송",
+      "technology": "MQTT over TLS · LTE-M"
+    },
+    {
+      "from": "platform",
+      "to": "device",
+      "label": "기록 주기 등 원격 설정과 펌웨어 배포",
+      "technology": "MQTT · OTA"
+    },
+    {
+      "from": "device",
+      "to": "telco",
+      "label": "LTE-M 회선으로 데이터 통신"
+    },
+    {
+      "from": "platform",
+      "to": "telco",
+      "label": "단말기 회선 개통·일시 정지 요청",
+      "technology": "REST",
+      "result": {
+        "label": "처리 결과와 회선 상태"
+      }
+    },
+    {
+      "from": "telco",
+      "to": "platform",
+      "label": "데이터 사용량 초과·회선 장애 통지",
+      "technology": "웹훅"
+    },
+    {
+      "from": "platform",
+      "to": "map",
+      "label": "경로·도착 예정 시각·통행 제한 구간 조회",
+      "technology": "HTTPS",
+      "result": {
+        "label": "경로와 도착 예정 시각"
+      }
+    },
+    {
+      "from": "platform",
+      "to": "push",
+      "label": "배차·경보·고장 코드 알림 발송 요청",
+      "technology": "HTTPS"
+    },
+    {
+      "from": "push",
+      "to": "driver",
+      "label": "새 배차와 과속·휴게시간 경보 알림"
+    },
+    {
+      "from": "push",
+      "to": "mechanic",
+      "label": "담당 차량의 고장 코드 알림"
+    },
+    {
+      "from": "tms",
+      "to": "platform",
+      "label": "운송 주문 전달",
+      "technology": "REST · 화주사별 API 키",
+      "result": {
+        "label": "접수 번호와 배차 예정 차량"
+      }
+    },
+    {
+      "from": "platform",
+      "to": "tms",
+      "label": "출발·도착·지연 상태 통지",
+      "technology": "웹훅"
+    },
+    {
+      "from": "dispatcher",
+      "to": "tms",
+      "label": "긴급 운송 주문을 화주사 화면에서 직접 확인·수정"
+    },
+    {
+      "from": "platform",
+      "to": "etas",
+      "label": "법정 운행기록 주간 제출",
+      "technology": "SFTP · 공단 지정 파일 형식",
+      "result": {
+        "label": "접수 번호 또는 반려 사유"
+      }
+    },
+    {
+      "from": "platform",
+      "to": "insurer",
+      "label": "차량별 운전 습관 점수 월간 제공",
+      "technology": "REST"
+    },
+    {
+      "from": "insurer",
+      "to": "platform",
+      "label": "사고 접수 통지와 사고 시점 운행기록 요청",
+      "technology": "REST",
+      "result": {
+        "label": "사고 전후 10분 운행기록"
+      }
+    },
+    {
+      "from": "fuel",
+      "to": "platform",
+      "label": "주유 결제 내역 일괄 전달",
+      "technology": "SFTP · 매일 06:00"
+    },
+    {
+      "from": "owner",
+      "to": "insurer",
+      "label": "보험 계약과 할인 조건 확인"
+    }
+  ]
+}

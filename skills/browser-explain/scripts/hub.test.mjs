@@ -17,35 +17,34 @@ const state = join(stateDir, 'seen.json');
 
 const page = title => `<!doctype html><html lang="ko"><head><meta charset="utf-8"><title>${title}</title></head><body><main class="page"><h1>${title}</h1></main></body></html>`;
 const write = (rel, body) => { const f = join(root, rel); mkdirSync(join(f, '..'), { recursive: true }); writeFileSync(f, body); return f; };
-const task = (project, name) => `data/story-map/${project}/tasks/${name}`;
-const version = (project, t, m, stamp, title) => write(`${task(project, t)}/자료/${m}/${stamp}.html`, page(title));
-const board = (project, tasks) => write(`data/story-map/${project}/board.json`, JSON.stringify({ format: 2, project, verbs: [], tasks: tasks.map(([name, folder, s]) => ({ name, path: `tasks/${folder}/작업.md`, verb: null, state: s })) }));
+const task = (project, name) => `data/projects/${project}/tasks/${name}`;
+const version = (project, t, m, stamp, title) => write(`${task(project, t)}/pages/${m}/${stamp}.html`, page(title));
+const board = (project, tasks) => { for (const [name, folder, s] of tasks) write(`data/projects/${project}/tasks/${folder}/task.md`, `---\nstate: ${s}\n---\n\n# ${name}\n`); };
 
 // 켜기 전에 있던 자료들
 board('알파', [['진행 작업', '진행', 'doing'], ['후보 작업', '후보', 'todo'], ['끝난 작업', '끝남', 'done'], ['취소 작업', '취소', 'cancelled'], ['빈 작업', '빔', 'doing']]);
-for (const t of ['진행', '후보', '끝남', '취소', '빔']) write(`${task('알파', t)}/작업.md`, '# 작업\n');
 version('알파', '진행', '구조-설명', '20261119-100000', '구조 설명 판1');
 version('알파', '진행', '구조-설명', '20261119-120000', '구조 설명');
-write(`${task('알파', '진행')}/자료/구조-설명/원본.html`, page('원본은 목록에 없다'));
-write(`${task('알파', '진행')}/자료/구조-설명/_검사중-123.html`, page('임시 파일은 목록에 없다'));
-write(`${task('알파', '진행')}/옛-비교.html`, page('자료 밖 옛 HTML'));
+write(`${task('알파', '진행')}/pages/구조-설명/page.html`, page('원본은 목록에 없다'));
+write(`${task('알파', '진행')}/pages/구조-설명/_검사중-123.html`, page('임시 파일은 목록에 없다'));
+write(`${task('알파', '진행')}/옛-비교.html`, page('pages 밖 옛 HTML'));
 version('알파', '후보', '후보-자료', '20261118-090000', '후보 자료');
 version('알파', '끝남', '지난-자료', '20261110-090000', '지난 자료');
 version('알파', '취소', '취소-자료', '20261111-090000', '취소 자료');
 // 보드가 깨진 프로젝트: 작업은 진행 중으로 보인다
-write('data/story-map/베타/board.json', '{ 깨진 json');
-write(`${task('베타', '깨진보드')}/작업.md`, '# 작업\n');
+// 베타: state를 읽을 수 없는 task.md
+write(`${task('베타', '깨진보드')}/task.md`, '# 작업\n');
 version('베타', '깨진보드', '살아남는-자료', '20261117-080000', '살아남는 자료');
 // 읽을 수 없는 판: 그 자료만 빠진다
 const unreadable = version('베타', '깨진보드', '못읽는-자료', '20261117-090000', '못 읽는 자료');
 chmodSync(unreadable, 0o000);
 // 옛 페이지와 공통 CSS(정적 제공)
 write('skills/browser-explain/assets/explain.css', ':root{--bg:#fff}');
-write('data/story-map/알파/tasks/진행/레이어1/설명.html', page('옛 페이지'));
+write('data/projects/알파/tasks/진행/레이어1/설명.html', page('옛 페이지'));
 
 let server, base, port;
 const start = () => new Promise((resolve, reject) => {
-  server = spawn(process.execPath, [hub], { env: { ...process.env, PORT: '0', HSTACK_HUB_ROOT: root, HSTACK_HUB_STATE: state, HSTACK_HUB_HOSTS: 'myhost.example.ts.net' } });
+  server = spawn(process.execPath, [hub], { env: { ...process.env, PORT: '0', HSTACK_HUB_ROOT: root, HSTACK_RECORDS: join(root, 'data/projects'), HSTACK_HUB_STATE: state, HSTACK_HUB_HOSTS: 'myhost.example.ts.net' } });
   let out = '';
   server.stdout.on('data', d => { out += d; const m = out.match(/http:\/\/127\.0\.0\.1:(\d+)\//); if (m) { port = Number(m[1]); base = `http://127.0.0.1:${port}`; resolve(); } });
   server.on('exit', code => reject(new Error(`hub exited ${code}: ${out}`)));
@@ -74,7 +73,7 @@ const findTask = (l, project, folder) => l.projects.find(p => p.id === project)?
 const allMaterials = l => l.projects.flatMap(p => p.tasks.flatMap(t => t.materials));
 const seen = (id, v, headers = { origin: `http://127.0.0.1:${port}` }) => raw('/api/seen', { method: 'POST', headers: { 'content-type': 'application/json', ...headers }, body: JSON.stringify({ id, version: v }) });
 
-test('the list is projects, then tasks by board state, then materials named by their latest version', async () => {
+test('the list is projects, then tasks by their task.md state, then materials named by their latest version', async () => {
   const l = await list();
   const live = findTask(l, '알파', '진행');
   assert.equal(live.name, '진행 작업');
@@ -85,7 +84,7 @@ test('the list is projects, then tasks by board state, then materials named by t
   assert.equal(m.id, '알파/진행/구조-설명');
   assert.equal(m.title, '구조 설명', 'title of the latest version');
   assert.equal(m.version, '20261119-120000');
-  assert.equal(m.url, '/data/story-map/알파/tasks/진행/자료/구조-설명/20261119-120000.html');
+  assert.equal(m.url, '/records/알파/tasks/진행/pages/구조-설명/20261119-120000.html');
   assert.match(m.time, /^2026-11-19T12:00:00/);
   assert.equal(findTask(l, '알파', '후보').past, false, 'todo is live');
   assert.equal(findTask(l, '알파', '끝남').past, true, 'done is past');
@@ -97,14 +96,14 @@ test('live tasks come before past ones, each by their latest version', async () 
   assert.deepEqual(tasks, ['진행', '후보', '취소', '끝남']);
 });
 
-test('sources, temporary files, HTML outside 자료, and tasks without materials are not listed', async () => {
+test('sources, temporary files, HTML outside pages, and tasks without materials are not listed', async () => {
   const l = await list();
   const titles = allMaterials(l).map(m => m.title);
-  for (const t of ['원본은 목록에 없다', '임시 파일은 목록에 없다', '자료 밖 옛 HTML', '구조 설명 판1']) assert.ok(!titles.includes(t), t);
+  for (const t of ['원본은 목록에 없다', '임시 파일은 목록에 없다', 'pages 밖 옛 HTML', '구조 설명 판1']) assert.ok(!titles.includes(t), t);
   assert.equal(findTask(l, '알파', '빔'), undefined, 'a task with no material is not a node');
 });
 
-test('a project whose board cannot be read still shows its tasks as live, and an unreadable version drops only that material', async () => {
+test('a task whose state cannot be read shows as live, and an unreadable version drops only that material', async () => {
   const l = await list();
   const t = findTask(l, '베타', '깨진보드');
   assert.ok(t, 'task is listed');
@@ -134,7 +133,7 @@ test('a version that goes up while the hub runs shows as unseen, and opening it 
 });
 
 test('old pages and the shared CSS are served as before, with no-cache and revalidation', async () => {
-  const r = await raw('/data/story-map/알파/tasks/진행/레이어1/설명.html');
+  const r = await raw('/records/알파/tasks/진행/레이어1/설명.html');
   assert.equal(r.status, 200);
   assert.ok(r.body.includes('옛 페이지'));
   const css = await raw('/skills/browser-explain/assets/explain.css?v=20261118');
@@ -171,10 +170,23 @@ test('seen from another origin, without an origin, or for an unknown material is
 
 test('hidden folders such as .git are not served', async () => {
   write('.git/config', '[core]\n비밀 설정');
-  write('data/story-map/알파/.secret/키.txt', '비밀 키');
-  for (const p of ['/.git/config', '/data/story-map/알파/.secret/키.txt', '/%2egit/config']) {
+  write('data/projects/알파/.secret/키.txt', '비밀 키');
+  for (const p of ['/.git/config', '/records/알파/.secret/키.txt', '/%2egit/config']) {
     const r = await raw(p);
     assert.equal(r.status, 404, p);
     assert.ok(!r.body.includes('비밀'), p);
   }
+});
+
+test('inside a page folder only checked versions are served: a source or a temp file is not, other files are', async () => {
+  write(`${task('알파', '진행')}/pages/구조-설명/그림.svg`, '<svg xmlns="http://www.w3.org/2000/svg"></svg>');
+  const ok = await raw('/records/알파/tasks/진행/pages/구조-설명/20261119-120000.html');
+  assert.equal(ok.status, 200);
+  assert.ok(ok.body.includes('구조 설명'));
+  for (const p of ['/records/알파/tasks/진행/pages/구조-설명/page.html', '/records/알파/tasks/진행/pages/구조-설명/_검사중-123.html']) {
+    const r = await raw(p);
+    assert.equal(r.status, 404, p);
+    assert.ok(!r.body.includes('원본은 목록에 없다') && !r.body.includes('임시 파일은 목록에 없다'), p);
+  }
+  assert.equal((await raw('/records/알파/tasks/진행/pages/구조-설명/그림.svg')).status, 200);
 });

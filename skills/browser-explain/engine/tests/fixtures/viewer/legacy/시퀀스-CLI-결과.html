@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MacMic 내부 시퀀스 · CLI 생성 결과</title>
+<link rel="stylesheet" href="/viewer/diagram-viewer.css">
+<script type="module" src="/viewer/diagram-viewer.js"></script>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #fff; color: #17202c; font: 17px/1.6 'Apple SD Gothic Neo', sans-serif; word-break: keep-all; }
+  main { max-width: 1450px; margin: auto; padding: 24px; }
+  h1 { font-size: 26px; line-height: 1.4; margin: 0 0 6px; }
+  .context, .links { font-size: 15px; color: #526173; }
+  .context { margin: 0 0 14px; }
+  .links { margin: 8px 0 0; }
+  a { color: inherit; text-underline-offset: 3px; }
+  .diagram-viewport { height: clamp(530px, calc(80.42vw - 30px), 1000px); }
+  button { font: inherit; color: inherit; border: 1px solid #d6dde5; border-radius: 5px; cursor: pointer; }
+  @media (max-width: 700px) { main { padding: 16px; } .diagram-viewport { height: 420px; } }
+</style>
+</head>
+<body>
+<main>
+<h1>MacMic 내부 시퀀스</h1>
+<p class="context">시퀀스 다이어그램은 참여자 사이에서 오가는 호출을 시간순으로 보여 줍니다. CLI로 실제 녹음 종료 경로의 전사 성공과 오류를 한 장에 그렸습니다.</p>
+<div class="diagram-viewer viewer-compact" data-width="1415" data-height="1138">
+  <div class="diagram-toolbar" aria-label="그림 보기">
+    <button type="button" aria-label="축소" data-viewer-action="out">−</button>
+    <span data-viewer-scale>100%</span>
+    <button type="button" aria-label="확대" data-viewer-action="in">+</button>
+    <button type="button" aria-label="원래 크기" data-viewer-action="original">100%</button>
+    <button type="button" aria-label="화면에 맞춤" data-viewer-action="fit">맞춤</button>
+  </div>
+  <div class="diagram-viewport" tabindex="0" role="region" aria-label="CLI가 생성한 MacMic 내부 호출 순서">
+    <div class="diagram-content"><img src="시퀀스-CLI-생성결과/macmic.svg" width="1415" height="1138" alt="MacMic 내부 호출과 전사 성공·오류 분기"></div>
+  </div>
+</div>
+<p class="links"><a href="시퀀스-CLI-생성결과/macmic.json">입력 JSON</a> · <a href="시퀀스-CLI-생성결과/macmic.svg">출력 SVG</a></p>
+</main>
+</body>
+</html>

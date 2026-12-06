@@ -1,0 +1,125 @@
+{
+  "diagram": "erd",
+  "title": "조합 시험 57",
+  "tables": [
+    {
+      "id": "t0",
+      "name": "t0"
+    },
+    {
+      "id": "t2",
+      "name": "t2"
+    },
+    {
+      "id": "t3",
+      "name": "t3"
+    },
+    {
+      "id": "t6",
+      "name": "t6"
+    },
+    {
+      "id": "t7",
+      "name": "t7"
+    },
+    {
+      "id": "t8",
+      "name": "t8"
+    }
+  ],
+  "relations": [
+    {
+      "from": {
+        "table": "t8",
+        "count": "0..*"
+      },
+      "to": {
+        "table": "t8",
+        "count": "1..*"
+      }
+    },
+    {
+      "from": {
+        "table": "t7",
+        "count": "0..*"
+      },
+      "to": {
+        "table": "t7",
+        "count": "0..1"
+      }
+    },
+    {
+      "from": {
+        "table": "t2",
+        "count": "0..*"
+      },
+      "to": {
+        "table": "t3",
+        "count": "1..*"
+      }
+    },
+    {
+      "from": {
+        "table": "t7",
+        "count": "0..*"
+      },
+      "to": {
+        "table": "t8",
+        "count": "1..*"
+      },
+      "change": "changed"
+    },
+    {
+      "from": {
+        "table": "t8",
+        "count": "0..*"
+      },
+      "to": {
+        "table": "t7",
+        "count": "0..*"
+      },
+      "label": "업무 관계 10를 참조한다 업무 관계 10를 참조한다 업무 관계 10를 참조한다 업무 관계 10를 참조한다 ",
+      "change": "changed"
+    },
+    {
+      "from": {
+        "table": "t2",
+        "count": "0..*"
+      },
+      "to": {
+        "table": "t6",
+        "count": "0..*"
+      }
+    },
+    {
+      "from": {
+        "table": "t0",
+        "count": "0..*"
+      },
+      "to": {
+        "table": "t7",
+        "count": "1..*"
+      }
+    },
+    {
+      "from": {
+        "table": "t6",
+        "count": "0..*"
+      },
+      "to": {
+        "table": "t8",
+        "count": "1..*"
+      }
+    },
+    {
+      "from": {
+        "table": "t2",
+        "count": "0..*"
+      },
+      "to": {
+        "table": "t0",
+        "count": "0..*"
+      }
+    }
+  ]
+}

@@ -1,0 +1,447 @@
+{
+ "diagram": "state-machine",
+ "title": "size-gap-a",
+ "initial": "s0",
+ "states": [
+  {
+   "id": "s0",
+   "name": "상태 s0"
+  },
+  {
+   "id": "s1",
+   "name": "상태 s1",
+   "change": "removed"
+  },
+  {
+   "id": "s2",
+   "name": "상태 s2",
+   "value": "s2"
+  },
+  {
+   "id": "s3",
+   "name": "상태 s3"
+  },
+  {
+   "id": "s4",
+   "name": "상태 s4"
+  },
+  {
+   "id": "s5",
+   "name": "상태 s5"
+  },
+  {
+   "id": "s6",
+   "name": "상태 s6"
+  },
+  {
+   "id": "s7",
+   "name": "상태 s7"
+  },
+  {
+   "id": "s8",
+   "name": "상태 s8 조금 긴 이름"
+  },
+  {
+   "id": "s9",
+   "name": "상태 s9",
+   "value": "s9"
+  },
+  {
+   "id": "s10",
+   "name": "상태 s10"
+  },
+  {
+   "id": "s11",
+   "name": "상태 s11",
+   "change": "changed"
+  },
+  {
+   "id": "s12",
+   "name": "상태 s12"
+  },
+  {
+   "id": "s13",
+   "name": "상태 s13",
+   "value": "s13"
+  },
+  {
+   "id": "s14",
+   "name": "상태 s14"
+  },
+  {
+   "id": "s15",
+   "name": "상태 s15"
+  },
+  {
+   "id": "s16",
+   "name": "상태 s16",
+   "value": "s16"
+  },
+  {
+   "id": "s17",
+   "name": "상태 s17 조금 긴 이름"
+  },
+  {
+   "id": "s18",
+   "name": "상태 s18"
+  },
+  {
+   "id": "s19",
+   "name": "상태 s19",
+   "value": "s19"
+  },
+  {
+   "id": "s20",
+   "name": "상태 s20"
+  },
+  {
+   "id": "s21",
+   "name": "상태 s21"
+  },
+  {
+   "id": "s22",
+   "name": "상태 s22"
+  },
+  {
+   "id": "s23",
+   "name": "상태 s23",
+   "value": "s23"
+  }
+ ],
+ "transitions": [
+  {
+   "from": "s23",
+   "to": "s23",
+   "event": "사건49",
+   "sender": "사용자"
+  },
+  {
+   "from": "s1",
+   "to": "s1",
+   "event": "사건30",
+   "sender": "사용자"
+  },
+  {
+   "from": "s0",
+   "to": "s0",
+   "event": "사건15",
+   "action": "동작1"
+  },
+  {
+   "from": "s9",
+   "to": "s9",
+   "event": "사건76"
+  },
+  {
+   "from": "s1",
+   "to": "s20",
+   "event": "사건16 긴 이름이 붙은 사건",
+   "guard": "조건8"
+  },
+  {
+   "from": "s3",
+   "to": "s14",
+   "event": "사건15",
+   "action": "동작6"
+  },
+  {
+   "from": "s14",
+   "to": "s5",
+   "event": "사건18 긴 이름이 붙은 사건"
+  },
+  {
+   "from": "s16",
+   "to": "s21",
+   "event": "사건8",
+   "action": "동작5"
+  },
+  {
+   "from": "s23",
+   "to": "s2",
+   "event": "사건90",
+   "action": "동작4"
+  },
+  {
+   "from": "s2",
+   "to": "s10",
+   "event": "사건73",
+   "change": "changed"
+  },
+  {
+   "from": "s1",
+   "to": "s5",
+   "event": "사건30",
+   "action": "동작0",
+   "change": "new"
+  },
+  {
+   "from": "s13",
+   "to": "s8",
+   "event": "사건31 긴 이름이 붙은 사건",
+   "sender": "사용자"
+  },
+  {
+   "from": "s10",
+   "to": "s3",
+   "event": "사건9"
+  },
+  {
+   "from": "s2",
+   "to": "s2",
+   "guard": "조건4"
+  },
+  {
+   "from": "s22",
+   "to": "s1"
+  },
+  {
+   "from": "s4",
+   "to": "s4",
+   "event": "사건5",
+   "guard": "조건5"
+  },
+  {
+   "from": "s19",
+   "to": "s19",
+   "event": "사건24 긴 이름이 붙은 사건",
+   "guard": "조건2",
+   "change": "removed"
+  },
+  {
+   "from": "s5",
+   "to": "s6",
+   "event": "사건38"
+  },
+  {
+   "from": "s14",
+   "to": "s6",
+   "event": "사건41 긴 이름이 붙은 사건",
+   "change": "changed"
+  },
+  {
+   "from": "s0",
+   "to": "s0",
+   "event": "사건47"
+  },
+  {
+   "from": "s9",
+   "to": "s9",
+   "event": "사건38"
+  },
+  {
+   "from": "s6",
+   "to": "s6",
+   "event": "사건83",
+   "action": "동작8"
+  },
+  {
+   "from": "s22",
+   "to": "s20",
+   "event": "사건97 긴 이름이 붙은 사건"
+  },
+  {
+   "from": "s15",
+   "to": "s21",
+   "event": "사건17"
+  },
+  {
+   "from": "s2",
+   "to": "s14",
+   "event": "사건76"
+  },
+  {
+   "from": "s2",
+   "to": "s0",
+   "event": "사건95",
+   "action": "동작1"
+  },
+  {
+   "from": "s6",
+   "to": "s3"
+  },
+  {
+   "from": "s12",
+   "to": "s14",
+   "event": "사건71"
+  },
+  {
+   "from": "s7",
+   "to": "s7",
+   "event": "사건23"
+  },
+  {
+   "from": "s4",
+   "to": "s14"
+  },
+  {
+   "from": "s21",
+   "to": "s21",
+   "event": "사건88",
+   "action": "동작3"
+  },
+  {
+   "from": "s6",
+   "to": "s11",
+   "event": "사건41",
+   "sender": "사용자"
+  },
+  {
+   "from": "s15",
+   "to": "s9",
+   "event": "사건50"
+  },
+  {
+   "from": "s5",
+   "to": "s5",
+   "event": "사건64",
+   "sender": "사용자"
+  },
+  {
+   "from": "s0",
+   "to": "s0",
+   "event": "사건8",
+   "change": "new"
+  },
+  {
+   "from": "s4",
+   "to": "s6",
+   "event": "사건54"
+  },
+  {
+   "from": "s14",
+   "to": "s15",
+   "event": "사건42",
+   "guard": "조건0",
+   "action": "동작0"
+  },
+  {
+   "from": "s15",
+   "to": "s15",
+   "event": "사건27 긴 이름이 붙은 사건",
+   "change": "new"
+  },
+  {
+   "from": "s3",
+   "to": "s19",
+   "event": "사건78"
+  },
+  {
+   "from": "s21",
+   "to": "s19",
+   "event": "사건70",
+   "action": "동작7"
+  },
+  {
+   "from": "s1",
+   "to": "s1",
+   "event": "사건1 긴 이름이 붙은 사건",
+   "action": "동작7"
+  },
+  {
+   "from": "s1",
+   "to": "s20"
+  },
+  {
+   "from": "s0",
+   "to": "s13",
+   "event": "사건13 긴 이름이 붙은 사건"
+  },
+  {
+   "from": "s0",
+   "to": "s12",
+   "event": "사건40",
+   "guard": "조건3",
+   "action": "동작7"
+  },
+  {
+   "from": "s18",
+   "to": "s11",
+   "event": "사건6"
+  },
+  {
+   "from": "s8",
+   "to": "s9",
+   "event": "사건23"
+  },
+  {
+   "from": "s17",
+   "to": "s18",
+   "event": "사건61",
+   "guard": "조건1",
+   "action": "동작0"
+  },
+  {
+   "from": "s8",
+   "to": "s10"
+  },
+  {
+   "from": "s2",
+   "to": "s22",
+   "event": "사건22"
+  },
+  {
+   "from": "s4",
+   "to": "s14",
+   "event": "사건0 긴 이름이 붙은 사건",
+   "guard": "조건7",
+   "action": "동작1",
+   "sender": "사용자"
+  },
+  {
+   "from": "s15",
+   "to": "s19",
+   "event": "사건72",
+   "guard": "조건2",
+   "sender": "사용자"
+  },
+  {
+   "from": "s16",
+   "to": "s19",
+   "event": "사건96",
+   "change": "changed"
+  },
+  {
+   "from": "s14",
+   "to": "s13",
+   "event": "사건81 긴 이름이 붙은 사건",
+   "guard": "조건4"
+  },
+  {
+   "from": "s6",
+   "to": "s6",
+   "event": "사건5",
+   "guard": "조건8"
+  },
+  {
+   "from": "s8",
+   "to": "s22",
+   "event": "사건35 긴 이름이 붙은 사건"
+  },
+  {
+   "from": "s9",
+   "to": "s9",
+   "event": "사건90 긴 이름이 붙은 사건",
+   "change": "new"
+  },
+  {
+   "from": "s13",
+   "to": "s13",
+   "event": "사건29",
+   "action": "동작0"
+  },
+  {
+   "from": "s11",
+   "to": "s0"
+  },
+  {
+   "from": "s3",
+   "to": "s14",
+   "action": "동작6"
+  },
+  {
+   "from": "s17",
+   "to": "s12",
+   "guard": "조건8"
+  }
+ ]
+}

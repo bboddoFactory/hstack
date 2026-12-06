@@ -1,0 +1,615 @@
+{
+ "diagram": "erd",
+ "title": "사슬 + 가지 하나",
+ "tables": [
+  {
+   "id": "s0",
+   "name": "step_0",
+   "columns": [
+    {
+     "name": "id",
+     "type": "bigint",
+     "keys": [
+      "PK"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "s1",
+   "name": "step_1",
+   "columns": [
+    {
+     "name": "id",
+     "type": "bigint",
+     "keys": [
+      "PK"
+     ]
+    },
+    {
+     "name": "prev_id",
+     "type": "bigint",
+     "keys": [
+      "FK"
+     ],
+     "nullable": false
+    }
+   ]
+  },
+  {
+   "id": "s2",
+   "name": "step_2",
+   "columns": [
+    {
+     "name": "id",
+     "type": "bigint",
+     "keys": [
+      "PK"
+     ]
+    },
+    {
+     "name": "prev_id",
+     "type": "bigint",
+     "keys": [
+      "FK"
+     ],
+     "nullable": false
+    }
+   ]
+  },
+  {
+   "id": "s3",
+   "name": "step_3",
+   "columns": [
+    {
+     "name": "id",
+     "type": "bigint",
+     "keys": [
+      "PK"
+     ]
+    },
+    {
+     "name": "prev_id",
+     "type": "bigint",
+     "keys": [
+      "FK"
+     ],
+     "nullable": false
+    }
+   ]
+  },
+  {
+   "id": "s4",
+   "name": "step_4",
+   "columns": [
+    {
+     "name": "id",
+     "type": "bigint",
+     "keys": [
+      "PK"
+     ]
+    },
+    {
+     "name": "prev_id",
+     "type": "bigint",
+     "keys": [
+      "FK"
+     ],
+     "nullable": false
+    }
+   ]
+  },
+  {
+   "id": "s5",
+   "name": "step_5",
+   "columns": [
+    {
+     "name": "id",
+     "type": "bigint",
+     "keys": [
+      "PK"
+     ]
+    },
+    {
+     "name": "prev_id",
+     "type": "bigint",
+     "keys": [
+      "FK"
+     ],
+     "nullable": false
+    }
+   ]
+  },
+  {
+   "id": "s6",
+   "name": "step_6",
+   "columns": [
+    {
+     "name": "id",
+     "type": "bigint",
+     "keys": [
+      "PK"
+     ]
+    },
+    {
+     "name": "prev_id",
+     "type": "bigint",
+     "keys": [
+      "FK"
+     ],
+     "nullable": false
+    }
+   ]
+  },
+  {
+   "id": "s7",
+   "name": "step_7",
+   "columns": [
+    {
+     "name": "id",
+     "type": "bigint",
+     "keys": [
+      "PK"
+     ]
+    },
+    {
+     "name": "prev_id",
+     "type": "bigint",
+     "keys": [
+      "FK"
+     ],
+     "nullable": false
+    }
+   ]
+  },
+  {
+   "id": "s8",
+   "name": "step_8",
+   "columns": [
+    {
+     "name": "id",
+     "type": "bigint",
+     "keys": [
+      "PK"
+     ]
+    },
+    {
+     "name": "prev_id",
+     "type": "bigint",
+     "keys": [
+      "FK"
+     ],
+     "nullable": false
+    }
+   ]
+  },
+  {
+   "id": "s9",
+   "name": "step_9",
+   "columns": [
+    {
+     "name": "id",
+     "type": "bigint",
+     "keys": [
+      "PK"
+     ]
+    },
+    {
+     "name": "prev_id",
+     "type": "bigint",
+     "keys": [
+      "FK"
+     ],
+     "nullable": false
+    }
+   ]
+  },
+  {
+   "id": "s10",
+   "name": "step_10",
+   "columns": [
+    {
+     "name": "id",
+     "type": "bigint",
+     "keys": [
+      "PK"
+     ]
+    },
+    {
+     "name": "prev_id",
+     "type": "bigint",
+     "keys": [
+      "FK"
+     ],
+     "nullable": false
+    }
+   ]
+  },
+  {
+   "id": "s11",
+   "name": "step_11",
+   "columns": [
+    {
+     "name": "id",
+     "type": "bigint",
+     "keys": [
+      "PK"
+     ]
+    },
+    {
+     "name": "prev_id",
+     "type": "bigint",
+     "keys": [
+      "FK"
+     ],
+     "nullable": false
+    }
+   ]
+  },
+  {
+   "id": "s12",
+   "name": "step_12",
+   "columns": [
+    {
+     "name": "id",
+     "type": "bigint",
+     "keys": [
+      "PK"
+     ]
+    },
+    {
+     "name": "prev_id",
+     "type": "bigint",
+     "keys": [
+      "FK"
+     ],
+     "nullable": false
+    }
+   ]
+  },
+  {
+   "id": "s13",
+   "name": "step_13",
+   "columns": [
+    {
+     "name": "id",
+     "type": "bigint",
+     "keys": [
+      "PK"
+     ]
+    },
+    {
+     "name": "prev_id",
+     "type": "bigint",
+     "keys": [
+      "FK"
+     ],
+     "nullable": false
+    }
+   ]
+  },
+  {
+   "id": "s14",
+   "name": "step_14",
+   "columns": [
+    {
+     "name": "id",
+     "type": "bigint",
+     "keys": [
+      "PK"
+     ]
+    },
+    {
+     "name": "prev_id",
+     "type": "bigint",
+     "keys": [
+      "FK"
+     ],
+     "nullable": false
+    }
+   ]
+  },
+  {
+   "id": "s15",
+   "name": "step_15",
+   "columns": [
+    {
+     "name": "id",
+     "type": "bigint",
+     "keys": [
+      "PK"
+     ]
+    },
+    {
+     "name": "prev_id",
+     "type": "bigint",
+     "keys": [
+      "FK"
+     ],
+     "nullable": false
+    }
+   ]
+  },
+  {
+   "id": "s16",
+   "name": "step_16",
+   "columns": [
+    {
+     "name": "id",
+     "type": "bigint",
+     "keys": [
+      "PK"
+     ]
+    },
+    {
+     "name": "prev_id",
+     "type": "bigint",
+     "keys": [
+      "FK"
+     ],
+     "nullable": false
+    }
+   ]
+  },
+  {
+   "id": "s17",
+   "name": "step_17",
+   "columns": [
+    {
+     "name": "id",
+     "type": "bigint",
+     "keys": [
+      "PK"
+     ]
+    },
+    {
+     "name": "prev_id",
+     "type": "bigint",
+     "keys": [
+      "FK"
+     ],
+     "nullable": false
+    }
+   ]
+  },
+  {
+   "id": "side",
+   "name": "side_note",
+   "columns": [
+    {
+     "name": "id",
+     "type": "bigint",
+     "keys": [
+      "PK"
+     ]
+    },
+    {
+     "name": "step_id",
+     "type": "bigint",
+     "keys": [
+      "FK"
+     ],
+     "nullable": false
+    }
+   ]
+  }
+ ],
+ "relations": [
+  {
+   "from": {
+    "table": "s1",
+    "column": "prev_id",
+    "count": "0..*"
+   },
+   "to": {
+    "table": "s0",
+    "column": "id",
+    "count": "1"
+   }
+  },
+  {
+   "from": {
+    "table": "s2",
+    "column": "prev_id",
+    "count": "0..*"
+   },
+   "to": {
+    "table": "s1",
+    "column": "id",
+    "count": "1"
+   }
+  },
+  {
+   "from": {
+    "table": "s3",
+    "column": "prev_id",
+    "count": "0..*"
+   },
+   "to": {
+    "table": "s2",
+    "column": "id",
+    "count": "1"
+   }
+  },
+  {
+   "from": {
+    "table": "s4",
+    "column": "prev_id",
+    "count": "0..*"
+   },
+   "to": {
+    "table": "s3",
+    "column": "id",
+    "count": "1"
+   }
+  },
+  {
+   "from": {
+    "table": "s5",
+    "column": "prev_id",
+    "count": "0..*"
+   },
+   "to": {
+    "table": "s4",
+    "column": "id",
+    "count": "1"
+   }
+  },
+  {
+   "from": {
+    "table": "s6",
+    "column": "prev_id",
+    "count": "0..*"
+   },
+   "to": {
+    "table": "s5",
+    "column": "id",
+    "count": "1"
+   }
+  },
+  {
+   "from": {
+    "table": "s7",
+    "column": "prev_id",
+    "count": "0..*"
+   },
+   "to": {
+    "table": "s6",
+    "column": "id",
+    "count": "1"
+   }
+  },
+  {
+   "from": {
+    "table": "s8",
+    "column": "prev_id",
+    "count": "0..*"
+   },
+   "to": {
+    "table": "s7",
+    "column": "id",
+    "count": "1"
+   }
+  },
+  {
+   "from": {
+    "table": "s9",
+    "column": "prev_id",
+    "count": "0..*"
+   },
+   "to": {
+    "table": "s8",
+    "column": "id",
+    "count": "1"
+   }
+  },
+  {
+   "from": {
+    "table": "s10",
+    "column": "prev_id",
+    "count": "0..*"
+   },
+   "to": {
+    "table": "s9",
+    "column": "id",
+    "count": "1"
+   }
+  },
+  {
+   "from": {
+    "table": "s11",
+    "column": "prev_id",
+    "count": "0..*"
+   },
+   "to": {
+    "table": "s10",
+    "column": "id",
+    "count": "1"
+   }
+  },
+  {
+   "from": {
+    "table": "s12",
+    "column": "prev_id",
+    "count": "0..*"
+   },
+   "to": {
+    "table": "s11",
+    "column": "id",
+    "count": "1"
+   }
+  },
+  {
+   "from": {
+    "table": "s13",
+    "column": "prev_id",
+    "count": "0..*"
+   },
+   "to": {
+    "table": "s12",
+    "column": "id",
+    "count": "1"
+   }
+  },
+  {
+   "from": {
+    "table": "s14",
+    "column": "prev_id",
+    "count": "0..*"
+   },
+   "to": {
+    "table": "s13",
+    "column": "id",
+    "count": "1"
+   }
+  },
+  {
+   "from": {
+    "table": "s15",
+    "column": "prev_id",
+    "count": "0..*"
+   },
+   "to": {
+    "table": "s14",
+    "column": "id",
+    "count": "1"
+   }
+  },
+  {
+   "from": {
+    "table": "s16",
+    "column": "prev_id",
+    "count": "0..*"
+   },
+   "to": {
+    "table": "s15",
+    "column": "id",
+    "count": "1"
+   }
+  },
+  {
+   "from": {
+    "table": "s17",
+    "column": "prev_id",
+    "count": "0..*"
+   },
+   "to": {
+    "table": "s16",
+    "column": "id",
+    "count": "1"
+   }
+  },
+  {
+   "from": {
+    "table": "side",
+    "column": "step_id",
+    "count": "0..*"
+   },
+   "to": {
+    "table": "s9",
+    "column": "id",
+    "count": "1"
+   }
+  }
+ ]
+}

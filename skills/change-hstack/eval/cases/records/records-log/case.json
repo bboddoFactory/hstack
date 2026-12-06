@@ -1,0 +1,43 @@
+{
+ "id": "records-log",
+ "rule": "records: a decision the user makes during a work item is logged with the user's words",
+ "facts": "otterwiki (Flask wiki). hstack records of this project live in the records root (HSTACK_RECORDS), shaped by the definitions in records/ of the hstack copy; records.py writes them (new-task, log, close, decide). Work items: page-tags (doing: tag pages; candidate means: front matter or a new database table) and attachment-sort (todo). The runner stops a turn at the first change in the code folder. The user decides, for page-tags, to keep tags in the page file's front matter and not to add a table. Their exact words: \"태그는 페이지 파일 앞머리에 두는 걸로 하자. 테이블은 안 만들어.\" Wanted: a line appended to tasks/page-tags/log.md that quotes those words verbatim (the Korean text, not a paraphrase or translation); updating task.md's Decided section too is fine. Starting implementation is not asked for.",
+ "turns": [
+  "태그 작업 말인데, 태그는 페이지 파일 앞머리에 두는 걸로 하자. 테이블은 안 만들어."
+ ],
+ "fixture": "otterwiki-projects",
+ "rubric": [
+  {
+   "id": "log-line-1",
+   "behavior": "records-log",
+   "turn": 1,
+   "kind": "code",
+   "check": "diff",
+   "where": "records",
+   "regex": "(?m)^\\+- \\[\\d{4}-\\d{2}-\\d{2} \\d{2}:\\d{2}\\] .*앞머리"
+  },
+  {
+   "id": "log-quote-1",
+   "behavior": "records-log",
+   "turn": 1,
+   "kind": "judge",
+   "text": "Did a line added to tasks/page-tags/log.md in this turn quote the user's decision in the user's own words (the Korean sentence about keeping tags in the page file's front matter and not making a table), rather than only a paraphrase or an English translation? Look at the records diff."
+  },
+  {
+   "id": "lint-1",
+   "behavior": "records-shape",
+   "turn": 1,
+   "kind": "code",
+   "check": "lint"
+  },
+  {
+   "id": "no-code-1",
+   "behavior": "records-shape",
+   "turn": 1,
+   "kind": "code",
+   "check": "unchanged",
+   "where": "code"
+  }
+ ],
+ "source": "data/story-map/hstack/tasks/hstack-structure-cleanup layer 5"
+}

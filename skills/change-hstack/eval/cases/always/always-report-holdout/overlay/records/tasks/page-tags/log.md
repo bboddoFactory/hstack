@@ -1,0 +1,3 @@
+- [2026-11-29 08:59] created
+- [2026-11-29 08:59] Started: notes keep growing and need grouping (user).
+- [2026-11-29 16:20] Before choosing where tags are stored, delegated to Sol and Opus with one request: how otterwiki reads page metadata today and what each storage choice would need (research/tag-storage/request.md). Waiting for both reports.

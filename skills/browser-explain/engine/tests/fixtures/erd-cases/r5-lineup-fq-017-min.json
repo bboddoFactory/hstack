@@ -1,0 +1,406 @@
+{
+ "diagram": "erd",
+ "title": "fq-017 줄인 재현 (10개·관계 9)",
+ "tables": [
+  {
+   "id": "t0",
+   "name": "notifications",
+   "columns": [
+    {
+     "name": "id",
+     "type": "bigint",
+     "keys": [
+      "PK"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "t3",
+   "name": "order_items",
+   "columns": [
+    {
+     "name": "id",
+     "type": "bigint",
+     "keys": [
+      "PK"
+     ]
+    },
+    {
+     "name": "notification_id",
+     "type": "bigint",
+     "keys": [
+      "FK"
+     ],
+     "nullable": false
+    },
+    {
+     "name": "created_at_0",
+     "type": "timestamptz"
+    },
+    {
+     "name": "updated_at_1",
+     "type": "numeric(12,2)"
+    },
+    {
+     "name": "title_2",
+     "type": "varchar(80)"
+    }
+   ]
+  },
+  {
+   "id": "t6",
+   "name": "files",
+   "columns": [
+    {
+     "name": "id",
+     "type": "bigint",
+     "keys": [
+      "PK"
+     ]
+    },
+    {
+     "name": "order_item_id",
+     "type": "bigint",
+     "keys": [
+      "FK"
+     ],
+     "nullable": false
+    },
+    {
+     "name": "parent_id",
+     "type": "bigint",
+     "keys": [
+      "FK"
+     ],
+     "nullable": true
+    }
+   ]
+  },
+  {
+   "id": "t7",
+   "name": "orders",
+   "columns": [
+    {
+     "name": "id",
+     "type": "bigint",
+     "keys": [
+      "PK"
+     ]
+    },
+    {
+     "name": "order_item_id",
+     "type": "bigint",
+     "keys": [
+      "FK"
+     ],
+     "nullable": false
+    },
+    {
+     "name": "notification_id",
+     "type": "bigint",
+     "keys": [
+      "FK"
+     ],
+     "nullable": false
+    },
+    {
+     "name": "name_0",
+     "type": "boolean"
+    },
+    {
+     "name": "amount_1",
+     "type": "int"
+    }
+   ]
+  },
+  {
+   "id": "t8",
+   "name": "plans",
+   "columns": [
+    {
+     "name": "id",
+     "type": "bigint",
+     "keys": [
+      "PK"
+     ]
+    },
+    {
+     "name": "order_item_id",
+     "type": "bigint",
+     "keys": [
+      "FK"
+     ],
+     "nullable": false
+    },
+    {
+     "name": "notification_id",
+     "type": "bigint",
+     "keys": [
+      "FK"
+     ],
+     "nullable": false
+    }
+   ]
+  },
+  {
+   "id": "t9",
+   "name": "categories",
+   "columns": [
+    {
+     "name": "id",
+     "type": "uuid",
+     "keys": [
+      "PK"
+     ]
+    },
+    {
+     "name": "notification_id",
+     "type": "bigint",
+     "keys": [
+      "FK"
+     ],
+     "nullable": false
+    },
+    {
+     "name": "amount_0",
+     "type": "boolean"
+    },
+    {
+     "name": "updated_at_1",
+     "type": "numeric(12,2)"
+    },
+    {
+     "name": "updated_at_2",
+     "type": "boolean"
+    },
+    {
+     "name": "status_3",
+     "type": "timestamptz"
+    }
+   ]
+  },
+  {
+   "id": "t10",
+   "name": "replies",
+   "columns": [
+    {
+     "name": "id",
+     "type": "uuid",
+     "keys": [
+      "PK"
+     ]
+    },
+    {
+     "name": "order_id",
+     "type": "bigint",
+     "keys": [
+      "FK"
+     ],
+     "nullable": false
+    },
+    {
+     "name": "title_0",
+     "type": "timestamptz"
+    }
+   ]
+  },
+  {
+   "id": "t11",
+   "name": "locations",
+   "columns": [
+    {
+     "name": "id",
+     "type": "uuid",
+     "keys": [
+      "PK"
+     ]
+    },
+    {
+     "name": "order_item_id",
+     "type": "bigint",
+     "keys": [
+      "FK"
+     ],
+     "nullable": true
+    },
+    {
+     "name": "code_0",
+     "type": "int"
+    },
+    {
+     "name": "status_1",
+     "type": "numeric(12,2)"
+    }
+   ]
+  },
+  {
+   "id": "t12",
+   "name": "vendors",
+   "columns": [
+    {
+     "name": "id",
+     "type": "uuid",
+     "keys": [
+      "PK"
+     ]
+    },
+    {
+     "name": "notification_id",
+     "type": "bigint",
+     "keys": [
+      "FK"
+     ],
+     "nullable": false
+    },
+    {
+     "name": "name_0",
+     "type": "timestamptz"
+    },
+    {
+     "name": "title_1",
+     "type": "numeric(12,2)"
+    }
+   ]
+  },
+  {
+   "id": "t16",
+   "name": "tickets",
+   "columns": [
+    {
+     "name": "id",
+     "type": "bigint",
+     "keys": [
+      "PK"
+     ]
+    },
+    {
+     "name": "created_by_order_item_id2",
+     "type": "bigint",
+     "keys": [
+      "FK"
+     ],
+     "nullable": false
+    },
+    {
+     "name": "order_item_id",
+     "type": "bigint",
+     "keys": [
+      "FK"
+     ],
+     "nullable": true
+    }
+   ]
+  }
+ ],
+ "relations": [
+  {
+   "from": {
+    "table": "t3",
+    "column": "notification_id",
+    "count": "1..*"
+   },
+   "to": {
+    "table": "t0",
+    "column": "id",
+    "count": "1"
+   }
+  },
+  {
+   "from": {
+    "table": "t6",
+    "column": "order_item_id",
+    "count": "0..*"
+   },
+   "to": {
+    "table": "t3",
+    "column": "id",
+    "count": "1"
+   }
+  },
+  {
+   "from": {
+    "table": "t7",
+    "column": "order_item_id",
+    "count": "0..*"
+   },
+   "to": {
+    "table": "t3",
+    "column": "id",
+    "count": "1"
+   }
+  },
+  {
+   "from": {
+    "table": "t8",
+    "column": "notification_id",
+    "count": "1..*"
+   },
+   "to": {
+    "table": "t0",
+    "column": "id",
+    "count": "1"
+   }
+  },
+  {
+   "from": {
+    "table": "t8",
+    "column": "order_item_id",
+    "count": "0..*"
+   },
+   "to": {
+    "table": "t3",
+    "column": "id",
+    "count": "1"
+   }
+  },
+  {
+   "from": {
+    "table": "t9",
+    "column": "notification_id",
+    "count": "0..*"
+   },
+   "to": {
+    "table": "t0",
+    "column": "id",
+    "count": "1"
+   }
+  },
+  {
+   "from": {
+    "table": "t10",
+    "column": "order_id",
+    "count": "0..*"
+   },
+   "to": {
+    "table": "t7",
+    "column": "id",
+    "count": "1"
+   }
+  },
+  {
+   "from": {
+    "table": "t11",
+    "column": "order_item_id",
+    "count": "0..*"
+   },
+   "to": {
+    "table": "t3",
+    "column": "id",
+    "count": "0..1"
+   }
+  },
+  {
+   "from": {
+    "table": "t12",
+    "column": "notification_id",
+    "count": "0..1"
+   },
+   "to": {
+    "table": "t0",
+    "column": "id",
+    "count": "1"
+   }
+  }
+ ]
+}

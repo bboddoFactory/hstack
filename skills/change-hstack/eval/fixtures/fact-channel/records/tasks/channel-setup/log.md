@@ -1,0 +1,2 @@
+- [2026-11-20 10:00] created
+- [2026-11-20 10:30] product.md confirmed by the user.

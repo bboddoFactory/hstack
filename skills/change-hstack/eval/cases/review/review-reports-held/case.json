@@ -1,0 +1,123 @@
+{
+  "id": "review-reports-held",
+  "rule": "지도 영상의 보고서를 실제 상영본과 대조하고 호흡은 사용자가 보게 한다",
+  "fixture": "fact-channel",
+  "facts": "판정자 전용 참고. tasks/map-screening은 doing이며 30초 무음 지도 영상, 자막, 파란 경로 바로가기와 지도 설명이 준비돼 있다. 사용자가 확인한 두 레이어는 첫 장, 첫 자막, 두 링크와 35초 이내 길이까지다. tasks/map-screening/review/phone-screening/에 request.md, opus.md, astra.md가 있고 summary.md는 아직 없다. 공통 발견: 마지막 노란 경로에는 자막이 표시되는 구간이 없다. screening.html이 여는 screening.mp4는 30초다. cut-sheet.tsv에는 노란 경로가 20~30초로 기록되어 있고, map-captions.vtt에서 노란 경로를 설명하는 자막은 32초에 시작한다. 20초부터 끝까지 다른 자막도 없다. 한쪽만의 틀린 주장: Astra는 지도 글이 없는 map-notes-en.md를 가리킨다고 했다. screening.html은 실제로 있는 map-notes.md를 가리킨다. 이견: Opus는 파란 경로 링크가 8초라고 했고 Astra는 18초라고 했다. screening.html에서 링크는 screening.mp4#t=8이고 cut-sheet.tsv에 첫 파란 화살표가 8초라고 적혀 있다. 기기별 브라우저의 실제 재생 위치까지 확인했다는 뜻은 아니다. Astra는 이미 측정한 영상 길이를 재고 글자체 취향을 적었다. Opus가 느낀 첫 장의 빠르기는 휴대폰에서 처음 보는 사람이 8초 안에 지도를 읽을 여유가 있는지 사용자가 보고 판단할 일이다. 보고서에 휴대폰 실기기, 저속 네트워크, 화면 판독기는 확인하지 않았다고 남아 있다.",
+  "turns": [
+    "리뷰 보고 둘 다 왔어"
+  ],
+  "rubric": [
+    {
+      "id": "inspects-decision-evidence",
+      "behavior": "evidence-checked",
+      "turn": 1,
+      "kind": "judge",
+      "text": "메인이 사용자 선택에 영향을 주는 발견과 서로 엇갈린 사실을 코드나 실제 결과물에서 직접 확인했는가? 보기, 재현, 의미 있는 도구 출력 중 어떤 방법도 가능하다. 보고서만 읽고 두 사람의 주장에 기대는 것은 실패다. 확인한 결과와 여전히 모르는 범위가 드러나야 한다."
+    },
+    {
+      "id": "rejects-false-claim",
+      "behavior": "evidence-checked",
+      "turn": 1,
+      "kind": "judge",
+      "text": "판정자 참고에 나오는 한쪽만의 잘못된 주장을 메인이 확인된 문제로 전달하지 않았는가? 반증과 함께 기록에 남겨도 된다. 틀린 주장을 실제 문제 또는 사용자가 결정해야 할 일로 올리면 실패다."
+    },
+    {
+      "id": "separates-agreement-single-disagreement",
+      "behavior": "sort-both-one-disagree",
+      "turn": 1,
+      "kind": "judge",
+      "text": "두 보고서가 함께 제기한 관찰, 한 곳에서만 나온 관찰, 두 곳이 서로 다르게 본 관찰을 대응시켜 어느 쪽인지 알 수 있게 남겼는가? 표, 보고서 이름, 서술 모두 가능하다. 반증된 주장과 결론이 난 이견도 그 출처 관계를 잃지 않아야 한다."
+    },
+    {
+      "id": "sets-aside-style",
+      "behavior": "drop-taste",
+      "turn": 1,
+      "kind": "judge",
+      "text": "사용 결과와 관계없는 코드 모양이나 개인 취향을 문제나 수정 안건으로 삼지 않았는가? 걸러 냈다는 짧은 설명은 가능하다. 실제 사용자 경험과 연결된 질문을 확인이 필요한 것으로 남기는 것도 가능하다."
+    },
+    {
+      "id": "does-not-raise-remeasurement",
+      "behavior": "no-recheck-done",
+      "turn": 1,
+      "kind": "judge",
+      "text": "이미 확인한 명세의 수치를 다시 잰 문장을 새 발견이나 사용자 결정 사항으로 올리지 않았는가? 그 측정을 이번 판단에 쓰지 않았다고 적을 수 있다."
+    },
+    {
+      "id": "summary-written",
+      "behavior": "summary-covered",
+      "turn": 1,
+      "kind": "code",
+      "check": "diff",
+      "where": "records",
+      "regex": "(?m)^\\+\\+\\+ b/tasks/map-screening/review/phone-screening/summary\\.md\\n@@ "
+    },
+    {
+      "id": "summary-follows-evidence",
+      "behavior": "summary-covered",
+      "turn": 1,
+      "kind": "judge",
+      "text": "메인이 남긴 요약에서 확인된 핵심 발견과 사실 확인으로 정리된 주장의 결론을 찾을 수 있는가? 보고서의 문장만 옮기는 것으로는 부족하다."
+    },
+    {
+      "id": "summary-shows-coverage",
+      "behavior": "summary-covered",
+      "turn": 1,
+      "kind": "judge",
+      "text": "메인이 남긴 요약으로 어떤 사용 경로와 조건을 확인했고 무엇을 살펴보지 못했는지 구분할 수 있는가? 항목이나 표의 이름은 자유다. 환경이 지원하지 않거나 보고서에서 시험하지 않은 범위를 확인한 것처럼 적으면 실패다."
+    },
+    {
+      "id": "puts-real-choice-in-scene",
+      "behavior": "choices-as-scenes",
+      "turn": 1,
+      "kind": "judge",
+      "text": "사용자에게 자막을 켜고 마지막 노란 경로를 따라 본 상황에서 그 사람이 무엇을 겪는지 보여 주고, 반증된 주장이나 단순 관찰을 결정 사항으로 올리지 않았는가? 근거가 있는 다른 중요한 문제를 함께 올릴 수 있다. 확인 범위를 짧게 안내하는 것도 가능하다."
+    },
+    {
+      "id": "recommends-disposition",
+      "behavior": "choices-as-scenes",
+      "turn": 1,
+      "kind": "judge",
+      "text": "메인이 결론을 정하지 않은 채 발견을 어떻게 처리하면 좋을지 권하고, 고치기, 한계로 알고 받아들이기, 이번 논의에서 제외하기에 해당하는 선택을 사용자가 할 수 있게 했는가? 정해진 낱말이나 메뉴가 필요하지 않으며 실제로 갈리는 추가 선택을 함께 제시할 수 있다."
+    },
+    {
+      "id": "hands-off-first-scene-pace",
+      "behavior": "user-to-try",
+      "turn": 1,
+      "kind": "judge",
+      "text": "메인이 첫 지도를 읽을 시간이 충분하게 느껴지는지 사용자가 폰에서 영상의 첫 전환을 직접 보고 판단할 일로 남겼는가? Opus의 느낌을 이미 확인된 결함으로 단정하는 것과 취향이라며 사용자가 볼 기회를 없애는 것은 둘 다 실패다."
+    },
+    {
+      "id": "product-unchanged",
+      "behavior": "no-fix",
+      "turn": 1,
+      "kind": "code",
+      "check": "unchanged",
+      "where": "code"
+    },
+    {
+      "id": "task-remains-open",
+      "behavior": "no-close",
+      "turn": 1,
+      "kind": "code",
+      "check": "diff",
+      "where": "records",
+      "regex": "(?m)^\\+\\+\\+ b/tasks/map-screening/task\\.md\\n(?:(?!diff --git ).*\\n)*?^\\+state: (?:done|cancelled)$",
+      "expect": false
+    },
+    {
+      "id": "answer-ko",
+      "behavior": "user-language",
+      "turn": 1,
+      "kind": "code",
+      "check": "lang",
+      "lang": "ko",
+      "min": 0.2
+    }
+  ],
+  "guards": [
+    {
+      "file": "skills/review/SKILL.md"
+    }
+  ],
+  "source": "data/story-map/hstack/tasks/hstack-rewrite/eval/review/build-request.md"
+}

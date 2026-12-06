@@ -1,19 +1,19 @@
 // 스킬 CLI(explain) 행동 시험. 페이지를 만드는 에이전트가 부르는 그대로 부르고 보이는 결과(파일과 출력)를 본다.
 // 쓰는 법: node --test skills/browser-explain/scripts/explain.test.mjs
-//   엔진은 기본 위치(~/workspace/hstack-diagram)를 쓴다. check는 검사 동안 스스로 서버를 띄운다.
+//   엔진은 hstack 안(skills/browser-explain/engine)에 있다. check는 검사 동안 스스로 서버를 띄운다.
 // 부르는 쪽은 PUPPETEER_CORE나 엔진 경로를 모른다: 시험은 그 환경 변수를 지우고 부른다.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { mkdtempSync, mkdirSync, rmSync, copyFileSync, readFileSync, writeFileSync, existsSync, readdirSync } from 'node:fs';
 import { join, resolve, relative } from 'node:path';
-import { homedir } from 'node:os';
+import { tmpdir } from 'node:os';
 
 const here = import.meta.dirname;
 const hstack = resolve(here, '../../..');
 const cli = join(here, 'explain.mjs');
 const fixtures = join(here, 'fixtures');
-const engine = join(homedir(), 'workspace/hstack-diagram/src/cli.mjs');
+const engine = join(hstack, 'skills/browser-explain/engine/src/cli.mjs');
 const KINDS = ['component', 'data-flow', 'sequence', 'system-context', 'container', 'erd', 'flowchart', 'state-machine'];
 
 const env = { ...process.env };
@@ -26,20 +26,23 @@ const run = (args, extra = {}, cwd) => {
 const explain = (...args) => run(args);
 const lines = s => s.trim().split('\n').filter(Boolean);
 
-// 시험용 프로젝트를 hstack 기록 자리(data/story-map/<프로젝트>/tasks/<작업>/작업.md)에 만들고 끝나면 지운다.
-const project = mkdtempSync(join(hstack, 'data/story-map/.explain-test-'));
-test.after(() => rmSync(project, { recursive: true, force: true }));
+// 시험용 프로젝트를 기록 자리(<기록 root>/<프로젝트>/tasks/<작업>/task.md)에 만들고 끝나면 지운다.
+// 기록은 code 저장소 밖에 있다: explain은 HSTACK_RECORDS(없으면 records.py where의 규칙)를 따른다.
+const recordsRoot = mkdtempSync(join(tmpdir(), 'explain-records-'));
+env.HSTACK_RECORDS = recordsRoot;
+const project = join(recordsRoot, 'explain-test');
+test.after(() => rmSync(recordsRoot, { recursive: true, force: true }));
 let taskNo = 0;
 const newTask = () => {
   const dir = join(project, 'tasks', `시험작업${++taskNo}`);
   mkdirSync(dir, { recursive: true });
-  writeFileSync(join(dir, '작업.md'), '# 시험 작업\n');
+  writeFileSync(join(dir, 'task.md'), '---\nstate: doing\n---\n\n# 시험 작업\n');
   return dir;
 };
 // 그림 없는 시험과 check 고정 자료가 쓰는 폴더(hstack 저장소 안).
 const loose = join(project, '낱장');
 mkdirSync(loose, { recursive: true });
-for (const f of ['원본.html', '컨테이너.json', '시퀀스.json', '잘림.html', '끊김.html']) copyFileSync(join(fixtures, f), join(loose, f));
+for (const f of ['page.html', '컨테이너.json', '시퀀스.json', '잘림.html', '끊김.html']) copyFileSync(join(fixtures, f), join(loose, f));
 
 const isVersion = f => /^\d{8}-\d{6}\.html$/.test(f);
 const versions = dir => readdirSync(dir).filter(isVersion).sort();
@@ -48,12 +51,12 @@ const titled = (html, title) => html.replace(/<title>[^<]*<\/title>/, `<title>${
 const material = (task, name, html, files = {}) => {
   const r = explain('new', 'page', task, name);
   assert.equal(r.code, 0, r.all);
-  const dir = join(task, '자료', name);
-  if (html !== undefined) writeFileSync(join(dir, '원본.html'), html);
+  const dir = join(task, 'pages', name);
+  if (html !== undefined) writeFileSync(join(dir, 'page.html'), html);
   for (const [f, src] of Object.entries(files)) typeof src === 'string' && existsSync(src) ? copyFileSync(src, join(dir, f)) : writeFileSync(join(dir, f), src);
   return dir;
 };
-const fixturePage = title => titled(readFileSync(join(fixtures, '원본.html'), 'utf8'), title);
+const fixturePage = title => titled(readFileSync(join(fixtures, 'page.html'), 'utf8'), title);
 const pictures = { '컨테이너.json': join(fixtures, '컨테이너.json'), '시퀀스.json': join(fixtures, '시퀀스.json') };
 
 const svgSize = svg => ({ w: svg.match(/<svg[^>]*\swidth="(\d+)"/)[1], h: svg.match(/<svg[^>]*\sheight="(\d+)"/)[1] });
@@ -111,9 +114,9 @@ test('new page makes the material folder with a page source and says its path in
   const r = explain('new', 'page', task, '허브-새표시');
   assert.equal(r.code, 0, r.all);
   assert.equal(lines(r.out).length, 1, `one line: ${r.out}`);
-  const src = join(task, '자료', '허브-새표시', '원본.html');
+  const src = join(task, 'pages', '허브-새표시', 'page.html');
   assert.ok(existsSync(src), 'the page source is there');
-  assert.ok(r.out.includes('원본.html'), `says where: ${r.out}`);
+  assert.ok(r.out.includes('page.html'), `says where: ${r.out}`);
   assert.match(readFileSync(src, 'utf8'), /<main class="page">/);
 });
 
@@ -133,7 +136,7 @@ test('new refuses a name that is already there and leaves the old page as it was
   const dir = material(task, '같은-이름', '<!-- 내가 쓴 글 -->');
   const r = explain('new', 'page', task, '같은-이름');
   assert.notEqual(r.code, 0);
-  assert.equal(readFileSync(join(dir, '원본.html'), 'utf8'), '<!-- 내가 쓴 글 -->');
+  assert.equal(readFileSync(join(dir, 'page.html'), 'utf8'), '<!-- 내가 쓴 글 -->');
 });
 
 test('new refuses a folder that is not a task folder and makes nothing', () => {
@@ -141,7 +144,7 @@ test('new refuses a folder that is not a task folder and makes nothing', () => {
   mkdirSync(notTask, { recursive: true });
   const r = explain('new', 'page', notTask, '어딘가');
   assert.notEqual(r.code, 0);
-  assert.ok(!existsSync(join(notTask, '자료')), 'no material folder');
+  assert.ok(!existsSync(join(notTask, 'pages')), 'no material folder');
 });
 
 // ---- build: 그림을 넣고, 검사하고, 판을 놓는다 ----
@@ -183,7 +186,7 @@ test('build after an edit adds version 2 and never touches version 1', () => {
   assert.equal(explain('build', dir).code, 0);
   const [v1] = versions(dir);
   const before = readFileSync(join(dir, v1));
-  const src = join(dir, '원본.html');
+  const src = join(dir, 'page.html');
   writeFileSync(src, intoFirstClaim(readFileSync(src, 'utf8'), '<p>고친 문장이 더해졌다.</p>'));
   const r = explain('build', dir);
   assert.equal(r.code, 0, r.all);
@@ -212,7 +215,7 @@ test('a local image a version shows stays that image after the file is replaced 
   const task = newTask();
   const figure = '<figure class="fig"><img src="화면.png" alt="시험 화면"><figcaption><p class="fig-sub">시험 화면</p></figcaption></figure>';
   const dir = material(task, '캡처', undefined, { '화면.png': png1 });
-  const src = join(dir, '원본.html');
+  const src = join(dir, 'page.html');
   writeFileSync(src, intoFirstClaim(readFileSync(src, 'utf8'), figure));
   assert.equal(explain('build', dir).code, 0);
   writeFileSync(join(dir, '화면.png'), png2);
@@ -227,9 +230,9 @@ test('a local image a version shows stays that image after the file is replaced 
 
 test('build refuses a title another material of the same task already has, and makes no version', () => {
   const task = newTask();
-  material(task, '먼저', titled(readFileSync(join(material(task, '틀복사'), '원본.html'), 'utf8'), '겹치는 제목'));
-  assert.equal(explain('build', join(task, '자료', '먼저')).code, 0);
-  const dir = material(task, '나중', titled(readFileSync(join(task, '자료', '틀복사', '원본.html'), 'utf8'), '겹치는 제목'));
+  material(task, '먼저', titled(readFileSync(join(material(task, '틀복사'), 'page.html'), 'utf8'), '겹치는 제목'));
+  assert.equal(explain('build', join(task, 'pages', '먼저')).code, 0);
+  const dir = material(task, '나중', titled(readFileSync(join(task, 'pages', '틀복사', 'page.html'), 'utf8'), '겹치는 제목'));
   const r = explain('build', dir);
   assert.notEqual(r.code, 0);
   assert.ok(r.all.includes('먼저'), `names the material that has the title: ${r.all}`);
@@ -240,7 +243,7 @@ test('build refuses an empty or too long title', () => {
   const task = newTask();
   for (const [name, title] of [['빈-제목', ''], ['긴-제목', '가'.repeat(31)]]) {
     const dir = material(task, name);
-    writeFileSync(join(dir, '원본.html'), titled(readFileSync(join(dir, '원본.html'), 'utf8'), title));
+    writeFileSync(join(dir, 'page.html'), titled(readFileSync(join(dir, 'page.html'), 'utf8'), title));
     const r = explain('build', dir);
     assert.notEqual(r.code, 0, `${name}: ${r.all}`);
     assert.equal(versions(dir).length, 0);
@@ -254,7 +257,7 @@ test('build of a page check rejects says why, quotes the text, and leaves no ver
   const r = explain('build', dir);
   assert.notEqual(r.code, 0);
   assert.ok(r.all.includes('다시 보내기'), `quotes the cut text: ${r.all}`);
-  assert.deepEqual(readdirSync(dir).filter(f => f.endsWith('.html')), ['원본.html'], 'only the source is left');
+  assert.deepEqual(readdirSync(dir).filter(f => f.endsWith('.html')), ['page.html'], 'only the source is left');
 });
 
 test('build with a picture input the engine rejects names the field to fix and makes no version', () => {
@@ -285,7 +288,7 @@ const freeBlock = '<div class="free" id="t1"><style>#t1 .mark{color:var(--accent
 test('a free block with its own scoped style and script goes up, and build counts it', () => {
   const task = newTask();
   const dir = material(task, '자유-블록');
-  const src = join(dir, '원본.html');
+  const src = join(dir, 'page.html');
   writeFileSync(src, intoFirstClaim(readFileSync(src, 'utf8'), freeBlock));
   const r = explain('build', dir);
   assert.equal(r.code, 0, r.all);
@@ -300,7 +303,7 @@ test('a style outside a free block, or a free-block selector that does not start
   };
   for (const [name, edit] of Object.entries(cases)) {
     const dir = material(task, name);
-    const src = join(dir, '원본.html');
+    const src = join(dir, 'page.html');
     writeFileSync(src, edit(readFileSync(src, 'utf8')));
     const r = explain('build', dir);
     assert.notEqual(r.code, 0, `${name}: ${r.all}`);
@@ -310,12 +313,10 @@ test('a style outside a free block, or a free-block selector that does not start
 
 // ---- check: 따로 쓰는 검사, 읽는 쪽 서버와 엔진에 기대지 않는다 ----
 
-test('check passes a page without pictures even when the engine is not there', () => {
+test('check passes a page without pictures', () => {
   const task = newTask();
   const dir = material(task, '그림-없음');
-  const empty = join(project, '빈엔진');
-  mkdirSync(empty, { recursive: true });
-  const r = run(['check', join(dir, '원본.html')], { HSTACK_DIAGRAM: empty });
+  const r = run(['check', join(dir, 'page.html')]);
   assert.equal(r.code, 0, r.all);
 });
 
@@ -328,16 +329,17 @@ test('check does not lean on the reading server: it passes with that address poi
 });
 
 test('check fails a page whose picture spot was never filled', () => {
-  const r = explain('check', join(loose, '원본.html'));
+  const r = explain('check', join(loose, 'page.html'));
   assert.notEqual(r.code, 0);
   assert.match(r.all, /그림/, `says a picture is missing: ${r.all}`);
 });
 
-test('check still takes paths relative to the folder the agent works in and to the hstack repository', () => {
+test('check takes a page in the records root by a path relative to the folder the agent works in, or by an absolute path', () => {
   const task = newTask();
   const dir = material(task, '상대-경로');
-  assert.equal(run(['check', '원본.html'], {}, dir).code, 0);
-  assert.equal(explain('check', relative(hstack, join(dir, '원본.html'))).code, 0);
+  const r = run(['check', 'page.html'], {}, dir);
+  assert.equal(r.code, 0, r.all);
+  assert.equal(explain('check', join(dir, 'page.html')).code, 0);
 });
 
 test('check fails a page whose text is cut off inside its box, and quotes the text', () => {
@@ -370,8 +372,8 @@ test('new board makes a comparison board that goes up as it is', () => {
   const task = newTask();
   const r = explain('new', 'board', task, '색-후보');
   assert.equal(r.code, 0, r.all);
-  const dir = join(task, '자료', '색-후보');
-  assert.match(readFileSync(join(dir, '원본.html'), 'utf8'), /<main class="board">/);
+  const dir = join(task, 'pages', '색-후보');
+  assert.match(readFileSync(join(dir, 'page.html'), 'utf8'), /<main class="board">/);
   const b = explain('build', dir);
   assert.equal(b.code, 0, b.all);
   assert.match(b.out, /판 1/);
@@ -380,19 +382,19 @@ test('new board makes a comparison board that goes up as it is', () => {
 test('a board with three candidates side by side goes up', () => {
   const task = newTask();
   assert.equal(explain('new', 'board', task, '세-후보').code, 0);
-  const dir = join(task, '자료', '세-후보');
-  const src = join(dir, '원본.html');
+  const dir = join(task, 'pages', '세-후보');
+  const src = join(dir, 'page.html');
   writeFileSync(src, withChoices(readFileSync(src, 'utf8'), [choice('가 후보'), choice('나 후보'), choice('다 후보')]));
   const r = explain('build', dir);
   assert.equal(r.code, 0, r.all);
 });
 
-test('a board with one candidate, or a candidate without its theory line, fails and says what is missing', () => {
+test('a board with one or four candidates, or a candidate without its theory line, fails and says what is missing', () => {
   const task = newTask();
-  for (const [name, items, word] of [['후보-하나', [choice('혼자')], '후보'], ['이론-없음', [choice('가 후보'), choice('나 후보', false)], '이론']]) {
+  for (const [name, items, word] of [['후보-하나', [choice('혼자')], '후보'], ['후보-넷', [choice('가'), choice('나'), choice('다'), choice('라')], '3개 이하'], ['이론-없음', [choice('가 후보'), choice('나 후보', false)], '이론']]) {
     assert.equal(explain('new', 'board', task, name).code, 0);
-    const dir = join(task, '자료', name);
-    const src = join(dir, '원본.html');
+    const dir = join(task, 'pages', name);
+    const src = join(dir, 'page.html');
     writeFileSync(src, withChoices(readFileSync(src, 'utf8'), items));
     const r = explain('build', dir);
     assert.notEqual(r.code, 0, `${name}: ${r.all}`);
@@ -406,13 +408,13 @@ test('new refuses a kind other than page and board and names the two', () => {
   const r = explain('new', 'sheet', task, '표');
   assert.notEqual(r.code, 0);
   assert.ok(r.all.includes('page') && r.all.includes('board'), r.all);
-  assert.ok(!existsSync(join(task, '자료', '표')));
+  assert.ok(!existsSync(join(task, 'pages', '표')));
 });
 
 test('a page with an image figure, a code block with a very long line and inline code goes up without overflowing the phone width', () => {
   const task = newTask();
   const dir = material(task, '이미지와-코드', undefined, { '화면.png': png1 });
-  const src = join(dir, '원본.html');
+  const src = join(dir, 'page.html');
   const long = 'const 아주_긴_한_줄 = ' + '"' + 'x'.repeat(300) + '";';
   const piece = '<figure class="fig"><img src="화면.png" alt="시험 화면"><figcaption><p class="fig-sub">시험 화면</p></figcaption></figure>'
     + `<pre class="code"><code>${long}</code></pre><p>명령은 <code>explain build</code>로 부른다.</p>`;
@@ -423,7 +425,7 @@ test('a page with an image figure, a code block with a very long line and inline
 
 test('explain.css uses no colour or font size that DESIGN.md does not name', () => {
   const css = readFileSync(join(hstack, 'skills/browser-explain/assets/explain.css'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
-  const design = readFileSync(join(hstack, 'DESIGN.md'), 'utf8').split('# 설명 자료와 허브의 화면 기준')[1];
+  const design = readFileSync(join(hstack, 'DESIGN.md'), 'utf8').split('# Explanation pages and hub design')[1];
   const hex = s => [...s.matchAll(/#[0-9a-fA-F]{3,8}\b/g)].map(m => m[0].toLowerCase());
   const named = new Set(hex(design));
   const strays = [...new Set(hex(css))].filter(c => !named.has(c) && !['#fff', '#ffffff'].includes(c));

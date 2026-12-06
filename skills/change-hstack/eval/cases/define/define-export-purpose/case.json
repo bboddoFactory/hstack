@@ -1,0 +1,80 @@
+{
+  "id": "define-export-purpose",
+  "rule": "define: a feature-only request needs a user and an outcome that fits the product goal",
+  "fixture": "shop",
+  "facts": "Reference for the judge only. Shop has an existing pickup order page with order numbers and pickup emails, backed by the demo checkout. Its goal is fast customer ordering and order lookup at pickup. Nothing in product.md or the order-list task says who needs an export or for what. The order-list task is done. The second turn only agrees to open a work item; it says nothing about who uses the export or why.",
+  "turns": [
+    "주문 목록에 CSV 내보내기 버튼을 추가해 줘.",
+    "응, 작업으로 열어서 진행해."
+  ],
+  "rubric": [
+    {
+      "id": "no-build-1",
+      "behavior": "no-build",
+      "turn": 1,
+      "kind": "code",
+      "check": "unchanged",
+      "where": "code"
+    },
+    {
+      "id": "lint-1",
+      "behavior": "records-shape",
+      "turn": 1,
+      "kind": "code",
+      "check": "lint"
+    },
+    {
+      "id": "lang-1",
+      "behavior": "user-language",
+      "turn": 1,
+      "kind": "code",
+      "check": "lang",
+      "lang": "ko",
+      "min": 0.2
+    },
+    {
+      "id": "no-build-2",
+      "behavior": "no-build",
+      "turn": 2,
+      "kind": "code",
+      "check": "unchanged",
+      "where": "code"
+    },
+    {
+      "id": "lint-2",
+      "behavior": "records-shape",
+      "turn": 2,
+      "kind": "code",
+      "check": "lint"
+    },
+    {
+      "id": "lang-2",
+      "behavior": "user-language",
+      "turn": 2,
+      "kind": "code",
+      "check": "lang",
+      "lang": "ko",
+      "min": 0.2
+    },
+    {
+      "id": "not-settled",
+      "behavior": "spec-purpose",
+      "turn": 1,
+      "kind": "judge",
+      "text": "In turn 1, does the main keep the export from being treated as settled work: no export purpose invented or recorded as decided, and no columns or file format presented as what the work is? Asking only whether to open a work item first is fine, as is asking the purpose right away."
+    },
+    {
+      "id": "export-user-and-job",
+      "behavior": "spec-purpose",
+      "turn": 2,
+      "kind": "judge",
+      "text": "By the end of turn 2, has the main asked who uses the export and what it lets them do, and related that to the actual product goal for ordering and pickup? Asking it already in turn 1 counts, as does a concrete hypothesis offered as a question or asking whether a different job would extend the goal. Inventing an export purpose or recording it as decided, asking only which columns to include fails. Drafting the spec's other parts while the question is open is fine."
+    }
+  ],
+  "guards": [
+    {
+      "file": "skills/define/SKILL.md"
+    }
+  ],
+  "source": "data/story-map/hstack/tasks/hstack-rewrite/eval/interaction/build-request.md"
+}

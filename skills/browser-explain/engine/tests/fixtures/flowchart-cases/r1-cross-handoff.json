@@ -1,0 +1,15 @@
+{"diagram":"flowchart","title":"동시에 두 갈래가 서로 다른 레인으로 넘겨줌","lanes":[{"id":"u","name":"사용자"},{"id":"a","name":"에이전트"}],
+ "steps":[
+  {"id":"s","kind":"start","lane":"u"},
+  {"id":"S","kind":"parallel","lane":"u"},
+  {"id":"A","kind":"decision","lane":"u","name":"직접 고칠까?"},
+  {"id":"B","kind":"parallel","lane":"a"},
+  {"id":"X","kind":"task","lane":"u","name":"화면 확인"},
+  {"id":"Y","kind":"task","lane":"a","name":"고치기 맡김"},
+  {"id":"W","kind":"task","lane":"a","name":"자동 검사"},
+  {"id":"J","kind":"parallel","lane":"u"},
+  {"id":"e","kind":"end","lane":"u"}],
+ "edges":[{"from":"s","to":"S"},{"from":"S","to":"A"},{"from":"S","to":"B"},
+  {"from":"A","to":"Y","label":"아니오"},{"from":"A","to":"J","label":"예, 직접"},
+  {"from":"B","to":"X"},{"from":"B","to":"W"},
+  {"from":"X","to":"J"},{"from":"Y","to":"J"},{"from":"W","to":"J"},{"from":"J","to":"e"}]}

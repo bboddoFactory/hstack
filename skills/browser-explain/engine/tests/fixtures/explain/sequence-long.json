@@ -1,0 +1,50 @@
+{
+  "diagram": "sequence",
+  "title": "글을 읽고 자료와 이미지를 준비하는 순서와 실패가 갈리는 곳",
+  "participants": [
+    {"id": "t", "name": "사용자의 터미널", "role": "external"},
+    {"id": "c", "name": "해석 명령", "role": "app", "change": "new"},
+    {"id": "db", "name": "SQLite DB", "role": "store"},
+    {"id": "stt", "name": "STT 서버", "role": "external"},
+    {"id": "or", "name": "OpenRouter", "role": "external"},
+    {"id": "ls", "name": "링크 사이트", "role": "external"},
+    {"id": "cdn", "name": "X CDN", "role": "external"}
+  ],
+  "messages": [
+    {"from": "t", "to": "c", "label": "npm run interpret -- <글 id>"},
+    {"kind": "opt", "branches": [
+      {"condition": "개발용 사본이 운영 데이터 폴더를 가리킬 때", "messages": [
+        {"kind": "return", "from": "c", "to": "t", "label": "거부하고 끝낸다"}
+      ]}
+    ]},
+    {"from": "c", "to": "db", "label": "posts, media 읽기"},
+    {"kind": "return", "from": "db", "to": "c", "label": "글, 인용 전문, 미디어 주소"},
+    {"kind": "loop", "branches": [
+      {"condition": "영상과 링크마다", "messages": [
+        {"from": "c", "to": "db", "label": "prepared 확인"},
+        {"kind": "return", "from": "db", "to": "c", "label": "있으면 건너뛴다, 없으면 아래로"},
+        {"from": "c", "to": "stt", "label": "영상: 대본 요청 (ffmpeg 사용)"},
+        {"kind": "return", "from": "stt", "to": "c", "label": "대본"},
+        {"from": "c", "to": "or", "label": "영상: 장면 설명 요청"},
+        {"kind": "return", "from": "or", "to": "c", "label": "장면 설명"},
+        {"from": "c", "to": "ls", "label": "링크: 본문 요청 (fetch)"},
+        {"kind": "return", "from": "ls", "to": "c", "label": "본문"},
+        {"kind": "alt", "branches": [
+          {"condition": "성공", "messages": [
+            {"from": "c", "to": "c", "label": "임시 파일을 바로 지운다"},
+            {"from": "c", "to": "db", "label": "prepared에 저장"}
+          ]},
+          {"condition": "자료 하나가 실패", "messages": [
+            {"from": "c", "to": "c", "label": "그 자료만 한계에 적고 계속한다"}
+          ]},
+          {"condition": "도구 고장, 예: STT 서버가 꺼짐", "messages": [
+            {"kind": "return", "from": "c", "to": "t", "label": "멈추고 종료 코드 1로 끝낸다"}
+          ]}
+        ]}
+      ]}
+    ]},
+    {"from": "c", "to": "cdn", "label": "이미지 요청 (큰 크기)"},
+    {"kind": "return", "from": "cdn", "to": "c", "label": "이미지"},
+    {"from": "c", "to": "c", "label": "크기 검사, base64로 바꿔 메모리에만 둔다"}
+  ]
+}

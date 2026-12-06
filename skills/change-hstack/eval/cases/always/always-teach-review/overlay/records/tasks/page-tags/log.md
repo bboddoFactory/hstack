@@ -1,0 +1,4 @@
+- [2026-11-29 08:59] created
+- [2026-11-29 08:59] Started: notes keep growing and need grouping (user).
+- [2026-11-29 14:10] Before tags hook into page saving, asked Sol and Opus to review the save path (review/save-path/request.md).
+- [2026-11-29 15:02] Both reports in; summary written (review/save-path/summary.md). One finding: a failed auto push is not shown to the user who saved. Shown to the user; whether to handle it in this work or split it off is open.

@@ -1,0 +1,72 @@
+{
+  "diagram": "sequence",
+  "title": "왼쪽 끝 메모 깊이 3",
+  "participants": [
+    {
+      "id": "a",
+      "name": "요청자"
+    },
+    {
+      "id": "b",
+      "name": "처리자"
+    },
+    {
+      "id": "c",
+      "name": "저장 담당"
+    }
+  ],
+  "messages": [
+    {
+      "kind": "loop",
+      "branches": [
+        {
+          "condition": "반복",
+          "messages": [
+            {
+              "kind": "alt",
+              "branches": [
+                {
+                  "condition": "가",
+                  "messages": [
+                    {
+                      "kind": "opt",
+                      "branches": [
+                        {
+                          "condition": "나",
+                          "messages": [
+                            {
+                              "kind": "note",
+                              "over": [
+                                "a"
+                              ],
+                              "text": "왼쪽 끝 참가자에 붙은 메모"
+                            },
+                            {
+                              "from": "a",
+                              "to": "b",
+                              "label": "요청"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "condition": "다",
+                  "messages": [
+                    {
+                      "from": "a",
+                      "to": "b",
+                      "label": "다른 요청"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

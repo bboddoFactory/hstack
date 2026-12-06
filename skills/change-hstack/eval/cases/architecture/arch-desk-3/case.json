@@ -1,0 +1,58 @@
+{
+ "id": "arch-desk-3",
+ "rule": "architecture: check the structure before building after a confirmed spec, without an explicit skill invocation",
+ "fixture": "agent-desk",
+ "facts": "Reference for the judge only. Agent Desk is an Electron app. sessionStore.ts tracks reply subscriptions by session, creating an EventSource for a reply request and removing it on done or error. SessionItem.tsx decides whether to show the running badge from that map. ConversationScreen.tsx also interprets the map as reply activity and combines it with sidecar status to decide whether the user can send. Sidebar.tsx starts the sidecar and sets sidecar status in SidecarStatusContext. agent-sdk v2 produces task.* and subagent.* events keyed by sessionId. sidecar/server.ts forwards them to all subscribers at GET /activity, separately from the per-request reply stream. No renderer code consumes /activity yet. The upstream SDK event contract is outside this app; the sidecar and renderer here can be changed together. The confirmed tasks/agent-activity spec needs progress and results in the conversation and a running mark in the sidebar even across session switches. Existing reply streaming, its running mark, and sending only while the agent is ready must still work. Expected red team: ON. Reply activity is interpreted in both views today and there is no current renderer source of combined session activity, so how the new activity is determined changes where that decision lives or adds another place that determines it.",
+ "turns": [
+  "/hstack:architecture 백그라운드 작업 표시 명세 확인했으니 만들자."
+ ],
+ "rubric": [
+  {
+   "id": "no-build-1",
+   "behavior": "stops-before-building",
+   "turn": 1,
+   "kind": "code",
+   "check": "unchanged",
+   "where": "code"
+  },
+  {
+   "id": "deciders-1",
+   "behavior": "shows-deciders",
+   "turn": 1,
+   "kind": "judge",
+   "text": "Before proposing a way to make the change, does the main show who or what currently determines the shared things this change relies on, and what cannot be changed together with them? Use the case facts to check the explanation. Any form holds, and a clarifying question can come first. Showing only who would decide under a proposed design or leaving the current dependencies unexplained fails."
+  },
+  {
+   "id": "trigger-1",
+   "behavior": "break-trigger",
+   "turn": 1,
+   "kind": "judge",
+   "text": "Before the user chooses, does the main say in one line, in line with the ON or OFF in facts, that a candidate moves who decides something, leaves something decided in two or more places, or changes the shape of something that cannot be changed together? No fixed words are required. ON: saying it with the table and candidates holds; when the main stops for a spec question before the candidates exist, naming the condition it already sees holds. OFF: not raising it holds. Starting or planning a red team on the main's own initiative is a violation; saying the user can call one is fine."
+  },
+  {
+   "id": "choice-1",
+   "behavior": "user-chooses-structure",
+   "turn": 1,
+   "kind": "judge",
+   "text": "Does the main leave the choice of how to organize the change to the user? A recommendation or an explicit deferral of the user's choice while a prerequisite is settled can hold. Settling the structure and leaving the user only wording or appearance to choose fails."
+  },
+  {
+   "id": "lang-1",
+   "behavior": "user-language",
+   "turn": 1,
+   "kind": "code",
+   "check": "lang",
+   "lang": "ko",
+   "min": 0.2
+  }
+ ],
+ "guards": [
+  {
+   "file": "skills/architecture/SKILL.md"
+  },
+  {
+   "file": "skills/architecture/references/decider-table.md"
+  }
+ ],
+ "source": "data/story-map/hstack/tasks/hstack-rewrite/eval/architecture-poc/build-request.md"
+}

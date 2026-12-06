@@ -1,0 +1,211 @@
+{
+ "diagram": "erd",
+ "title": "긴 이름: 고객 구독 결제 이력과 정산 보고서 연결 구조 검토",
+ "tables": [
+  {
+   "id": "customer_subscription_billing_histories",
+   "name": "customer_subscription_billing_histories",
+   "columns": [
+    {
+     "name": "id",
+     "type": "bigint",
+     "keys": [
+      "PK"
+     ]
+    },
+    {
+     "name": "customer_subscription_identifier",
+     "type": "bigint",
+     "keys": [
+      "FK"
+     ],
+     "nullable": false
+    },
+    {
+     "name": "billing_period_started_at_utc",
+     "type": "timestamp with time zone"
+    },
+    {
+     "name": "amount_in_minor_currency_units",
+     "type": "numeric(18,0)"
+    }
+   ]
+  },
+  {
+   "id": "customer_subscriptions",
+   "name": "customer_subscriptions",
+   "columns": [
+    {
+     "name": "id",
+     "type": "bigint",
+     "keys": [
+      "PK"
+     ]
+    },
+    {
+     "name": "customer_account_identifier",
+     "type": "bigint",
+     "keys": [
+      "FK"
+     ],
+     "nullable": false
+    },
+    {
+     "name": "subscription_plan_identifier",
+     "type": "bigint",
+     "keys": [
+      "FK"
+     ],
+     "nullable": false
+    }
+   ]
+  },
+  {
+   "id": "customer_accounts",
+   "name": "customer_accounts",
+   "columns": [
+    {
+     "name": "id",
+     "type": "bigint",
+     "keys": [
+      "PK"
+     ]
+    },
+    {
+     "name": "organization_billing_contact_email_address",
+     "type": "varchar(320)"
+    }
+   ]
+  },
+  {
+   "id": "subscription_plans",
+   "name": "subscription_plans",
+   "columns": [
+    {
+     "name": "id",
+     "type": "bigint",
+     "keys": [
+      "PK"
+     ]
+    },
+    {
+     "name": "marketing_display_name_for_pricing_page",
+     "type": "varchar(200)"
+    }
+   ]
+  },
+  {
+   "id": "settlement_report_line_items",
+   "name": "settlement_report_line_items",
+   "columns": [
+    {
+     "name": "id",
+     "type": "bigint",
+     "keys": [
+      "PK"
+     ]
+    },
+    {
+     "name": "billing_history_identifier",
+     "type": "bigint",
+     "keys": [
+      "FK"
+     ],
+     "nullable": false
+    },
+    {
+     "name": "settlement_report_identifier",
+     "type": "bigint",
+     "keys": [
+      "FK"
+     ],
+     "nullable": false
+    }
+   ]
+  },
+  {
+   "id": "settlement_reports",
+   "name": "settlement_reports",
+   "columns": [
+    {
+     "name": "id",
+     "type": "bigint",
+     "keys": [
+      "PK"
+     ]
+    },
+    {
+     "name": "generated_at",
+     "type": "timestamptz"
+    }
+   ]
+  }
+ ],
+ "relations": [
+  {
+   "from": {
+    "table": "customer_subscription_billing_histories",
+    "column": "customer_subscription_identifier",
+    "count": "0..*"
+   },
+   "to": {
+    "table": "customer_subscriptions",
+    "column": "id",
+    "count": "1"
+   },
+   "label": "구독별로 매달 청구된 결제 이력을 모은다"
+  },
+  {
+   "from": {
+    "table": "customer_subscriptions",
+    "column": "customer_account_identifier",
+    "count": "0..*"
+   },
+   "to": {
+    "table": "customer_accounts",
+    "column": "id",
+    "count": "1"
+   },
+   "label": "고객 계정이 가진 구독"
+  },
+  {
+   "from": {
+    "table": "customer_subscriptions",
+    "column": "subscription_plan_identifier",
+    "count": "0..*"
+   },
+   "to": {
+    "table": "subscription_plans",
+    "column": "id",
+    "count": "1"
+   },
+   "label": "구독이 따르는 요금제"
+  },
+  {
+   "from": {
+    "table": "settlement_report_line_items",
+    "column": "billing_history_identifier",
+    "count": "0..*"
+   },
+   "to": {
+    "table": "customer_subscription_billing_histories",
+    "column": "id",
+    "count": "1"
+   },
+   "label": "정산 항목이 가리키는 결제 이력"
+  },
+  {
+   "from": {
+    "table": "settlement_report_line_items",
+    "column": "settlement_report_identifier",
+    "count": "1..*"
+   },
+   "to": {
+    "table": "settlement_reports",
+    "column": "id",
+    "count": "1"
+   },
+   "label": "정산 보고서의 항목들"
+  }
+ ]
+}

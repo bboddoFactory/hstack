@@ -1,0 +1,52 @@
+{
+ "diagram": "erd",
+ "title": "같은 개념 쌍의 두 역할",
+ "tables": [
+  {
+   "id": "users",
+   "name": "사용자"
+  },
+  {
+   "id": "orders",
+   "name": "주문"
+  },
+  {
+   "id": "products",
+   "name": "상품"
+  }
+ ],
+ "relations": [
+  {
+   "from": {
+    "table": "orders",
+    "count": "0..*"
+   },
+   "to": {
+    "table": "users",
+    "count": "1"
+   },
+   "label": "주문한다"
+  },
+  {
+   "from": {
+    "table": "orders",
+    "count": "0..*"
+   },
+   "to": {
+    "table": "products",
+    "count": "1..*"
+   }
+  },
+  {
+   "from": {
+    "table": "orders",
+    "count": "0..*"
+   },
+   "to": {
+    "table": "users",
+    "count": "1"
+   },
+   "label": "찜한다"
+  }
+ ]
+}

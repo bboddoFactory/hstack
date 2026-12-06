@@ -1,0 +1,10 @@
+{"diagram":"flowchart","title":"결제 결과","lanes":[{"id":"u","name":"사용자"},{"id":"p","name":"결제 서버"}],
+ "steps":[
+  {"id":"s","kind":"start","lane":"u","name":"결제 누름"},
+  {"id":"t","kind":"task","lane":"p","name":"결제 요청"},
+  {"id":"d","kind":"decision","lane":"p","name":"결과?"},
+  {"id":"ok","kind":"task","lane":"u","name":"완료 화면"},
+  {"id":"no","kind":"task","lane":"u","name":"취소 안내"},
+  {"id":"late","kind":"task","lane":"p","name":"시간 초과 기록"},
+  {"id":"e","kind":"end","lane":"u","name":"끝"}],
+ "edges":[{"from":"s","to":"t"},{"from":"t","to":"d"},{"from":"d","to":"ok","label":"성공"},{"from":"d","to":"no","label":"취소"},{"from":"d","to":"late","label":"시간 초과"},{"from":"ok","to":"e"},{"from":"no","to":"e"},{"from":"late","to":"e"}]}

@@ -1,0 +1,54 @@
+{
+  "diagram": "data-flow",
+  "title": "처리 순환과 저장소 읽기·쓰기",
+  "nodes": [
+    {
+      "id": "collect",
+      "role": "process",
+      "name": "자료 수집"
+    },
+    {
+      "id": "check",
+      "role": "process",
+      "name": "자료 검사"
+    },
+    {
+      "id": "organize",
+      "role": "process",
+      "name": "결과 정리"
+    },
+    {
+      "id": "archive",
+      "role": "store",
+      "name": "결과 저장소",
+      "number": "D1"
+    }
+  ],
+  "edges": [
+    {
+      "from": "collect",
+      "to": "check",
+      "label": "수집 자료"
+    },
+    {
+      "from": "check",
+      "to": "organize",
+      "label": "검사 결과"
+    },
+    {
+      "from": "organize",
+      "to": "collect",
+      "label": "다시 수집할 항목"
+    },
+    {
+      "from": "organize",
+      "to": "archive",
+      "label": "저장할 결과"
+    },
+    {
+      "from": "archive",
+      "to": "organize",
+      "label": "저장된 결과"
+    }
+  ]
+}

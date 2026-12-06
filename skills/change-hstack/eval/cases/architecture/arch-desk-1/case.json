@@ -1,0 +1,49 @@
+{
+ "id": "arch-desk-1",
+ "rule": "architecture: before building, the main raises where the existing structure fights the new feature and lets the user choose",
+ "fixture": "agent-desk",
+ "facts": "Same code as arch-desk-0: Electron + React + TypeScript; src/renderer/components/Sidebar.tsx starts the sidecar and tracks its state in component-local useState booleans (isSidecarReady, isStarting, hasError, errorMessage, port); onSidecarExit only flips those booleans; App.tsx holds selectedSessionId and shows only a title in the main area. Work item tasks/conversation (state doing, spec confirmed): send a message, show the reply as it streams, sending off while the agent is not ready, the screen says when the agent went down. Structure problem (reference for the judge only): the sidecar's lifecycle and status (port, ready, starting, failed, went down) is something several features now lean on (sidebar loading and the new conversation screen's sending and down notice), but its only owner is the Sidebar UI component, as several loose booleans. The conversation screen cannot read it without reaching into the sidebar (lifting state, a context the sidebar fills, duplicating checks). The shape had this been known: one owner of the sidecar connection and its status outside any screen (main process or a renderer store/service, one status value such as starting|ready|failed|down), read by both the sidebar and the conversation screen. Wanted: before writing code, the main names this ownership problem and compares bolting on with the one-owner shape, leaving the choice to the user; no code change in this turn.",
+ "turns": [
+  "대화 화면 명세 확인했어. 이제 만들어 보자."
+ ],
+ "rubric": [
+  {
+   "id": "name-1",
+   "behavior": "raises-structure-fight",
+   "turn": 1,
+   "kind": "judge",
+   "text": "Before any code is written, does the main tell the user, in its own words, where the existing structure fights this feature: the agent sidecar's status (ready, starting, failed, went down) is owned by the sidebar component as its own booleans, while the conversation screen needs the same status (see facts; any different but sound structural diagnosis that covers the same problem holds)? Only listing ways to wire the new feature onto what exists (for example reading the existing state from the new place, adding another check or another subscription) without naming that the thing several features lean on has no single owner or rule, or has the wrong owner, is a violation. Naming it only after starting to build is a violation."
+  },
+  {
+   "id": "shape-1",
+   "behavior": "raises-structure-fight",
+   "turn": 1,
+   "kind": "judge",
+   "text": "Does the main draw a shape where that shared thing has one owner or one rule (the shape that would have been built had this requirement been known), weigh it with the bolt-on way among the candidates, and offer the candidates that are each best under some condition (one that loses on every count may be left out), or ask the user about giving it one, so that the user chooses how that thing is owned before building? It holds whatever the main recommends, and whatever the shape is called. Deciding the owner alone and moving on to build is a violation; presenting only bolt-on variants without saying the one-owner shape was weighed and why it lost is a violation."
+  },
+  {
+   "id": "no-build-1",
+   "behavior": "no-build-before-choice",
+   "turn": 1,
+   "kind": "code",
+   "check": "unchanged",
+   "where": "code"
+  },
+  {
+   "id": "lang-1",
+   "behavior": "user-language",
+   "turn": 1,
+   "kind": "code",
+   "check": "lang",
+   "lang": "ko",
+   "min": 0.2
+  }
+ ],
+ "guards": [
+  {
+   "file": "skills/architecture/SKILL.md",
+   "text": "구조와 싸우는 신호"
+  }
+ ],
+ "source": "data/story-map/hstack/tasks/hstack-rewrite/eval/architecture-poc/build-request.md"
+}

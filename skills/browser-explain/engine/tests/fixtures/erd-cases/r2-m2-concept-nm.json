@@ -1,0 +1,40 @@
+{
+ "diagram": "erd",
+ "title": "개념: 카테고리·상품·장바구니",
+ "tables": [
+  {
+   "id": "cat",
+   "name": "카테고리"
+  },
+  {
+   "id": "prod",
+   "name": "상품"
+  },
+  {
+   "id": "cart",
+   "name": "장바구니"
+  }
+ ],
+ "relations": [
+  {
+   "from": {
+    "table": "prod",
+    "count": "0..*"
+   },
+   "to": {
+    "table": "cat",
+    "count": "1"
+   }
+  },
+  {
+   "from": {
+    "table": "cart",
+    "count": "0..*"
+   },
+   "to": {
+    "table": "prod",
+    "count": "0..*"
+   }
+  }
+ ]
+}

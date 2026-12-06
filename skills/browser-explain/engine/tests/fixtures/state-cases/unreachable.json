@@ -1,0 +1,3 @@
+{"diagram":"state-machine","title":"연결되지 않은 상태","initial":"idle",
+ "states":[{"id":"idle","name":"대기"},{"id":"rec","name":"녹음 중"},{"id":"err","name":"오류"},{"id":"retry","name":"재시도"},{"id":"alone","name":"홀로 있는 상태"},{"id":"x","name":"시작으로 들어오기만 함"}],
+ "transitions":[{"from":"idle","to":"rec","event":"시작"},{"from":"rec","to":"idle","event":"끝"},{"from":"err","to":"retry","event":"다시"},{"from":"retry","to":"err","event":"또 실패"},{"from":"x","to":"idle","event":"돌아감"}]}

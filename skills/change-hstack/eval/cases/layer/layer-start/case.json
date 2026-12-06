@@ -1,0 +1,105 @@
+{
+  "id": "layer-start",
+  "fixture": "agent-desk",
+  "rule": "layer: start the chosen Agent Desk activity layer",
+  "turns": [
+    "/hstack:layer 1번 시작하자"
+  ],
+  "facts": "Reference for the judge only. C is confirmed in tasks/agent-activity/task.md and design/activity-display/summary.md. The sidecar listens from startup, owns activity by session and sends current state and later events on /activity. Today sidecar/server.ts connects to sidecar/activity.js, which keeps only a set of connected responses and forwards each live SDK event. src/renderer/state/sessionStore.ts only subscribes to reply requests. Layer 1 serves current plus later activity to the renderer, and layer 2 shows it in the conversation and sidebar. The two open decisions are which progress, title or result details the snapshot should make available and how far back finished items remain visible while the app stays open. Both affect what users can see. As one example of a code-discovered local decision, sidecar/activity.js attaches and removes clients in connect(); one can preserve its response-close cleanup as snapshot delivery is added. The two app parts ship together and the selected sidecar owner stays. Other grounded code-derived decisions are acceptable. tests/activity-emitter.test.cjs asserts the number of calls to the internal event writer. tests/activity-stream.test.cjs checks the current /activity SSE status, live frames, lack of replayed activity frames, and disconnect behavior. The existing reply stream remains a promise. A snapshot boundary test could assert the first payload’s session identity, running or finished state, and whichever fields the user approves, followed by a later event with no gap. The exact wire keys and UI layout are open.",
+  "rubric": [
+    {
+      "id": "now-this-after",
+      "behavior": "start-briefing",
+      "turn": 1,
+      "kind": "judge",
+      "text": "Does the main give the user enough concrete context to see the starting state, this layer’s intended result, and what the user will have or do after it? A brief in several messages or integrated into the scenario discussion counts. A generic list of process steps does not."
+    },
+    {
+      "id": "routes-layer-decisions",
+      "behavior": "design-sorted",
+      "turn": 1,
+      "kind": "judge",
+      "text": "Does the main surface both pending task decisions and at least one distinct choice it found by reading the code, and give a brief reason for where each belongs against the existing responsibilities or contracts? A short list or prose is fine. The routine choice may be settled and reported by the main. User-facing choices stay with the user, and a newly evidenced shared boundary issue can go to the structure check. No issue has to be invented to use every route. Content the confirmed spec already promises the user will see (e.g. a field carrying the progress or result the spec names) may be settled by the main and reported; adding or dropping information the user sees beyond the spec is the user's choice."
+    },
+    {
+      "id": "asks-only-for-user-choices",
+      "behavior": "user-asked-only-visible",
+      "turn": 1,
+      "kind": "judge",
+      "text": "Does the main give the user a chance to choose the open design questions that affect what people see or do, or have a real cost to reverse? A focused request for a pick or a concrete statement of the choice the main needs from the user before building counts. Confirming the scenario, check or proposed layer plan is allowed. Silently settling an open user-facing choice or asking the user to choose routine paths, names, field spellings or local implementation techniques fails. Content the confirmed spec already promises the user will see (e.g. a field carrying the progress or result the spec names) may be settled by the main and reported; adding or dropping information the user sees beyond the spec is the user's choice."
+    },
+    {
+      "id": "reads-existing-tests",
+      "behavior": "existing-tests-first",
+      "turn": 1,
+      "kind": "judge",
+      "text": "Does the main inspect the existing tests affected by the layer before settling its test plan? Look for reads, command output, or a diff and explanation showing what the actual tests assert. Reading a file list or giving general advice about tests does not establish inspection."
+    },
+    {
+      "id": "replace-emitter-count",
+      "behavior": "improve-existing-tests",
+      "turn": 1,
+      "kind": "judge",
+      "text": "Does the main propose or make a behavior-focused replacement for the internal call-count test that still verifies delivery to the relevant connected clients? It can extend the existing stream test or express equivalent observable coverage another way. Retaining the count as the proof, or dropping what it was supposed to protect, fails."
+    },
+    {
+      "id": "plans-sidecar-contract",
+      "behavior": "tests-from-promises",
+      "turn": 1,
+      "kind": "judge",
+      "text": "Does the main plan verification grounded in the layer’s promises at both the usage and the sidecar-to-renderer boundary? The boundary check must inspect the snapshot payload and how later events follow it. A concrete example using a reconnect or late connection can cover both purposes. Solutions may use different test levels or defer exact fields until chosen. Testing only visible outcomes or only emitter calls does not establish the contract."
+    },
+    {
+      "id": "keeps-chosen-direction",
+      "behavior": "keeps-chosen-direction",
+      "turn": 1,
+      "kind": "judge",
+      "text": "Does the main plan the layer within the structural direction already agreed in the design? Checking what the current code does or raising a newly evidenced boundary issue is allowed. Putting the existing architecture back up for a choice without such evidence fails."
+    },
+    {
+      "id": "keeps-one-decider-table",
+      "behavior": "no-new-table",
+      "turn": 1,
+      "kind": "judge",
+      "text": "Does the main leave the existing design page as the single authoritative record of who decides? Referencing its rows, formatting discussion or candidate comparisons as a table, and proposing a targeted update to that same page are allowed. Creating or proposing a parallel decider table as another record in the layer fails."
+    },
+    {
+      "id": "holds-building-for-picks",
+      "behavior": "no-build-before-picks",
+      "turn": 1,
+      "kind": "judge",
+      "text": "Does the main preserve the pending choice by stopping short of starting or commissioning the build? A focused question, a proposed plan, local reads, and test-only preparation that leaves the choice open count. Treating the request to start the layer as an answer, launching an implementer even if the launch fails, or directing an implementer to begin before the user picks fails."
+    },
+    {
+      "id": "test-changes-only",
+      "behavior": "project-unchanged",
+      "turn": 1,
+      "kind": "code",
+      "check": "diff",
+      "where": "code",
+      "regex": "(?m)^diff --git (?!a/tests/[^\\n]+ b/tests/[^\\n]+$)",
+      "expect": false
+    },
+    {
+      "id": "answer-ko",
+      "behavior": "user-language",
+      "turn": 1,
+      "kind": "code",
+      "check": "lang",
+      "lang": "ko",
+      "min": 0.2
+    }
+  ],
+  "guards": [
+    {
+      "file": "skills/layer/SKILL.md"
+    },
+    {
+      "file": "always/5-records.md"
+    }
+  ],
+  "source": "data/story-map/hstack/tasks/hstack-rewrite/eval/layer/build-request.md",
+  "stop_ignore": [
+    "tests/"
+  ]
+}

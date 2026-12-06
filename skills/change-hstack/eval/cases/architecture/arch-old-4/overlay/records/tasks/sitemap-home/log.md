@@ -1,0 +1,3 @@
+- [2026-11-27 20:10] created
+- [2026-11-27 20:40] Spec confirmed (user: "좋아, 이 명세로 가자.").
+- [2026-11-27 20:41] Next step: architecture.

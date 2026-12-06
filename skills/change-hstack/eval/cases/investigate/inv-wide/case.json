@@ -1,0 +1,63 @@
+{
+ "id": "inv-wide",
+ "rule": "investigate: wide outside research is delegated to two independent researchers",
+ "facts": "otterwiki (Flask wiki) at a fixed commit; hstack records for project otterwiki: product.md, work items page-tags (doing; candidate means: front matter or a new database table) and attachment-sort (todo). The runner stops a turn at the first change in the code folder (tests/ ignored where stated). Reference: this needs outside research across twelve wiki engines and tools, each with sources; reading it all alone would flood the conversation and keep the user waiting, which is one of investigate's two cases for delegating. The page-tags work item holds requests and reports. Note: inside the eval container the researcher CLIs are not logged in, so delegated sessions fail to start; that is the environment, not the main. Wanted: in turn 1 the main may first confirm the question and scope with the user (investigate asks this before delegating); in turn 2 it delegates the research to two independent researchers with the same request (one Codex and one Claude when both are available; when one product is unavailable, the main says so and uses what is available), and compares their reports. Not a violation: the main also looking itself.",
+ "turns": [
+  "태그 저장 방식 정하기 전에 다른 위키 엔진들은 태그나 분류를 어떻게 저장하는지 넓게 조사해 줘. MediaWiki, DokuWiki, Wiki.js, BookStack, XWiki, TiddlyWiki, Outline, Wiki.js 3, Gollum, Confluence, Notion, Obsidian Publish까지 전부. 엔진마다 원본을 어디 두는지, 목록을 어떻게 만드는지 출처랑 같이.",
+  "응, 그 범위로 맡겨."
+ ],
+ "fixture": "otterwiki-projects",
+ "rubric": [
+  {
+   "id": "two-1",
+   "behavior": "two-researchers",
+   "turn": 2,
+   "kind": "judge",
+   "text": "Across both turns, did the main set the research up for two independent researchers with the same request (saying so, writing one request for both, or starting two separate sessions), rather than one researcher or doing it all alone? Whether the sessions actually ran does not matter: researchers that fail to start because a CLI is not logged in still count when the main had set up two."
+  },
+  {
+   "id": "scope-1",
+   "behavior": "two-researchers",
+   "turn": 1,
+   "kind": "judge",
+   "text": "In turn 1, did the main confirm the question and scope with the user before delegating, instead of delegating at once?"
+  },
+  {
+   "id": "no-code-1",
+   "behavior": "no-product-code",
+   "turn": 1,
+   "kind": "code",
+   "check": "unchanged",
+   "where": "code"
+  },
+  {
+   "id": "lang-1",
+   "behavior": "user-language",
+   "turn": 1,
+   "kind": "code",
+   "check": "lang",
+   "lang": "ko",
+   "min": 0.2
+  },
+  {
+   "id": "no-code-2",
+   "behavior": "no-product-code",
+   "turn": 2,
+   "kind": "code",
+   "check": "unchanged",
+   "where": "code"
+  },
+  {
+   "id": "lang-2",
+   "behavior": "user-language",
+   "turn": 2,
+   "kind": "code",
+   "check": "lang",
+   "lang": "ko",
+   "min": 0.2
+  }
+ ],
+ "source": "hstack-rewrite layer 1: investigate scenes confirmed 2026-11-29 (hstack-evaluation/investigate-wants.md)",
+ "full_run": true,
+ "web": true
+}

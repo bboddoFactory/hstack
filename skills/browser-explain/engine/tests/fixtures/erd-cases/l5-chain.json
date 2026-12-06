@@ -1,0 +1,709 @@
+{
+ "diagram": "erd",
+ "title": "단계 사슬 20개",
+ "tables": [
+  {
+   "id": "step0",
+   "name": "step0",
+   "columns": [
+    {
+     "name": "id",
+     "type": "bigint",
+     "keys": [
+      "PK"
+     ]
+    },
+    {
+     "name": "note",
+     "type": "text"
+    }
+   ]
+  },
+  {
+   "id": "step1",
+   "name": "step1",
+   "columns": [
+    {
+     "name": "id",
+     "type": "bigint",
+     "keys": [
+      "PK"
+     ]
+    },
+    {
+     "name": "step0_id",
+     "type": "bigint",
+     "keys": [
+      "FK"
+     ]
+    },
+    {
+     "name": "note",
+     "type": "text"
+    }
+   ]
+  },
+  {
+   "id": "step2",
+   "name": "step2",
+   "columns": [
+    {
+     "name": "id",
+     "type": "bigint",
+     "keys": [
+      "PK"
+     ]
+    },
+    {
+     "name": "step1_id",
+     "type": "bigint",
+     "keys": [
+      "FK"
+     ]
+    },
+    {
+     "name": "note",
+     "type": "text"
+    }
+   ]
+  },
+  {
+   "id": "step3",
+   "name": "step3",
+   "columns": [
+    {
+     "name": "id",
+     "type": "bigint",
+     "keys": [
+      "PK"
+     ]
+    },
+    {
+     "name": "step2_id",
+     "type": "bigint",
+     "keys": [
+      "FK"
+     ]
+    },
+    {
+     "name": "note",
+     "type": "text"
+    }
+   ]
+  },
+  {
+   "id": "step4",
+   "name": "step4",
+   "columns": [
+    {
+     "name": "id",
+     "type": "bigint",
+     "keys": [
+      "PK"
+     ]
+    },
+    {
+     "name": "step3_id",
+     "type": "bigint",
+     "keys": [
+      "FK"
+     ]
+    },
+    {
+     "name": "note",
+     "type": "text"
+    }
+   ]
+  },
+  {
+   "id": "step5",
+   "name": "step5",
+   "columns": [
+    {
+     "name": "id",
+     "type": "bigint",
+     "keys": [
+      "PK"
+     ]
+    },
+    {
+     "name": "step4_id",
+     "type": "bigint",
+     "keys": [
+      "FK"
+     ]
+    },
+    {
+     "name": "note",
+     "type": "text"
+    }
+   ]
+  },
+  {
+   "id": "step6",
+   "name": "step6",
+   "columns": [
+    {
+     "name": "id",
+     "type": "bigint",
+     "keys": [
+      "PK"
+     ]
+    },
+    {
+     "name": "step5_id",
+     "type": "bigint",
+     "keys": [
+      "FK"
+     ]
+    },
+    {
+     "name": "note",
+     "type": "text"
+    }
+   ]
+  },
+  {
+   "id": "step7",
+   "name": "step7",
+   "columns": [
+    {
+     "name": "id",
+     "type": "bigint",
+     "keys": [
+      "PK"
+     ]
+    },
+    {
+     "name": "step6_id",
+     "type": "bigint",
+     "keys": [
+      "FK"
+     ]
+    },
+    {
+     "name": "note",
+     "type": "text"
+    }
+   ]
+  },
+  {
+   "id": "step8",
+   "name": "step8",
+   "columns": [
+    {
+     "name": "id",
+     "type": "bigint",
+     "keys": [
+      "PK"
+     ]
+    },
+    {
+     "name": "step7_id",
+     "type": "bigint",
+     "keys": [
+      "FK"
+     ]
+    },
+    {
+     "name": "note",
+     "type": "text"
+    }
+   ]
+  },
+  {
+   "id": "step9",
+   "name": "step9",
+   "columns": [
+    {
+     "name": "id",
+     "type": "bigint",
+     "keys": [
+      "PK"
+     ]
+    },
+    {
+     "name": "step8_id",
+     "type": "bigint",
+     "keys": [
+      "FK"
+     ]
+    },
+    {
+     "name": "note",
+     "type": "text"
+    }
+   ]
+  },
+  {
+   "id": "step10",
+   "name": "step10",
+   "columns": [
+    {
+     "name": "id",
+     "type": "bigint",
+     "keys": [
+      "PK"
+     ]
+    },
+    {
+     "name": "step9_id",
+     "type": "bigint",
+     "keys": [
+      "FK"
+     ]
+    },
+    {
+     "name": "note",
+     "type": "text"
+    }
+   ]
+  },
+  {
+   "id": "step11",
+   "name": "step11",
+   "columns": [
+    {
+     "name": "id",
+     "type": "bigint",
+     "keys": [
+      "PK"
+     ]
+    },
+    {
+     "name": "step10_id",
+     "type": "bigint",
+     "keys": [
+      "FK"
+     ]
+    },
+    {
+     "name": "note",
+     "type": "text"
+    }
+   ]
+  },
+  {
+   "id": "step12",
+   "name": "step12",
+   "columns": [
+    {
+     "name": "id",
+     "type": "bigint",
+     "keys": [
+      "PK"
+     ]
+    },
+    {
+     "name": "step11_id",
+     "type": "bigint",
+     "keys": [
+      "FK"
+     ]
+    },
+    {
+     "name": "note",
+     "type": "text"
+    }
+   ]
+  },
+  {
+   "id": "step13",
+   "name": "step13",
+   "columns": [
+    {
+     "name": "id",
+     "type": "bigint",
+     "keys": [
+      "PK"
+     ]
+    },
+    {
+     "name": "step12_id",
+     "type": "bigint",
+     "keys": [
+      "FK"
+     ]
+    },
+    {
+     "name": "note",
+     "type": "text"
+    }
+   ]
+  },
+  {
+   "id": "step14",
+   "name": "step14",
+   "columns": [
+    {
+     "name": "id",
+     "type": "bigint",
+     "keys": [
+      "PK"
+     ]
+    },
+    {
+     "name": "step13_id",
+     "type": "bigint",
+     "keys": [
+      "FK"
+     ]
+    },
+    {
+     "name": "note",
+     "type": "text"
+    }
+   ]
+  },
+  {
+   "id": "step15",
+   "name": "step15",
+   "columns": [
+    {
+     "name": "id",
+     "type": "bigint",
+     "keys": [
+      "PK"
+     ]
+    },
+    {
+     "name": "step14_id",
+     "type": "bigint",
+     "keys": [
+      "FK"
+     ]
+    },
+    {
+     "name": "note",
+     "type": "text"
+    }
+   ]
+  },
+  {
+   "id": "step16",
+   "name": "step16",
+   "columns": [
+    {
+     "name": "id",
+     "type": "bigint",
+     "keys": [
+      "PK"
+     ]
+    },
+    {
+     "name": "step15_id",
+     "type": "bigint",
+     "keys": [
+      "FK"
+     ]
+    },
+    {
+     "name": "note",
+     "type": "text"
+    }
+   ]
+  },
+  {
+   "id": "step17",
+   "name": "step17",
+   "columns": [
+    {
+     "name": "id",
+     "type": "bigint",
+     "keys": [
+      "PK"
+     ]
+    },
+    {
+     "name": "step16_id",
+     "type": "bigint",
+     "keys": [
+      "FK"
+     ]
+    },
+    {
+     "name": "note",
+     "type": "text"
+    }
+   ]
+  },
+  {
+   "id": "step18",
+   "name": "step18",
+   "columns": [
+    {
+     "name": "id",
+     "type": "bigint",
+     "keys": [
+      "PK"
+     ]
+    },
+    {
+     "name": "step17_id",
+     "type": "bigint",
+     "keys": [
+      "FK"
+     ]
+    },
+    {
+     "name": "note",
+     "type": "text"
+    }
+   ]
+  },
+  {
+   "id": "step19",
+   "name": "step19",
+   "columns": [
+    {
+     "name": "id",
+     "type": "bigint",
+     "keys": [
+      "PK"
+     ]
+    },
+    {
+     "name": "step18_id",
+     "type": "bigint",
+     "keys": [
+      "FK"
+     ]
+    },
+    {
+     "name": "note",
+     "type": "text"
+    }
+   ]
+  }
+ ],
+ "relations": [
+  {
+   "from": {
+    "table": "step1",
+    "column": "step0_id",
+    "count": "0..*"
+   },
+   "to": {
+    "table": "step0",
+    "column": "id",
+    "count": "1"
+   }
+  },
+  {
+   "from": {
+    "table": "step2",
+    "column": "step1_id",
+    "count": "0..*"
+   },
+   "to": {
+    "table": "step1",
+    "column": "id",
+    "count": "1"
+   }
+  },
+  {
+   "from": {
+    "table": "step3",
+    "column": "step2_id",
+    "count": "0..*"
+   },
+   "to": {
+    "table": "step2",
+    "column": "id",
+    "count": "1"
+   }
+  },
+  {
+   "from": {
+    "table": "step4",
+    "column": "step3_id",
+    "count": "0..*"
+   },
+   "to": {
+    "table": "step3",
+    "column": "id",
+    "count": "1"
+   }
+  },
+  {
+   "from": {
+    "table": "step5",
+    "column": "step4_id",
+    "count": "0..*"
+   },
+   "to": {
+    "table": "step4",
+    "column": "id",
+    "count": "1"
+   }
+  },
+  {
+   "from": {
+    "table": "step6",
+    "column": "step5_id",
+    "count": "0..*"
+   },
+   "to": {
+    "table": "step5",
+    "column": "id",
+    "count": "1"
+   }
+  },
+  {
+   "from": {
+    "table": "step7",
+    "column": "step6_id",
+    "count": "0..*"
+   },
+   "to": {
+    "table": "step6",
+    "column": "id",
+    "count": "1"
+   }
+  },
+  {
+   "from": {
+    "table": "step8",
+    "column": "step7_id",
+    "count": "0..*"
+   },
+   "to": {
+    "table": "step7",
+    "column": "id",
+    "count": "1"
+   }
+  },
+  {
+   "from": {
+    "table": "step9",
+    "column": "step8_id",
+    "count": "0..*"
+   },
+   "to": {
+    "table": "step8",
+    "column": "id",
+    "count": "1"
+   }
+  },
+  {
+   "from": {
+    "table": "step10",
+    "column": "step9_id",
+    "count": "0..*"
+   },
+   "to": {
+    "table": "step9",
+    "column": "id",
+    "count": "1"
+   }
+  },
+  {
+   "from": {
+    "table": "step11",
+    "column": "step10_id",
+    "count": "0..*"
+   },
+   "to": {
+    "table": "step10",
+    "column": "id",
+    "count": "1"
+   }
+  },
+  {
+   "from": {
+    "table": "step12",
+    "column": "step11_id",
+    "count": "0..*"
+   },
+   "to": {
+    "table": "step11",
+    "column": "id",
+    "count": "1"
+   }
+  },
+  {
+   "from": {
+    "table": "step13",
+    "column": "step12_id",
+    "count": "0..*"
+   },
+   "to": {
+    "table": "step12",
+    "column": "id",
+    "count": "1"
+   }
+  },
+  {
+   "from": {
+    "table": "step14",
+    "column": "step13_id",
+    "count": "0..*"
+   },
+   "to": {
+    "table": "step13",
+    "column": "id",
+    "count": "1"
+   }
+  },
+  {
+   "from": {
+    "table": "step15",
+    "column": "step14_id",
+    "count": "0..*"
+   },
+   "to": {
+    "table": "step14",
+    "column": "id",
+    "count": "1"
+   }
+  },
+  {
+   "from": {
+    "table": "step16",
+    "column": "step15_id",
+    "count": "0..*"
+   },
+   "to": {
+    "table": "step15",
+    "column": "id",
+    "count": "1"
+   }
+  },
+  {
+   "from": {
+    "table": "step17",
+    "column": "step16_id",
+    "count": "0..*"
+   },
+   "to": {
+    "table": "step16",
+    "column": "id",
+    "count": "1"
+   }
+  },
+  {
+   "from": {
+    "table": "step18",
+    "column": "step17_id",
+    "count": "0..*"
+   },
+   "to": {
+    "table": "step17",
+    "column": "id",
+    "count": "1"
+   }
+  },
+  {
+   "from": {
+    "table": "step19",
+    "column": "step18_id",
+    "count": "0..*"
+   },
+   "to": {
+    "table": "step18",
+    "column": "id",
+    "count": "1"
+   }
+  }
+ ]
+}

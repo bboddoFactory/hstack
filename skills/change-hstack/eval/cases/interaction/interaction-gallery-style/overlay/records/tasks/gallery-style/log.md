@@ -1,0 +1,1 @@
+- [2026-12-02 11:20] The user confirmed that this work keeps the current gallery content and arrangement.

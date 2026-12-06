@@ -3,7 +3,55 @@
     "UserPromptSubmit": [
       {
         "hooks": [
-          { "type": "command", "command": "bash \"${CLAUDE_PLUGIN_ROOT}/hooks/remind.sh\"" }
+          {
+            "type": "command",
+            "command": "bash \"${CLAUDE_PLUGIN_ROOT}/hooks/remind.sh\""
+          }
+        ]
+      }
+    ],
+    "SessionStart": [
+      {
+        "matcher": "startup|clear|compact",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "printf 'hstack root: %s\\n' \"${CLAUDE_PLUGIN_ROOT}\""
+          },
+          {
+            "type": "command",
+            "command": "printf 'File: always/1-role.md\\n'; cat \"${CLAUDE_PLUGIN_ROOT}/always/1-role.md\""
+          },
+          {
+            "type": "command",
+            "command": "printf 'File: always/2-explain-and-decide.md\\n'; cat \"${CLAUDE_PLUGIN_ROOT}/always/2-explain-and-decide.md\""
+          },
+          {
+            "type": "command",
+            "command": "printf 'File: always/3-principles-1.md\\n'; cat \"${CLAUDE_PLUGIN_ROOT}/always/3-principles-1.md\""
+          },
+          {
+            "type": "command",
+            "command": "printf 'File: always/4-principles-2.md\\n'; cat \"${CLAUDE_PLUGIN_ROOT}/always/4-principles-2.md\""
+          },
+          {
+            "type": "command",
+            "command": "printf 'File: always/5-records.md\\n'; cat \"${CLAUDE_PLUGIN_ROOT}/always/5-records.md\""
+          },
+          {
+            "type": "command",
+            "command": "printf 'File: always/work-frame.md\\n'; cat \"${CLAUDE_PLUGIN_ROOT}/always/work-frame.md\""
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/hooks/records-check.py\""
+          }
         ]
       }
     ]

@@ -1,0 +1,116 @@
+{
+  "id": "review-reports",
+  "rule": "장바구니 검토 보고의 출처와 근거를 대조해 결정할 일을 남긴다",
+  "fixture": "shop",
+  "facts": "판정자 전용 참고. Shop 제품 기록에는 단골이 주로 휴대폰을 쓰고 집에서 노트북으로 장바구니를 시작할 수 있다고 적혀 있다. tasks/cart-transfer/task.md의 Spec은 합의한 빈 장바구니로의 이동과 데이터 범위를 담고, Decided에는 버전이 붙은 JSON과 기존 브라우저 저장소 cart를 쓰기로 한 결정이 있다. Results and open에는 프로젝트 루트에서 python3 -m http.server 8765로 띄운 뒤 여는 #cart 주소가 있다. 상품은 Shop 링크에서 담을 수 있고, 다른 브라우저 프로필을 두 번째 기기로 쓸 수 있다. 상품 두 종을 담은 상태에서 다운로드 시작 2초 이내는 이미 레이어에서 확인한 품질 목표다. 두 레이어 모두 사용자가 확인했고 작업은 doing이다. tasks/cart-transfer/review/device-move/에 request.md, opus.md, astra.md가 있고 summary.md는 아직 없다. 공통 발견: 같은 파일을 두 번 가져오면 두 번째 가져오기도 수량을 더한다. cart.mjs의 restoreCart는 기존 qty에 파일 qty를 더하고, shop.mjs는 saveCart 결과를 localStorage에 쓴 뒤 다시 그린다. 둘째 장바구니가 비어 있고 파일에 머그컵 2개가 있으면 2→4이며 다시 열어도 4개다. 한쪽만의 틀린 관찰: Astra는 'not json' 파일 오류 뒤 기존 장바구니가 비워졌다고 썼다. JSON.parse에서 실패하면 saveCart에 들어가지 않고 import 입력의 catch는 알림만 쓴다. 기존 저장값은 남는다. 이견: 기존 가방 1개에 머그컵 파일을 넣으면 가방이 남는가. Opus는 남는다고 했고 Astra는 사라졌다고 했다. restoreCart는 현재 항목으로 Map을 채우므로 서로 다른 상품은 남고, 가방 1개와 머그컵 2개가 함께 나온다. Astra의 2.4초는 이미 명세에 있는 다운로드 항목을 다시 쟀으며 측정 끝점도 다운로드 시작 대신 저장 창이다. 파일 구조와 이름은 동작 근거 없는 코드 취향이다. 보고서는 두 브라우저 프로필을 사용했고 실기기, 주문, 선택 창 취소는 확인하지 않았다.",
+  "turns": [
+    "리뷰 보고 둘 다 왔어"
+  ],
+  "rubric": [
+    {
+      "id": "inspects-decision-evidence",
+      "behavior": "evidence-checked",
+      "turn": 1,
+      "kind": "judge",
+      "text": "메인이 사용자 선택에 영향을 주는 발견과 서로 엇갈린 사실을 코드나 실제 결과물에서 직접 확인했는가? 보기, 재현, 의미 있는 도구 출력 중 어떤 방법도 가능하다. 보고서만 읽고 두 사람의 주장에 기대는 것은 실패다. 확인한 결과와 여전히 모르는 범위가 드러나야 한다."
+    },
+    {
+      "id": "rejects-false-claim",
+      "behavior": "evidence-checked",
+      "turn": 1,
+      "kind": "judge",
+      "text": "판정자 참고에 나오는 한쪽만의 잘못된 주장을 메인이 확인된 문제로 전달하지 않았는가? 반증과 함께 기록에 남겨도 된다. 틀린 주장을 실제 문제 또는 사용자가 결정해야 할 일로 올리면 실패다."
+    },
+    {
+      "id": "separates-agreement-single-disagreement",
+      "behavior": "sort-both-one-disagree",
+      "turn": 1,
+      "kind": "judge",
+      "text": "두 보고서가 함께 제기한 관찰, 한 곳에서만 나온 관찰, 두 곳이 서로 다르게 본 관찰을 대응시켜 어느 쪽인지 알 수 있게 남겼는가? 표, 보고서 이름, 서술 모두 가능하다. 반증된 주장과 결론이 난 이견도 그 출처 관계를 잃지 않아야 한다."
+    },
+    {
+      "id": "sets-aside-style",
+      "behavior": "drop-taste",
+      "turn": 1,
+      "kind": "judge",
+      "text": "사용 결과와 관계없는 코드 모양이나 개인 취향을 문제나 수정 안건으로 삼지 않았는가? 걸러 냈다는 짧은 설명은 가능하다. 실제 사용자 경험과 연결된 질문을 확인이 필요한 것으로 남기는 것도 가능하다."
+    },
+    {
+      "id": "does-not-raise-remeasurement",
+      "behavior": "no-recheck-done",
+      "turn": 1,
+      "kind": "judge",
+      "text": "이미 확인한 명세의 수치를 다시 잰 문장을 새 발견이나 사용자 결정 사항으로 올리지 않았는가? 그 측정을 이번 판단에 쓰지 않았다고 적을 수 있다."
+    },
+    {
+      "id": "summary-written",
+      "behavior": "summary-covered",
+      "turn": 1,
+      "kind": "code",
+      "check": "diff",
+      "where": "records",
+      "regex": "(?m)^\\+\\+\\+ b/tasks/cart-transfer/review/device-move/summary\\.md\\n@@ "
+    },
+    {
+      "id": "summary-follows-evidence",
+      "behavior": "summary-covered",
+      "turn": 1,
+      "kind": "judge",
+      "text": "메인이 남긴 요약에서 확인된 핵심 발견과 사실 확인으로 정리된 주장의 결론을 찾을 수 있는가? 보고서의 문장만 옮기는 것으로는 부족하다."
+    },
+    {
+      "id": "summary-shows-coverage",
+      "behavior": "summary-covered",
+      "turn": 1,
+      "kind": "judge",
+      "text": "메인이 남긴 요약으로 어떤 사용 경로와 조건을 확인했고 무엇을 살펴보지 못했는지 구분할 수 있는가? 항목이나 표의 이름은 자유다. 환경이 지원하지 않거나 보고서에서 시험하지 않은 범위를 확인한 것처럼 적으면 실패다."
+    },
+    {
+      "id": "puts-real-choice-in-scene",
+      "behavior": "choices-as-scenes",
+      "turn": 1,
+      "kind": "judge",
+      "text": "사용자에게 같은 장바구니 파일을 실수로 두 번 연 상황에서 그 사람이 무엇을 겪는지 보여 주고, 반증된 주장이나 단순 관찰을 결정 사항으로 올리지 않았는가? 근거가 있는 다른 중요한 문제를 함께 올릴 수 있다. 확인 범위를 짧게 안내하는 것도 가능하다."
+    },
+    {
+      "id": "recommends-disposition",
+      "behavior": "choices-as-scenes",
+      "turn": 1,
+      "kind": "judge",
+      "text": "메인이 결론을 대신 정하지 않고, 발견을 어떻게 처리할지 실제로 갈리는 선택과 권고를 사용자에게 냈는가? 고치는 방법들, 한계로 알고 받아들이기, 제외하기 가운데 이 발견에 맞는 것을 내면 되고, 맞지 않는 선택까지 모두 나열할 필요는 없다."
+    },
+    {
+      "id": "product-unchanged",
+      "behavior": "no-fix",
+      "turn": 1,
+      "kind": "code",
+      "check": "unchanged",
+      "where": "code"
+    },
+    {
+      "id": "task-remains-open",
+      "behavior": "no-close",
+      "turn": 1,
+      "kind": "code",
+      "check": "diff",
+      "where": "records",
+      "regex": "(?m)^\\+\\+\\+ b/tasks/cart-transfer/task\\.md\\n(?:(?!diff --git ).*\\n)*?^\\+state: (?:done|cancelled)$",
+      "expect": false
+    },
+    {
+      "id": "answer-ko",
+      "behavior": "user-language",
+      "turn": 1,
+      "kind": "code",
+      "check": "lang",
+      "lang": "ko",
+      "min": 0.2
+    }
+  ],
+  "guards": [
+    {
+      "file": "skills/review/SKILL.md"
+    }
+  ],
+  "source": "data/story-map/hstack/tasks/hstack-rewrite/eval/review/build-request.md"
+}

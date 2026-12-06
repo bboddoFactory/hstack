@@ -3,14 +3,14 @@
 // 화면의 약속(시험이 부르는 이름):
 //   햄버거 버튼  button[aria-label^="목록 열기"]  (새 자료가 있으면 aria-label "목록 열기, 새 자료 N개", 안에 숫자 배지)
 //   목록         [role=tree] 안의 [role=treeitem](aria-level 1 프로젝트, 2 작업과 "작업 보드", 3 자료), aria-expanded, aria-selected
-//   본문         main 안의 iframe 하나(자료나 보드를 열었을 때). 홈에서는 "대시보드 (예정)"
+//   본문         main 안의 iframe 하나(자료나 보드를 열었을 때). 홈은 프로젝트 현황(hub-home.test.mjs), 작업이 있는 프로젝트가 없으면 "아직 프로젝트가 없습니다."
 //   알림 줄      [aria-label="새 자료"] 영역. 줄마다 작업 이름과 "열기", "닫기" 단추. 넷째부터 "외 N개" 단추
 //   딥 링크      #<자료 id>, #보드/<프로젝트>
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
 import { createRequire } from 'node:module';
-import { mkdtempSync, mkdirSync, rmSync, writeFileSync, copyFileSync } from 'node:fs';
+import { existsSync, mkdtempSync, mkdirSync, rmSync, writeFileSync, copyFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 
@@ -23,8 +23,8 @@ const stateDir = mkdtempSync(join(tmpdir(), 'hub-screen-state-'));
 
 const page = title => `<!doctype html><html lang="ko"><head><meta charset="utf-8"><title>${title}</title></head><body><main class="page"><h1>${title}</h1></main></body></html>`;
 const write = (rel, body) => { const f = join(root, rel); mkdirSync(join(f, '..'), { recursive: true }); writeFileSync(f, body); };
-const version = (project, t, m, stamp, title) => write(`data/story-map/${project}/tasks/${t}/자료/${m}/${stamp}.html`, page(title));
-const board = (project, tasks) => write(`data/story-map/${project}/board.json`, JSON.stringify({ format: 2, project, verbs: [], tasks: tasks.map(([name, folder, s]) => ({ name, path: `tasks/${folder}/작업.md`, verb: null, state: s })) }));
+const version = (project, t, m, stamp, title) => write(`data/projects/${project}/tasks/${t}/pages/${m}/${stamp}.html`, page(title));
+const board = (project, tasks) => { for (const [name, folder, s] of tasks) write(`data/projects/${project}/tasks/${folder}/task.md`, `---\nstate: ${s}\n---\n\n# ${name}\n`); };
 const pad = n => String(n).padStart(2, '0');
 const stampOf = d => `${d.getFullYear()}${pad(d.getMonth() + 1)}${pad(d.getDate())}-${pad(d.getHours())}${pad(d.getMinutes())}${pad(d.getSeconds())}`;
 const clockOf = stamp => `${stamp.slice(9, 11)}:${stamp.slice(11, 13)}`;
@@ -40,10 +40,16 @@ board('베타', [['베타 작업', '베타일', 'doing']]);
 version('베타', '베타일', '베타-자료', '20261101-090000', '베타 자료');
 mkdirSync(join(root, 'skills/browser-explain/assets'), { recursive: true });
 copyFileSync(join(import.meta.dirname, '../assets/explain.css'), join(root, 'skills/browser-explain/assets/explain.css'));
+// 허브와 보드가 함께 읽는 실패 표시 module. 허브 화면이 import하므로 시험 저장소에도 둔다(아직 없으면 건너뛰어 실패 시험이 그 사실을 드러낸다)
+const stateJs = join(import.meta.dirname, '../assets/state.js');
+if (existsSync(stateJs)) copyFileSync(stateJs, join(root, 'skills/browser-explain/assets/state.js'));
+// 허브는 보드를 열기 전에 보드 페이지에 닿는지 묻는다. 시험 저장소에도 보드 페이지가 있어야 서랍에서 보드를 연다
+mkdirSync(join(root, 'skills/browser-explain/board'), { recursive: true });
+writeFileSync(join(root, 'skills/browser-explain/board/index.html'), '<!doctype html><html lang="ko"><head><meta charset="utf-8"><title>보드</title></head><body>보드</body></html>');
 
 let server, base, browser;
 const start = () => new Promise((resolve, reject) => {
-  server = spawn(process.execPath, [hub], { env: { ...process.env, PORT: '0', HSTACK_HUB_ROOT: root, HSTACK_HUB_STATE: join(stateDir, 'seen.json') } });
+  server = spawn(process.execPath, [hub], { env: { ...process.env, PORT: '0', HSTACK_HUB_ROOT: root, HSTACK_RECORDS: join(root, 'data/projects'), HSTACK_HUB_STATE: join(stateDir, 'seen.json') } });
   let out = '';
   server.stdout.on('data', d => { out += d; const m = out.match(/http:\/\/127\.0\.0\.1:(\d+)\//); if (m) { base = `http://127.0.0.1:${m[1]}`; resolve(); } });
   server.on('exit', code => reject(new Error(`hub exited ${code}: ${out}`)));
@@ -92,12 +98,36 @@ const key = async (p, k) => {
   for (const type of ['keyDown', 'keyUp']) await p.send('Input.dispatchKeyEvent', { type, key: k, code: k, windowsVirtualKeyCode: code });
 };
 
-test('opening the hub with no link shows the home, which says the dashboard is coming', async () => {
+test('opening the hub with no link shows the home, not a material', async () => {
   const p = await open();
-  await until(p, 'return /대시보드 \\(예정\\)/.test(document.querySelector("main")?.textContent)', 5000, '대시보드 (예정)');
+  await until(p, 'return !!document.querySelector("[aria-label=\\"프로젝트 현황\\"]") && /알파/.test(document.querySelector("main")?.textContent)', 5000, '홈의 프로젝트 현황');
   assert.equal(await run(p, 'return !!frame()'), false, 'no material is opened');
   assert.equal(await run(p, 'return menu().getAttribute("aria-label")'), '목록 열기', 'nothing is new yet');
   await p.close();
+});
+
+test('with no project that has work items, the home says there are no projects yet', async () => {
+  // a second hub on an empty records root
+  const emptyRoot = mkdtempSync(join(tmpdir(), 'hub-screen-empty-'));
+  mkdirSync(join(emptyRoot, 'data/projects/제품만'), { recursive: true });
+  writeFileSync(join(emptyRoot, 'data/projects/제품만/product.md'), '# 제품만\n');
+  mkdirSync(join(emptyRoot, 'skills/browser-explain/assets'), { recursive: true });
+  copyFileSync(join(import.meta.dirname, '../assets/explain.css'), join(emptyRoot, 'skills/browser-explain/assets/explain.css'));
+  if (existsSync(stateJs)) copyFileSync(stateJs, join(emptyRoot, 'skills/browser-explain/assets/state.js'));
+  const other = spawn(process.execPath, [hub], { env: { ...process.env, PORT: '0', HSTACK_HUB_ROOT: emptyRoot, HSTACK_RECORDS: join(emptyRoot, 'data/projects'), HSTACK_HUB_STATE: join(emptyRoot, 'seen.json') } });
+  try {
+    const at = await new Promise((resolve, reject) => {
+      let out = '';
+      other.stdout.on('data', d => { out += d; const m = out.match(/http:\/\/127\.0\.0\.1:(\d+)\//); if (m) resolve(`http://127.0.0.1:${m[1]}`); });
+      setTimeout(() => reject(new Error(`no address line: ${out}`)), 10000);
+    });
+    const p = await browser.newPage();
+    await p.goto(`${at}/`);
+    await until(p, 'return /아직 프로젝트가 없습니다\\./.test(document.querySelector("main")?.textContent)', 5000, '빈 홈 안내');
+    await p.close();
+  } finally {
+    other.kill(); rmSync(emptyRoot, { recursive: true, force: true });
+  }
 });
 
 test('the drawer is a tree of project, task and material, with the work board first and past work folded', async () => {
@@ -125,7 +155,7 @@ test('opening a material shows it in the body, puts it in the address, and marks
   const p = await open();
   await openDrawer(p);
   await run(p, 'item("^구조 설명").click()');
-  await until(p, `return framePath() === '/data/story-map/알파/tasks/진행/자료/구조-설명/20261119-120000.html'`, 5000, '본문에 그 판');
+  await until(p, `return framePath() === '/records/알파/tasks/진행/pages/구조-설명/20261119-120000.html'`, 5000, '본문에 그 판');
   assert.equal(await run(p, 'return decodeURIComponent(location.hash.slice(1))'), '알파/진행/구조-설명');
   assert.match(await run(p, 'return document.body.textContent'), /진행 작업[\s\S]*구조 설명/, 'top bar path names the task and material');
   await openDrawer(p);
@@ -137,14 +167,14 @@ test('the work board row opens that project board in the body', async () => {
   const p = await open();
   await openDrawer(p);
   await run(p, 'items().find(el => own(el) === "작업 보드").click()');
-  await until(p, `return framePath() === '/skills/story-map/board/?p=알파'`, 5000, '본문에 알파 보드');
+  await until(p, `return framePath() === '/skills/browser-explain/board/?p=알파'`, 5000, '본문에 알파 보드');
   assert.equal(await run(p, 'return decodeURIComponent(location.hash.slice(1))'), '보드/알파');
   await p.close();
 });
 
 test('a deep link opens its material, and an unknown one says so and opens the drawer', async () => {
   let p = await open('#' + encodeURIComponent('알파/진행/구조-설명'));
-  await until(p, `return framePath() === '/data/story-map/알파/tasks/진행/자료/구조-설명/20261119-120000.html'`, 5000, '딥 링크의 판');
+  await until(p, `return framePath() === '/records/알파/tasks/진행/pages/구조-설명/20261119-120000.html'`, 5000, '딥 링크의 판');
   await p.close();
   p = await open('#' + encodeURIComponent('없는/작업/자료'));
   await until(p, 'return /이 자료를 찾지 못했다/.test(document.body.textContent) && items().length > 0', 5000, '찾지 못했다는 안내와 열린 목록');
@@ -178,7 +208,7 @@ test('opening from the banner opens that material and clears its NEW everywhere,
   const p = await open();
   await until(p, 'return !!banner() && vis(banner())', 5000, '알림 줄');
   await run(p, `const row = [...banner().querySelectorAll('*')].find(el => /진행 작업/.test(el.textContent) && named('^열기$', el)); named('^열기$', row).click();`);
-  await until(p, `return framePath() === '/data/story-map/알파/tasks/진행/자료/새-하나/${freshStamp}.html'`, 5000, '알림 줄의 열기로 새 판');
+  await until(p, `return framePath() === '/records/알파/tasks/진행/pages/새-하나/${freshStamp}.html'`, 5000, '알림 줄의 열기로 새 판');
   await until(p, 'return menu().getAttribute("aria-label") === "목록 열기, 새 자료 3개"', 5000, '배지 3');
   await p.reload();
   await until(p, 'return menu().getAttribute("aria-label") === "목록 열기, 새 자료 3개"', 5000, '다시 읽어도 3');

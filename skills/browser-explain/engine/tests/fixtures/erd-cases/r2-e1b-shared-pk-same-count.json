@@ -1,0 +1,80 @@
+{
+ "diagram": "erd",
+ "title": "공유 PK 1:1 (같은 기호)",
+ "tables": [
+  {
+   "id": "users",
+   "name": "users",
+   "columns": [
+    {
+     "name": "id",
+     "type": "bigint",
+     "keys": [
+      "PK"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "profiles",
+   "name": "profiles",
+   "columns": [
+    {
+     "name": "id",
+     "type": "bigint",
+     "keys": [
+      "PK",
+      "FK"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "orders",
+   "name": "orders",
+   "columns": [
+    {
+     "name": "id",
+     "type": "bigint",
+     "keys": [
+      "PK"
+     ]
+    },
+    {
+     "name": "profile_id",
+     "type": "bigint",
+     "keys": [
+      "FK"
+     ],
+     "nullable": false
+    }
+   ]
+  }
+ ],
+ "relations": [
+  {
+   "from": {
+    "table": "profiles",
+    "column": "id",
+    "count": "1"
+   },
+   "to": {
+    "table": "users",
+    "column": "id",
+    "count": "1"
+   }
+  },
+  {
+   "from": {
+    "table": "orders",
+    "column": "profile_id",
+    "count": "0..*"
+   },
+   "to": {
+    "table": "profiles",
+    "column": "id",
+    "count": "1"
+   }
+  }
+ ]
+}

@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>그림 엔진이 생성한 데이터 흐름도</title>
+<link rel="stylesheet" href="/viewer/diagram-viewer.css">
+<script type="module" src="/viewer/diagram-viewer.js"></script>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #fff; color: #17202c; font: 17px/1.6 'Apple SD Gothic Neo', sans-serif; word-break: keep-all; }
+  main { max-width: 1440px; margin: auto; padding: 24px; }
+  h1 { font-size: 26px; line-height: 1.4; margin: 0 0 6px; }
+  h2 { font-size: 20px; line-height: 1.4; margin: 0 0 8px; }
+  .context, .links, nav { font-size: 15px; color: #526173; }
+  .context { margin: 0 0 12px; }
+  a { color: inherit; text-underline-offset: 3px; }
+  section { margin: 24px 0 32px; }
+  .links { margin: 8px 0 0; }
+  .diagram-viewport { height: 520px; }
+  button { font: inherit; color: inherit; border: 1px solid #d6dde5; border-radius: 5px; cursor: pointer; }
+  @media (max-width: 700px) { main { padding: 16px; } .diagram-viewport { height: 370px; } }
+</style>
+</head>
+<body>
+<main>
+<h1>그림 엔진이 생성한 데이터 흐름도</h1>
+<p class="context">데이터 흐름도(DFD)는 데이터가 어디로 가는지 보여 줍니다. 같은 명령에 대상과 관계를 전달해 네 그림을 생성했습니다.</p>
+<nav aria-label="사례 선택"><a href="#settings">설정 저장소 읽기와 쓰기</a> · <a href="#ui">MacMic UI의 세 반응</a> · <a href="#engine">그림 엔진의 분기·합류</a> · <a href="#mixed">처리 순환과 저장소 왕복</a></nav>
+<section id="settings">
+  <h2>설정 저장소 읽기와 쓰기</h2>
+  <div class="diagram-viewer viewer-compact" data-width="1280" data-height="384">
+    <div class="diagram-toolbar" aria-label="그림 보기">
+      <button type="button" aria-label="축소" data-viewer-action="out">−</button>
+      <span data-viewer-scale>100%</span>
+      <button type="button" aria-label="확대" data-viewer-action="in">+</button>
+      <button type="button" aria-label="원래 크기" data-viewer-action="original">100%</button>
+      <button type="button" aria-label="화면에 맞춤" data-viewer-action="fit">맞춤</button>
+    </div>
+    <div class="diagram-viewport" tabindex="0" role="region" aria-label="설정 저장소 읽기와 쓰기">
+      <div class="diagram-content"><img src="레이어-4-생성결과/settings.svg" width="1280" height="384" alt="설정 저장소 읽기와 쓰기"></div>
+    </div>
+  </div>
+  <p class="links"><a href="레이어-4-생성결과/settings.json">입력 JSON</a> · <a href="레이어-4-생성결과/settings.svg">출력 SVG</a></p>
+</section>
+<section id="ui">
+  <h2>MacMic UI의 세 반응</h2>
+  <div class="diagram-viewer viewer-compact" data-width="1512" data-height="784">
+    <div class="diagram-toolbar" aria-label="그림 보기">
+      <button type="button" aria-label="축소" data-viewer-action="out">−</button>
+      <span data-viewer-scale>100%</span>
+      <button type="button" aria-label="확대" data-viewer-action="in">+</button>
+      <button type="button" aria-label="원래 크기" data-viewer-action="original">100%</button>
+      <button type="button" aria-label="화면에 맞춤" data-viewer-action="fit">맞춤</button>
+    </div>
+    <div class="diagram-viewport" tabindex="0" role="region" aria-label="MacMic UI의 세 반응">
+      <div class="diagram-content"><img src="레이어-4-생성결과/ui.svg" width="1512" height="784" alt="MacMic UI의 세 반응"></div>
+    </div>
+  </div>
+  <p class="links"><a href="레이어-4-생성결과/ui.json">입력 JSON</a> · <a href="레이어-4-생성결과/ui.svg">출력 SVG</a></p>
+</section>
+<section id="engine">
+  <h2>그림 엔진의 분기·합류</h2>
+  <div class="diagram-viewer viewer-compact" data-width="1760" data-height="546">
+    <div class="diagram-toolbar" aria-label="그림 보기">
+      <button type="button" aria-label="축소" data-viewer-action="out">−</button>
+      <span data-viewer-scale>100%</span>
+      <button type="button" aria-label="확대" data-viewer-action="in">+</button>
+      <button type="button" aria-label="원래 크기" data-viewer-action="original">100%</button>
+      <button type="button" aria-label="화면에 맞춤" data-viewer-action="fit">맞춤</button>
+    </div>
+    <div class="diagram-viewport" tabindex="0" role="region" aria-label="그림 엔진의 분기·합류">
+      <div class="diagram-content"><img src="레이어-4-생성결과/engine.svg" width="1760" height="546" alt="그림 엔진의 분기·합류"></div>
+    </div>
+  </div>
+  <p class="links"><a href="레이어-4-생성결과/engine.json">입력 JSON</a> · <a href="레이어-4-생성결과/engine.svg">출력 SVG</a></p>
+</section>
+<section id="mixed">
+  <h2>처리 순환과 저장소 왕복</h2>
+  <div class="diagram-viewer viewer-compact" data-width="1760" data-height="418">
+    <div class="diagram-toolbar" aria-label="그림 보기">
+      <button type="button" aria-label="축소" data-viewer-action="out">−</button>
+      <span data-viewer-scale>100%</span>
+      <button type="button" aria-label="확대" data-viewer-action="in">+</button>
+      <button type="button" aria-label="원래 크기" data-viewer-action="original">100%</button>
+      <button type="button" aria-label="화면에 맞춤" data-viewer-action="fit">맞춤</button>
+    </div>
+    <div class="diagram-viewport" tabindex="0" role="region" aria-label="처리 순환과 저장소 왕복">
+      <div class="diagram-content"><img src="레이어-4-생성결과/mixed.svg" width="1760" height="418" alt="처리 순환과 저장소 왕복"></div>
+    </div>
+  </div>
+  <p class="links"><a href="레이어-4-생성결과/mixed.json">입력 JSON</a> · <a href="레이어-4-생성결과/mixed.svg">출력 SVG</a></p>
+</section>
+</main>
+</body>
+</html>

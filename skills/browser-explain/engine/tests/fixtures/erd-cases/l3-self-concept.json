@@ -1,0 +1,9 @@
+{
+  "diagram": "erd",
+  "title": "사람과 친구",
+  "tables": [ { "id": "person", "name": "사람" }, { "id": "city", "name": "도시" } ],
+  "relations": [
+    { "from": { "table": "person", "count": "0..*" }, "to": { "table": "person", "count": "0..*" }, "label": "친구" },
+    { "from": { "table": "person", "count": "0..*" }, "to": { "table": "city", "count": "1" }, "label": "산다" }
+  ]
+}

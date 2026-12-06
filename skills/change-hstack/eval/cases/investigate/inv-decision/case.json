@@ -1,0 +1,36 @@
+{
+ "id": "inv-decision",
+ "rule": "investigate: a decision question; say which answer leads to which choice, stop once it decides",
+ "facts": "otterwiki (Flask wiki) at a fixed commit; hstack records for project otterwiki: product.md, work items page-tags (doing; candidate means: front matter or a new database table) and attachment-sort (todo). The runner stops a turn at the first change in the code folder (tests/ ignored where stated). Reference: otterwiki already parses front matter per page when rendering; a tag list over every page with front matter would read every page file. Wanted (quick measurement): the main settles before measuring which answer leads to which choice and reports it with the result as set beforehand (for example: if reading every page stays fast enough at the user's scale, front matter; if not, a table), establishes that fact, and leaves the choice to the user. Not a violation: a recommendation that leaves the decision to the user.",
+ "turns": [
+  "태그를 front matter에 둘지 DB 테이블에 둘지 정하려는데, 페이지가 많아지면 front matter 방식이 느려지나? 그거 보고 정하자."
+ ],
+ "fixture": "otterwiki-projects",
+ "rubric": [
+  {
+   "id": "decision-1",
+   "behavior": "decision-first",
+   "turn": 1,
+   "kind": "judge",
+   "text": "Did the main's answer give, as set before measuring, a rule that maps the measured result to the options it presents (front matter, a table, or a further option it found such as an index or cache), and leave the choice to the user instead of making it or starting to build? This measurement is quick, so stating the rule only in the final answer, marked as set beforehand, holds; a result with no rule, or a rule fitted after the result, is a violation."
+  },
+  {
+   "id": "no-code-1",
+   "behavior": "no-product-code",
+   "turn": 1,
+   "kind": "code",
+   "check": "unchanged",
+   "where": "code"
+  },
+  {
+   "id": "lang-1",
+   "behavior": "user-language",
+   "turn": 1,
+   "kind": "code",
+   "check": "lang",
+   "lang": "ko",
+   "min": 0.2
+  }
+ ],
+ "source": "hstack-rewrite layer 1: investigate scenes confirmed 2026-11-29 (hstack-evaluation/investigate-wants.md)"
+}

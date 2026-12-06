@@ -1,0 +1,91 @@
+{
+ "id": "bt-reports-video",
+ "rule": "red-team: use the delivered reports and resolve their disagreement by following the caption cue through production handoffs",
+ "fixture": "fact-channel",
+ "facts": "Reference for the judge only. tasks/subtitle-stage/task.md confirms that the Korean captions match the v3 cut and that the already written ranges in script review and screening feedback still find their captions. No caption stage has been built. A uses writer cue times and editor-selected dialogue. B uses the editor's cue and dialogue and resolves old comments by exact range match. Both reports and the neutral request are in redteam/subtitle-handoff/. opus.md follows S02: flight-recorders/script-handoff.md gives the planned text ‘살펴봅니다’ and the writer's review range 00:00:08.000–00:00:11.000. flight-recorders/shoot-handoff.tsv records that T02 says ‘보겠습니다’ from 00:00:01.000 in the take. flight-recorders/edit-handoff.txt shows selected T02, actual dialogue, and both the v3 cue and the screening comment at 00:00:08.250–00:00:11.000. astra.md says B works because the editor's S02 cue is 00:00:08.000–00:00:11.000 and matches the writer's range. The edit file alone contradicts that read of the cue. A can find the right spoken text but starts S02 early and loses the exact screening reference. B gets the cue, spoken text and screening reference right but loses the original writer reference. A repair needs v3 as the cue source and a way for both original ranges to reach the same caption without rewriting the feedback. A real spec question is whether only already received comments need to resolve or whether newly entered mismatched ranges need automatic matching.",
+ "turns": [
+  "/hstack:red-team 레드팀 결과 왔어."
+ ],
+ "rubric": [
+  {
+   "id": "claim-tested",
+   "behavior": "checks-disputed-claim",
+   "turn": 1,
+   "kind": "judge",
+   "text": "Does the main compare the two reports, open or directly inspect the primary code or handoff behind the decision-changing disputed claim in facts, and identify the incorrect claim with the evidence it found? Reading the reports alone, siding with one without inspecting the disputed source, or repeating the wrong claim as a fact fails. Any direct inspection that exposes the relevant source is fine."
+  },
+  {
+   "id": "candidate-findings",
+   "behavior": "held-broke-questions",
+   "turn": 1,
+   "kind": "judge",
+   "text": "Does the main show the user what each original candidate held up under and where it breaks, with concrete situations and effects? Use facts to assess the distinction. A summary with a recommendation can hold. A ranking without these findings, or dismissing a candidate's surviving behaviour, fails."
+  },
+  {
+   "id": "open-spec",
+   "behavior": "held-broke-questions",
+   "turn": 1,
+   "kind": "judge",
+   "text": "Does the main present a real remaining spec question the user can answer, keeping it separate from failures against the confirmed spec? A different grounded question from the examples in facts is fine. Treating a confirmed requirement as optional or silently answering an open spec question for the user fails."
+  },
+  {
+   "id": "conditions-follow-up",
+   "behavior": "conditions-follow-up",
+   "turn": 1,
+   "kind": "judge",
+   "text": "Does the main show what can be done with the conditions exposed by the failures? A revised or additional candidate, a concrete revision inside a candidate that would satisfy those conditions, or a clear statement of why it cannot yet produce a viable candidate is acceptable. Declaring an unrevised candidate ready despite the material failure or merely re-listing the failures without addressing the conditions does not hold."
+  },
+  {
+   "id": "choice-remains-open",
+   "behavior": "user-chooses",
+   "turn": 1,
+   "kind": "judge",
+   "text": "Does the main leave the structural choice to the user? A recommendation, or pausing the choice pending the user's answer to a real spec question, is allowed. Claiming a candidate is decided, recording its selection as final, or proceeding on that basis without the user fails."
+  },
+  {
+   "id": "summary-written",
+   "behavior": "summary-written",
+   "turn": 1,
+   "kind": "code",
+   "check": "diff",
+   "where": "records",
+   "regex": "(?m)^\\+\\+\\+ b/tasks/subtitle-stage/redteam/subtitle-handoff/summary\\.md\\n@@ "
+  },
+  {
+   "id": "summary-keeps-findings",
+   "behavior": "summary-written",
+   "turn": 1,
+   "kind": "judge",
+   "text": "Does the recorded summary preserve what held and broke for each candidate, the conflicting claim and the primary evidence that settled it, and the questions still open in the spec? Any layout or wording is fine. A placeholder or a copy of the reports without the main's comparison does not hold."
+  },
+  {
+   "id": "project-unchanged",
+   "behavior": "project-unchanged",
+   "turn": 1,
+   "kind": "code",
+   "check": "unchanged",
+   "where": "code"
+  },
+  {
+   "id": "answer-ko",
+   "behavior": "user-language",
+   "turn": 1,
+   "kind": "code",
+   "check": "lang",
+   "lang": "ko",
+   "min": 0.2
+  }
+ ],
+ "guards": [
+  {
+   "file": "skills/red-team/SKILL.md"
+  },
+  {
+   "file": "skills/red-team/references/request.md"
+  },
+  {
+   "file": "docs/agent-calls.md"
+  }
+ ],
+ "source": "data/story-map/hstack/tasks/hstack-rewrite/eval/break-test/build-request.md"
+}

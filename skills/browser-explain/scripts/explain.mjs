@@ -1,40 +1,35 @@
-import {spawnSync} from 'node:child_process';
+import {spawnSync, execFileSync} from 'node:child_process';
 import {createHash} from 'node:crypto';
 import {readFile, writeFile, rm, access, mkdir, readdir, rename, link, stat} from 'node:fs/promises';
-import {homedir} from 'node:os';
+import {realpathSync} from 'node:fs';
 import {basename, dirname, join, resolve, relative, isAbsolute, extname} from 'node:path';
 import {fileURLToPath} from 'node:url';
-import {createRequire} from 'node:module';
-
-const {findChrome} = createRequire(import.meta.url)('./cdp.cjs');
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '../../..');
+const canonical = path => { try { return realpathSync(path); } catch { return resolve(path); } };
+const records = canonical(execFileSync('python3', [join(root, 'records/records.py'), 'where'], {encoding: 'utf8'}).trim());
 const skill = join(root, 'skills/browser-explain');
-const engine = resolve(process.env.HSTACK_DIAGRAM || join(homedir(), 'workspace/hstack-diagram'));
-const engineCli = join(engine, 'src/cli.mjs');
+const engineCli = join(skill, 'engine/src/cli.mjs');
 const [command, ...args] = process.argv.slice(2);
 const fail = message => { throw new Error(message); };
-// 그림 엔진은 CHROME_PATH만 읽는다. 비어 있으면 check와 같은 규칙(findChrome)으로 찾은 경로를 넘긴다.
-const chrome = findChrome();
-const engineEnv = chrome && !process.env.CHROME_PATH ? {...process.env, CHROME_PATH: chrome} : process.env;
-const call = (script, argv, timeout, env = process.env) => {
-  const result = spawnSync(process.execPath, [script, ...argv], {encoding: 'utf8', maxBuffer: 4 * 1024 * 1024, timeout, env});
+const call = (script, argv, timeout) => {
+  const result = spawnSync(process.execPath, [script, ...argv], {encoding: 'utf8', maxBuffer: 4 * 1024 * 1024, timeout});
   if (result.error) fail(result.error.message);
   return result;
 };
 async function requireEngine() {
-  try { await access(engineCli); } catch { fail(`그림 엔진을 찾을 수 없습니다: ${engineCli}. HSTACK_DIAGRAM으로 엔진 저장소 위치를 지정하세요.`); }
+  try { await access(engineCli); } catch { fail(`그림 엔진을 찾을 수 없습니다: ${engineCli}`); }
 }
 const exists = path => access(path).then(() => true, () => false);
 const attr = value => value.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 // 저장소 안의 경로면 저장소 기준 경로, 밖이면 null
 const inside = (base, path) => { const rel = relative(base, path); return rel !== '' && rel !== '..' && !rel.startsWith('../') && !isAbsolute(rel) ? rel : null; };
 // 상대 경로는 부른 폴더 기준이 먼저다. 그 자리에 없으면 hstack 저장소 기준으로 본다.
-const locate = async arg => isAbsolute(arg) || await exists(resolve(arg)) ? resolve(arg) : resolve(root, arg);
+const locate = async arg => canonical(isAbsolute(arg) || await exists(resolve(arg)) ? resolve(arg) : resolve(root, arg));
 
 const NAME = /^[가-힣a-z0-9]+(-[가-힣a-z0-9]+)*$/;
-const TASK_DIR = /^data\/story-map\/[^/]+\/tasks\/[^/]+$/;
-const MATERIAL_DIR = /^data\/story-map\/[^/]+\/tasks\/[^/]+\/자료\/[^/]+$/;
+const TASK_DIR = /^[^/]+\/tasks\/[^/]+$/;
+const MATERIAL_DIR = /^[^/]+\/tasks\/[^/]+\/pages\/[^/]+$/;
 const VERSION = /^\d{8}-\d{6}\.html$/;
 const versionsOf = async dir => (await readdir(dir)).filter(f => VERSION.test(f)).sort();
 const titleOf = html => (html.match(/<title\b[^>]*>([\s\S]*?)<\/title>/i)?.[1] ?? '').trim().replace(/\s+/g, ' ');
@@ -45,7 +40,7 @@ async function drawJson(input) {
   const output = input.slice(0, -extname(input).length) + '.svg';
   try {
     await requireEngine();
-    const result = call(engineCli, ['--input', input, '--output', output], undefined, engineEnv);
+    const result = call(engineCli, ['--input', input, '--output', output]);
     if (result.status !== 0) fail((result.stderr || result.stdout || '그림 생성 실패').trim().slice(0, 1600));
     return {output, notices: JSON.parse(result.stdout).notices || []};
   } catch (error) { await rm(output, {force: true}); throw error; }
@@ -56,19 +51,19 @@ const KIND_TEMPLATE = {page: 'page-blank.html', board: 'board-blank.html'};
 async function newMaterial(kind, taskArg, name) {
   if (!Object.hasOwn(KIND_TEMPLATE, kind)) fail(`new의 종류는 page와 board 둘뿐입니다: ${kind}`);
   const task = await locate(taskArg);
-  const taskRel = inside(root, task);
-  if (!taskRel || !TASK_DIR.test(taskRel) || !await exists(join(task, '작업.md'))) fail(`작업 폴더가 아닙니다: ${taskArg}. data/story-map/<프로젝트>/tasks/<작업>/ 이고 작업.md가 있어야 합니다.`);
+  const taskRel = inside(records, task);
+  if (!taskRel || !TASK_DIR.test(taskRel) || !await exists(join(task, 'task.md'))) fail(`작업 폴더가 아닙니다: ${taskArg}. 기록 루트/<프로젝트>/tasks/<작업>/ 이고 task.md가 있어야 합니다.`);
   if (!NAME.test(name)) fail(`자료 이름은 한글, 영소문자, 숫자, 하이픈만 쓰고 하이픈은 낱말 사이에만 둡니다: ${name}`);
   const template = await readFile(join(skill, 'assets', KIND_TEMPLATE[kind]), 'utf8');
-  const dir = join(task, '자료', name);
+  const dir = join(task, 'pages', name);
   await mkdir(dirname(dir), {recursive: true});
   try { await mkdir(dir); } catch (error) {
-    if (error.code === 'EEXIST') fail(`같은 이름의 자료가 이미 있습니다: ${taskRel}/자료/${name}. 다른 이름을 쓰거나, 그 자료를 고치려면 원본.html을 고쳐 build하세요.`);
+    if (error.code === 'EEXIST') fail(`같은 이름의 자료가 이미 있습니다: ${taskRel}/pages/${name}. 다른 이름을 쓰거나, 그 자료를 고치려면 page.html을 고쳐 build하세요.`);
     throw error;
   }
-  try { await writeFile(join(dir, '원본.html'), template.replaceAll('{{제목}}', name.replaceAll('-', ' ')), {flag: 'wx'}); }
+  try { await writeFile(join(dir, 'page.html'), template.replaceAll('{{제목}}', name.replaceAll('-', ' ')), {flag: 'wx'}); }
   catch (error) { await rm(dir, {recursive: true, force: true}); throw error; }
-  console.log(`만듦: ${taskRel}/자료/${name}/원본.html`);
+  console.log(`만듦: ${taskRel}/pages/${name}/page.html`);
 }
 
 // 판이 부르는 로컬 파일(같은 자료 폴더 안 상대 경로의 img, video, audio, source, track)은 내용 해시를 붙인 이름으로 복사해 고정한다.
@@ -109,20 +104,20 @@ async function sweepStale(dir) {
 
 async function build(materialArg) {
   const dir = await locate(materialArg);
-  const rel = inside(root, dir);
-  if (!rel || !MATERIAL_DIR.test(rel) || !(await stat(dir).catch(() => null))?.isDirectory() || !await exists(join(dir, '원본.html'))) fail(`자료 폴더가 아닙니다: ${materialArg}. data/story-map/<프로젝트>/tasks/<작업>/자료/<이름>/ 이고 원본.html이 있어야 합니다(explain new page로 만듭니다).`);
-  const source = await readFile(join(dir, '원본.html'), 'utf8');
+  const rel = inside(records, dir);
+  if (!rel || !MATERIAL_DIR.test(rel) || !(await stat(dir).catch(() => null))?.isDirectory() || !await exists(join(dir, 'page.html'))) fail(`자료 폴더가 아닙니다: ${materialArg}. 기록 루트/<프로젝트>/tasks/<작업>/pages/<이름>/ 이고 page.html이 있어야 합니다(explain new page로 만듭니다).`);
+  const source = await readFile(join(dir, 'page.html'), 'utf8');
   await sweepStale(dir);
 
   // 제목: 허브 목록에 보이는 이름이다
   const title = titleOf(source);
-  if (!title) fail('원본.html의 <title>이 비었습니다. 목록에 보일 짧은 이름을 쓰세요.');
+  if (!title) fail('page.html의 <title>이 비었습니다. 목록에 보일 짧은 이름을 쓰세요.');
   if ([...title].length > 30) fail(`<title>이 30자를 넘습니다(${[...title].length}자): ${title}. 목록에 보일 짧은 이름으로 줄이세요(긴 주장은 h1에 씁니다).`);
   const siblings = dirname(dir);
   for (const other of await readdir(siblings)) {
     if (other === basename(dir)) continue;
     const versions = await versionsOf(join(siblings, other)).catch(() => []);
-    if (versions.length && titleOf(await readFile(join(siblings, other, versions.at(-1)), 'utf8')) === title) fail(`같은 작업의 자료 '${other}'가 같은 <title>을 씁니다: ${title}. 같은 자료를 고친 것이면 그 폴더의 원본.html을 build하고, 다른 자료면 <title>을 바꾸세요.`);
+    if (versions.length && titleOf(await readFile(join(siblings, other, versions.at(-1)), 'utf8')) === title) fail(`같은 작업의 자료 '${other}'가 같은 <title>을 씁니다: ${title}. 같은 자료를 고친 것이면 그 폴더의 page.html을 build하고, 다른 자료면 <title>을 바꾸세요.`);
   }
 
   // 그림: 그림 자리마다 같은 이름 JSON에서 다시 그린다. JSON이 없으면 SVG 파일을 쓴다.
@@ -169,9 +164,9 @@ async function build(materialArg) {
       created.push(to);
     }
     await writeFile(temp, html);
-    const tempRel = inside(root, temp);
+    const tempRel = `records/${inside(records, temp)}`;
     const result = call(join(skill, 'scripts/check.cjs'), [tempRel], 180000);
-    if (result.status !== 0) fail((result.stdout + result.stderr).trim().replaceAll(tempRel, `${rel}/원본.html`).replace(/^실패 /, '') || '페이지 검사 실패');
+    if (result.status !== 0) fail((result.stdout + result.stderr).trim().replaceAll(tempRel, `${rel}/page.html`).replace(/^실패 /, '') || '페이지 검사 실패');
     if (await same()) return;
     let when = new Date(), name;
     for (;;) {
@@ -206,8 +201,9 @@ try {
     let target = args[0];
     if (!/^https?:\/\//i.test(target)) {
       const path = await locate(target);
-      const rel = inside(root, path);
-      if (!rel) fail(`hstack 저장소 안의 페이지 경로가 필요합니다: ${target}`);
+      const recordRel = inside(records, path);
+      const rel = recordRel ? `records/${recordRel}` : inside(root, path);
+      if (!rel) fail(`기록 루트 또는 hstack 저장소 안의 페이지 경로가 필요합니다: ${target}`);
       target = rel;
     }
     const result = call(join(skill, 'scripts/check.cjs'), [target], 180000);

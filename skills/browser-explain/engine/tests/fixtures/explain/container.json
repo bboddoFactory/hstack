@@ -1,0 +1,18 @@
+{
+  "diagram": "container",
+  "title": "주문 알림 구성",
+  "boundary": {"id": "b", "name": "주문 알림 시스템"},
+  "nodes": [
+    {"id": "u", "role": "person", "name": "사용자", "description": ["주문한다", "알림을 받는다"]},
+    {"id": "o", "role": "app", "name": "주문 서버", "technology": "Node.js", "description": ["주문을 저장한다"], "core": true},
+    {"id": "n", "role": "app", "name": "알림 서버", "technology": "Node.js", "description": ["알림을 한 번만 보낸다"]},
+    {"id": "s", "role": "store", "name": "주문 DB", "technology": "SQLite", "description": ["주문 번호를 보관한다"]},
+    {"id": "m", "role": "external", "name": "문자 서비스", "description": ["문자를 보낸다"]}
+  ],
+  "edges": [
+    {"from": "u", "to": "o", "label": "주문"},
+    {"from": "o", "to": "s", "label": "저장", "technology": "SQLite"},
+    {"from": "o", "to": "n", "label": "알림 요청"},
+    {"from": "n", "to": "m", "label": "문자 전송"}
+  ]
+}

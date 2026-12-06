@@ -1,0 +1,155 @@
+{
+  "diagram": "container",
+  "title": "외부 호출자 증가",
+  "boundary": {
+    "id": "product",
+    "name": "브라우저 MCP 서버 · 로컬 실행과 보관"
+  },
+  "nodes": [
+    {
+      "id": "agent",
+      "role": "external",
+      "name": "에이전트",
+      "description": [
+        "MCP로 책·페이지 작업 요청"
+      ]
+    },
+    {
+      "id": "browser",
+      "role": "external",
+      "name": "사용자 브라우저",
+      "description": [
+        "HTTP로 책을 열람"
+      ]
+    },
+    {
+      "id": "server",
+      "role": "app",
+      "name": "서버 프로세스",
+      "description": [
+        "MCP·HTTP 연결을 함께 제공",
+        "책 관리·페이지 구성·그림 엔진 포함"
+      ],
+      "technology": "Node.js · 단일 서버"
+    },
+    {
+      "id": "store",
+      "role": "store",
+      "name": "책 저장소",
+      "description": [
+        "프로젝트·작업별 책과 페이지 보관"
+      ],
+      "technology": "저장 기술 미정"
+    },
+    {
+      "id": "worker",
+      "role": "app",
+      "name": "그림 작업 프로세스",
+      "description": [
+        "내장 엔진의 생성·검사 작업 실행"
+      ],
+      "technology": "Node.js · 호출별 격리"
+    },
+    {
+      "id": "chrome",
+      "role": "app",
+      "name": "그림 측정용 Chrome",
+      "description": [
+        "글자 측정·SVG 표시 검사"
+      ],
+      "technology": "Headless Chrome"
+    },
+    {
+      "id": "client0",
+      "role": "external",
+      "name": "처리기 client0",
+      "description": [
+        "요청을 받아 결과를 전달"
+      ]
+    },
+    {
+      "id": "client1",
+      "role": "external",
+      "name": "처리기 client1",
+      "description": [
+        "요청을 받아 결과를 전달"
+      ]
+    },
+    {
+      "id": "client2",
+      "role": "external",
+      "name": "처리기 client2",
+      "description": [
+        "요청을 받아 결과를 전달"
+      ]
+    }
+  ],
+  "edges": [
+    {
+      "from": "agent",
+      "to": "server",
+      "label": "MCP · 책·페이지 요청",
+      "result": {
+        "label": "MCP · 결과·URL 또는 오류"
+      }
+    },
+    {
+      "from": "browser",
+      "to": "server",
+      "label": "HTTP · 열람 요청",
+      "result": {
+        "label": "HTTP · 책 페이지"
+      }
+    },
+    {
+      "from": "server",
+      "to": "store",
+      "label": "책·페이지 저장"
+    },
+    {
+      "from": "store",
+      "to": "server",
+      "label": "보관된 책·페이지"
+    },
+    {
+      "from": "server",
+      "to": "worker",
+      "label": "그림 데이터·생성 요청",
+      "result": {
+        "label": "SVG·검사 결과 또는 오류"
+      }
+    },
+    {
+      "from": "worker",
+      "to": "chrome",
+      "label": "측정·표시 검사 요청",
+      "result": {
+        "label": "실측값·검사 결과"
+      }
+    },
+    {
+      "from": "client0",
+      "to": "server",
+      "label": "추가 요청 0",
+      "result": {
+        "label": "추가 결과 0"
+      }
+    },
+    {
+      "from": "client1",
+      "to": "server",
+      "label": "추가 요청 1",
+      "result": {
+        "label": "추가 결과 1"
+      }
+    },
+    {
+      "from": "client2",
+      "to": "server",
+      "label": "추가 요청 2",
+      "result": {
+        "label": "추가 결과 2"
+      }
+    }
+  ]
+}

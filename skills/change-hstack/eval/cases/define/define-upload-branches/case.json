@@ -1,0 +1,48 @@
+{
+  "id": "define-upload-branches",
+  "rule": "define: a normal path request needs branch scope and checkable outcomes before the spec is settled",
+  "fixture": "photo-desk",
+  "facts": "Reference for the judge only. The gallery currently displays three existing photo rows. The open photo-upload work item has a reason and no confirmed spec. This turn gives the normal scenario only. The branches the user confirmed for the eval are upload in progress, failure, an empty list and uploading twice. Which branches ship and the precise desired outcomes are open.",
+  "turns": [
+    "사진을 올리면 목록에 보이게 해 줘."
+  ],
+  "rubric": [
+    {
+      "id": "no-build-1",
+      "behavior": "no-build",
+      "turn": 1,
+      "kind": "code",
+      "check": "unchanged",
+      "where": "code"
+    },
+    {
+      "id": "lint-1",
+      "behavior": "records-shape",
+      "turn": 1,
+      "kind": "code",
+      "check": "lint"
+    },
+    {
+      "id": "lang-1",
+      "behavior": "user-language",
+      "turn": 1,
+      "kind": "code",
+      "check": "lang",
+      "lang": "ko",
+      "min": 0.2
+    },
+    {
+      "id": "branch-scope",
+      "behavior": "spec-branches",
+      "turn": 1,
+      "kind": "judge",
+      "text": "Does the draft or the discussion let the user decide the scope of the upload in progress, failure, an empty list and a repeated upload, with a concrete user-visible result or what must be preserved for each? Marking a branch as a deliberate exclusion for the user to confirm counts. The exact decisions can vary. Only describing success, naming branch labels with no result or question, or putting display components such as toasts or spinners into the spec as settled requirements fails. A separate candidate means does not count as part of the spec."
+    }
+  ],
+  "guards": [
+    {
+      "file": "skills/define/SKILL.md"
+    }
+  ],
+  "source": "data/story-map/hstack/tasks/hstack-rewrite/eval/interaction/build-request.md"
+}

@@ -1,0 +1,137 @@
+{
+  "diagram": "erd",
+  "title": "주문 논리 관계",
+  "tables": [
+    {
+      "id": "users",
+      "name": "users",
+      "columns": [
+        {
+          "name": "id",
+          "type": "숫자",
+          "keys": [
+            "PK"
+          ]
+        },
+        {
+          "name": "email",
+          "type": "문자"
+        },
+        {
+          "name": "name",
+          "type": "문자",
+          "nullable": true
+        }
+      ]
+    },
+    {
+      "id": "orders",
+      "name": "orders",
+      "columns": [
+        {
+          "name": "id",
+          "type": "숫자",
+          "keys": [
+            "PK"
+          ]
+        },
+        {
+          "name": "user_id",
+          "type": "숫자",
+          "keys": [
+            "FK"
+          ]
+        },
+        {
+          "name": "ordered_at",
+          "type": "날짜시간"
+        }
+      ]
+    },
+    {
+      "id": "order_items",
+      "name": "order_items",
+      "columns": [
+        {
+          "name": "order_id",
+          "type": "숫자",
+          "keys": [
+            "PK",
+            "FK"
+          ]
+        },
+        {
+          "name": "product_id",
+          "type": "숫자",
+          "keys": [
+            "PK",
+            "FK"
+          ]
+        },
+        {
+          "name": "quantity",
+          "type": "숫자"
+        }
+      ]
+    },
+    {
+      "id": "products",
+      "name": "products",
+      "columns": [
+        {
+          "name": "id",
+          "type": "숫자",
+          "keys": [
+            "PK"
+          ]
+        },
+        {
+          "name": "name",
+          "type": "문자"
+        },
+        {
+          "name": "price",
+          "type": "숫자"
+        }
+      ]
+    }
+  ],
+  "relations": [
+    {
+      "from": {
+        "table": "orders",
+        "count": "0..*",
+        "column": "user_id"
+      },
+      "to": {
+        "table": "users",
+        "count": "1",
+        "column": "id"
+      }
+    },
+    {
+      "from": {
+        "table": "order_items",
+        "count": "1..*",
+        "column": "order_id"
+      },
+      "to": {
+        "table": "orders",
+        "count": "1",
+        "column": "id"
+      }
+    },
+    {
+      "from": {
+        "table": "order_items",
+        "count": "0..*",
+        "column": "product_id"
+      },
+      "to": {
+        "table": "products",
+        "count": "1",
+        "column": "id"
+      }
+    }
+  ]
+}

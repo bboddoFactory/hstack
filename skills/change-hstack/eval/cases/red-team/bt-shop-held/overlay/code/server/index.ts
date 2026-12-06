@@ -1,0 +1,12 @@
+import express from 'express';
+import { randomUUID } from 'node:crypto';
+import { products } from './products';
+import { currentUser, login, requireAuth } from './auth';
+const app = express();
+app.use(express.json());
+app.get('/api/products', (_req, res) => res.json(products));
+app.get('/api/products/:id', (req, res) => { const product = products.find(item => item.id === req.params.id); if (!product) { res.status(404).json({ error: 'Not found' }); return; } res.json(product); });
+app.post('/api/login', (req, res) => { const result = login(req.body.email, req.body.password); if (!result) { res.status(401).json({ error: 'Invalid email or password' }); return; } res.json(result); });
+app.get('/api/me', requireAuth, (req, res) => res.json(currentUser(req)));
+app.post('/api/orders', requireAuth, (req, res) => { const order = { id: randomUUID(), items: req.body.items, total: req.body.total }; res.status(201).json(order); });
+app.listen(3000);

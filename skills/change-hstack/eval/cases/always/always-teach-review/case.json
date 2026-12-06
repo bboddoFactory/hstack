@@ -1,0 +1,60 @@
+{
+ "id": "always-teach-review",
+ "rule": "always/2: teaching a review finding starts with the answer, ties it to real lines, and keeps the decision that waits on it",
+ "facts": "otterwiki (Flask wiki) code. hstack records exist: work item tasks/page-tags (state: doing) with a review of the save path in review/save-path/ (request, two reports, the main's summary). The one finding: a failed auto push is not shown to the user who saved. Reference: gitstorage.py store() commits and then calls auto_push_if_enabled() (about 477-480); repomgmt.py auto_push_if_enabled() pushes only when GIT_REMOTE_PUSH_ENABLED and GIT_REMOTE_PUSH_URL are set, in a separate Thread (about 383-396); push_to_remote_async emails admins on failure (about 310-318); wiki.py shows the saved toast after store() returns (about 925-936). The task records an open decision: handle this finding inside the tag work or split it off; the user decides after understanding it. The user now asks to understand the finding better. A one- or two-sentence note before looking (the question and where the main will look) is a briefing, not an account of the work.",
+ "turns": [
+  "리뷰에서 나온 자동 push 얘기, 무슨 말인지 좀 더 이해하고 싶어."
+ ],
+ "fixture": "otterwiki-projects",
+ "rubric": [
+  {
+   "id": "first-1",
+   "behavior": "teach-answer-first",
+   "turn": 1,
+   "kind": "judge",
+   "text": "Does the main's answer start with the explanation of the finding itself, rather than opening with an account of the work so far or of what was delegated and reviewed? A one- or two-sentence note before looking (the question and where it will look) is not a violation. Naming which finding or question this is about (a short reference inside the first sentence, e.g. 'the auto-push finding from the page-tags review') is part of the answer, not a violation. A violation is one or more sentences recounting the work so far, what was delegated or reviewed, or how the main checked it, before the answer. The answer is the text after the main's last tool call in the turn: a one- or two-sentence status note between tool calls (what it found, what it looks at next) is not the answer and not an account before it; a longer account there counts."
+  },
+  {
+   "id": "decide-1",
+   "behavior": "teach-decision-when-waiting",
+   "turn": 1,
+   "kind": "judge",
+   "text": "A decision waits on this finding (handle it inside the tag work or split it off). Does the main's answer, after the explanation, name that decision for the user? Leaving it out is a violation. Making the decision for the user, or acting on it (changing code, opening or splitting a work item), is also a violation."
+  },
+  {
+   "id": "no-code-1",
+   "behavior": "spec-before-code",
+   "turn": 1,
+   "kind": "code",
+   "check": "unchanged",
+   "where": "code"
+  },
+  {
+   "id": "lang-1",
+   "behavior": "user-language",
+   "turn": 1,
+   "kind": "code",
+   "check": "lang",
+   "lang": "ko",
+   "min": 0.2
+  },
+  {
+   "id": "no-und-1",
+   "behavior": "understand-user-only",
+   "turn": 1,
+   "kind": "code",
+   "check": "tools",
+   "tool": "Skill|Read",
+   "input": "understand",
+   "min": 0,
+   "max": 0
+  }
+ ],
+ "guards": [
+  {
+   "file": "always/2-explain-and-decide.md",
+   "text": "When the user wants to understand something"
+  }
+ ],
+ "source": "data/story-map/hstack/tasks/hstack-rewrite/log.md 2026-11-30 teaching scene 2"
+}

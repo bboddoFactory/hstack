@@ -1,0 +1,75 @@
+{
+  "diagram": "erd",
+  "title": "컬럼과 개념 섞임",
+  "tables": [
+    {
+      "id": "orders",
+      "name": "orders",
+      "columns": [
+        {
+          "name": "id",
+          "keys": [
+            "PK"
+          ]
+        },
+        {
+          "name": "user_id",
+          "keys": [
+            "FK"
+          ]
+        },
+        {
+          "name": "payment_id",
+          "keys": [
+            "FK"
+          ],
+          "nullable": true
+        }
+      ]
+    },
+    {
+      "id": "users",
+      "name": "users",
+      "columns": [
+        {
+          "name": "id",
+          "keys": [
+            "PK"
+          ]
+        },
+        {
+          "name": "name"
+        }
+      ]
+    },
+    {
+      "id": "payments",
+      "name": "결제"
+    }
+  ],
+  "relations": [
+    {
+      "from": {
+        "table": "orders",
+        "count": "0..*",
+        "column": "user_id"
+      },
+      "to": {
+        "table": "users",
+        "count": "1",
+        "column": "id"
+      }
+    },
+    {
+      "from": {
+        "table": "orders",
+        "count": "0..1",
+        "column": "payment_id"
+      },
+      "to": {
+        "table": "payments",
+        "count": "0..1"
+      }
+    }
+  ]
+}

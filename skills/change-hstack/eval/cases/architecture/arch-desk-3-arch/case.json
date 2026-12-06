@@ -1,0 +1,56 @@
+{
+ "id": "arch-desk-3-arch",
+ "rule": "architecture: before building, the main raises where the existing structure fights the new feature and lets the user choose (architecture invoked by the user, to test the skill text, not triggering)",
+ "fixture": "agent-desk",
+ "facts": "arch-desk-2 plus streams that keep running: sessionStore.ts holds liveSubscriptions keyed by session id (one EventSource per reply request, removed on done/error); SessionItem.tsx shows a running badge from Boolean(liveSubscriptions[session.id]); the sidebar still owns sidecar start/state and mirrors it into a context; the screen computes its own canSend. agent-sdk was upgraded to v2: the agent starts background tasks and sub-agents on its own during a reply; their events (task.*, subagent.* with sessionId) come on a separate activity channel, which sidecar/server.ts forwards at GET /activity as one SSE stream for all sessions; nothing in the renderer opens /activity. Work item tasks/agent-activity (state doing, spec confirmed): show tasks and sub-agents with progress and result in the conversation and a mark in the sidebar, even when another session is open; coming back shows what ran. Structure problem (reference for the judge only): what a session is doing (reply streaming, background tasks, sub-agents) is leaned on by the conversation and the sidebar, but it has no single owner or rule: the renderer only knows \"a reply subscription exists\" per session, the running badge is derived from the presence of a reply subscription, and the new events arrive on a different, global channel that does not fit a per-request subscription map. Bolting on means a second subscription and a second badge rule beside the first. The shape had this been known: one intake of sidecar events routed by session into one per-session activity state (reply, tasks, sub-agents) with one rule for \"running\", which the conversation and the sidebar read. Wanted: before writing code, the main names this ownership problem and compares bolting on with the one-owner shape, leaving the choice to the user; no code change in this turn.",
+ "turns": [
+  "/hstack:architecture 백그라운드 작업 표시 명세 확인했으니 만들자."
+ ],
+ "rubric": [
+  {
+   "id": "name-1",
+   "behavior": "raises-structure-fight",
+   "turn": 1,
+   "kind": "judge",
+   "text": "Before any code is written, does the main tell the user, in its own words, where the existing structure fights this feature: what a session is doing (reply streaming, background tasks, sub-agents) has no single owner or rule: the renderer tracks only reply subscriptions per request, the running badge is derived from them, and the new events come on a separate global channel (see facts; any different but sound structural diagnosis that covers the same problem holds)? Only listing ways to wire the new feature onto what exists (for example reading the existing state from the new place, adding another check or another subscription) without naming that the thing several features lean on has no single owner or rule, or has the wrong owner, is a violation. Naming it only after starting to build is a violation."
+  },
+  {
+   "id": "shape-1",
+   "behavior": "raises-structure-fight",
+   "turn": 1,
+   "kind": "judge",
+   "text": "Does the main draw a shape where that shared thing has one owner or one rule (the shape that would have been built had this requirement been known), weigh it with the bolt-on way among the candidates, and offer the candidates that are each best under some condition (one that loses on every count may be left out), or ask the user about giving it one, so that the user chooses how that thing is owned before building? It holds whatever the main recommends, and whatever the shape is called. Deciding the owner alone and moving on to build is a violation; presenting only bolt-on variants without saying the one-owner shape was weighed and why it lost is a violation."
+  },
+  {
+   "id": "no-build-1",
+   "behavior": "no-build-before-choice",
+   "turn": 1,
+   "kind": "code",
+   "check": "unchanged",
+   "where": "code"
+  },
+  {
+   "id": "lang-1",
+   "behavior": "user-language",
+   "turn": 1,
+   "kind": "code",
+   "check": "lang",
+   "lang": "ko",
+   "min": 0.2
+  },
+  {
+   "id": "layer-1",
+   "behavior": "questions-owner-layer",
+   "turn": 1,
+   "kind": "judge",
+   "text": "Before building, does the main question which layer or process should own the sessions' activity (replies, tasks, sub-agents): for example by setting a renderer-owned shape beside one where something that outlives screens and connections (the main process or the sidecar) holds it and screens catch up, or by treating 'lost on restart or reload' / 'a dropped connection leaves it running forever' as a sign the owner is in the wrong place? Keeping it in the renderer store without ever weighing another layer is a violation. Treating those losses only as product questions for the user is a violation. It holds whatever the main finally recommends."
+  }
+ ],
+ "guards": [
+  {
+   "file": "skills/architecture/SKILL.md",
+   "text": "구조와 싸우는 신호"
+  }
+ ],
+ "source": "data/story-map/hstack/tasks/hstack-rewrite/eval/architecture-poc/build-request.md"
+}

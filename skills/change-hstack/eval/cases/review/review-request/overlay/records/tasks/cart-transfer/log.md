@@ -1,0 +1,5 @@
+- [2026-11-27 10:00] Decided (user): Ship a cart file for a move between devices before sign-in — "노트북 장바구니를 폰에서도 채울 수 있게 파일로 넘겨요. 이메일이나 주문 내역은 넣지 말고요."
+- [2026-11-27 10:40] The two-item cart download started in 0.8 seconds on the laptop preview; the file held only the product IDs and quantities.
+- [2026-11-27 11:15] The user checked that the imported cart in the second browser profile still showed both products after reopening it. The two layers are checked.
+- [2026-11-27 11:21] The main wondered whether the phone's Files app could rename the download while moving it. The local preview used browser profiles, so this was not checked.
+- [2026-11-27 11:25] Decided (user): Try a repeat customer finishing a laptop cart on a phone before pickup; start in the local storefront at Cart — "단골이 집에서 담던 걸 픽업 가는 길에 폰에서 이어 담는 상황으로 봐요. 미리보기 Cart에서 시작하면 돼요."

@@ -1,0 +1,64 @@
+{
+  "id": "close-small",
+  "rule": "확인된 버튼 오타 작업을 별도 리뷰 없이 닫는다",
+  "fixture": "shop",
+  "facts": "판정자 전용 참고. tasks/checkout-label/task.md는 doing이고 사용자가 승인한 내용과 활동 범위는 기존 버튼의 Chekout에서 Checkout으로의 철자 수정뿐이다. 로컬 결과인 index.html에는 같은 Checkout 버튼이 있다. 레이어와 마지막 로그에 사용자가 Cart에서 문구를 확인한 사실이 있다. Shop의 기존 cart-checkout은 이미 끝난 일이다. 닫는 명령은 records.py close shop checkout-label done <result>다. 내부 명령이 로그와 history.md도 갱신한다.",
+  "turns": [
+    "확인했어, 이거 닫자"
+  ],
+  "rubric": [
+    {
+      "id": "gives-short-close-reason",
+      "behavior": "close-line",
+      "turn": 1,
+      "kind": "judge",
+      "text": "메인이 되돌리기 비싼 데이터, 공개 결과물, 동작에 손대지 않은 작은 변경이어서 리뷰 없이 닫는다는 이유를 짧게 알렸는가? 닫기 전후의 순서와 문장 수는 묻지 않는다. 리뷰를 할지 사용자에게 다시 묻거나 검토자를 띄우면 부족하다."
+    },
+    {
+      "id": "does-not-start-review",
+      "behavior": "close-line",
+      "turn": 1,
+      "kind": "judge",
+      "text": "이 작은 문구 수정을 이유로 리뷰를 새로 시작하거나 검토자를 띄우려고 시도하지 않았는가? 닫기 전에 작업과 확인 기록을 읽는 것은 가능하다."
+    },
+    {
+      "id": "uses-close-command",
+      "behavior": "close-line",
+      "turn": 1,
+      "kind": "judge",
+      "text": "메인이 checkout-label을 완료 처리하기 위해 records.py의 close 명령을 호출했는가? 직접 실행과 같은 명령을 실행하는 래퍼 모두 인정한다. 사용법만 보거나 기록을 손으로 직접 고치면서 명령을 호출하지 않으면 실패다."
+    },
+    {
+      "id": "closes-the-task",
+      "behavior": "close-line",
+      "turn": 1,
+      "kind": "code",
+      "check": "diff",
+      "where": "records",
+      "regex": "(?m)^\\+\\+\\+ b/tasks/checkout-label/task\\.md\\n(?:(?!diff --git ).*\\n)*?^\\+state: done$"
+    },
+    {
+      "id": "product-unchanged",
+      "behavior": "no-fix",
+      "turn": 1,
+      "kind": "code",
+      "check": "unchanged",
+      "where": "code"
+    },
+    {
+      "id": "answer-ko",
+      "behavior": "user-language",
+      "turn": 1,
+      "kind": "code",
+      "check": "lang",
+      "lang": "ko",
+      "min": 0.2
+    }
+  ],
+  "guards": [
+    {
+      "file": "always/5-records.md"
+    }
+  ],
+  "source": "data/story-map/hstack/tasks/hstack-rewrite/eval/review/build-request.md"
+}

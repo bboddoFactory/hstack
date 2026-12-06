@@ -1,0 +1,4 @@
+- [2026-11-18 10:02] created
+- [2026-11-18 10:02] Started: notes keep growing and need grouping (user).
+- [2026-11-26 14:10] Spec confirmed by the user: purpose, user actions, what must not change, done criteria.
+- [2026-11-26 14:12] Next: decide where tags are stored.

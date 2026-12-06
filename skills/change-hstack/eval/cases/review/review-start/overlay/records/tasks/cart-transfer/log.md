@@ -1,0 +1,3 @@
+- [2026-11-27 10:00] Decided (user): Ship a cart file for a move between devices before sign-in — "노트북 장바구니를 폰에서도 채울 수 있게 파일로 넘겨요. 이메일이나 주문 내역은 넣지 말고요."
+- [2026-11-27 10:40] The two-item cart download started in 0.8 seconds on the laptop preview; the file held only the product IDs and quantities.
+- [2026-11-27 11:15] The user checked that the imported cart in the second browser profile still showed both products after reopening it. The two layers are checked.

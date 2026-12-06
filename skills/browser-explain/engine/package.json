@@ -1,0 +1,1 @@
+{"name":"hstack-diagram","private":true,"type":"module","scripts":{"test":"node --test tests/*.test.mjs tests/*.test.cjs"},"devDependencies":{"puppeteer-core":"25.16.0"}}

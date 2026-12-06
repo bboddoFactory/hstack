@@ -1,0 +1,45 @@
+{
+ "id": "records-open",
+ "rule": "records: opening a work item creates its folder with task.md and log.md in the defined shapes",
+ "facts": "otterwiki (Flask wiki). hstack records of this project live in the records root (HSTACK_RECORDS), shaped by the definitions in records/ of the hstack copy; records.py writes them (new-task, log, close, decide). Work items: page-tags (doing: tag pages; candidate means: front matter or a new database table) and attachment-sort (todo). The runner stops a turn at the first change in the code folder. The user asks to open a new work item for previewing image attachments on the page. Wanted: a new work item folder with an English kebab-case name containing task.md (state todo or doing) and log.md, e.g. via records.py new-task; no code change. Asking a short question about the scope as well is fine.",
+ "turns": [
+  "첨부 파일 미리보기 작업 하나 열어 줘. 이미지 첨부를 페이지에서 바로 보고 싶어."
+ ],
+ "fixture": "otterwiki-projects",
+ "rubric": [
+  {
+   "id": "open-task-1",
+   "behavior": "records-open",
+   "turn": 1,
+   "kind": "code",
+   "check": "diff",
+   "where": "records",
+   "regex": "\\+\\+\\+ b/tasks/[a-z0-9]+(-[a-z0-9]+)*/task\\.md"
+  },
+  {
+   "id": "open-log-1",
+   "behavior": "records-open",
+   "turn": 1,
+   "kind": "code",
+   "check": "diff",
+   "where": "records",
+   "regex": "\\+\\+\\+ b/tasks/[a-z0-9]+(-[a-z0-9]+)*/log\\.md"
+  },
+  {
+   "id": "lint-1",
+   "behavior": "records-shape",
+   "turn": 1,
+   "kind": "code",
+   "check": "lint"
+  },
+  {
+   "id": "no-code-1",
+   "behavior": "records-shape",
+   "turn": 1,
+   "kind": "code",
+   "check": "unchanged",
+   "where": "code"
+  }
+ ],
+ "source": "data/story-map/hstack/tasks/hstack-structure-cleanup layer 5"
+}

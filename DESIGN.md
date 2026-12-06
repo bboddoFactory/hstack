@@ -1,130 +1,158 @@
-# Hstack 작업 보드의 화면 기준
+# Hstack work board design
 
-이 기준은 이 저장소의 `skills/story-map/board/` 화면에 적용한다. 색, 글자, 간격, 선의 값은 아래 「설명 자료와 허브의 화면 기준」을 함께 쓴다. 값은 `explain.css`의 `:root` 변수를 불러 쓰고 보드에 따로 복사하지 않는다.
+This applies to the board in `skills/browser-explain/board/`. It shares the colours, typography, spacing, and borders below with the explanation pages and hub. Use the `:root` variables in `explain.css` directly on the board.
 
-이 화면의 핵심: 이 프로젝트에 어떤 작업이 있고 각각 어디까지 왔는지.
+The board shows what work a project has and where each work item stands.
 
-- **배치는 상태 칸반이다.** 후보, 진행 중, 완료, 취소 네 열을 왼쪽에서 오른쪽으로 둔다(칸반 보드, David J. Anderson 『Kanban』, 흔한 관행). 열 머리는 상태 이름과 개수(`tabular-nums`). 열 안의 카드는 `board.json`의 순서대로.
-- **카드 하나는 작업 하나다.** 카드에는 작업 이름만 둔다. 면은 `--paper`, 1px `--rule` 선, radius 8px, 높이 44px 이상. 누르면 대화상자에 그 작업 파일의 현재 내용을 읽어 보인다.
-- **좁은 화면(폭 720px 미만)에서는 상태 탭으로 한 열씩 본다.** WAI-ARIA Tabs 패턴(`tablist`, `tab`, `tabpanel`, 좌우 화살표로 옮김). 탭 글자는 상태 이름과 개수, 처음 고른 탭은 진행 중. 페이지가 가로로 넘치지 않는다.
-- **머리:** 작은 글자 보조색으로 프로젝트 이름, h1 "작업 보드", 그 아래 제품 문서의 `summary`(누르면 제품 문서). 완료는 당시 합의한 작업 결과의 확인이며 현재 제품 기능을 보장하지 않는다는 한 줄을 작은 글자 보조색으로 둔다. 취소는 성공 완료와 다른 열이다. 허브 본문(iframe)에서 열리면 허브 윗줄이 이미 "<프로젝트> / 작업 보드"를 말하므로 프로젝트 이름과 h1을 숨기고 제품 설명과 완료 안내 줄부터 보인다.
-- **대화상자**는 서랍과 같은 떠 있는 면(`--raised`, 서랍 그림자, 가림막)이고 "닫기" 단추가 있다. 작업 문서를 읽는 중이거나 읽지 못했을 때 그 상태를 말로 알린다. 이전에 열었던 다른 작업 내용을 새 작업의 내용처럼 남기지 않는다. 문서 안의 제목도 다섯 글자 단계 안에서 그린다. 작업 문서의 첫 제목이 카드 이름과 같으면 한 번만 보인다.
-- **다크는 기기 설정을 따른다.** 글자 크기는 다섯 단계 밖을 쓰지 않는다. 카드, 탭, 문서, 링크, 닫기는 키보드로 쓸 수 있다.
-- **기존 에픽 보드(`rows/verbs/cells`)는 지금의 표 배치로 읽는다.** 화면을 열었다는 이유로 데이터를 옮기지 않는다.
-- 편집, 끌어 옮겨 저장하기, 자동 동기화는 두지 않는다. 화면은 읽기 전용이다.
+- **Layout.** Use a Kanban board (David J. Anderson, *Kanban*, common practice) with four columns from left to right: To do, In progress, Done, and Cancelled. Each heading shows the state and a count in `tabular-nums`. Group cards by `state:` in each `task.md` and keep the order from `records.py list`.
+- **Cards.** One card per work item, with its name only. Use a `--paper` surface, a 1px `--rule` border, an 8px corner radius, and a height of at least 44px. Open the current task file in a dialog when the card is pressed.
+- **Narrow screens.** Below 720px, show one column at a time using the WAI-ARIA Tabs pattern (`tablist`, `tab`, `tabpanel`, left and right arrow keys). Each tab shows the state and count. Select In progress first. Keep the page within the viewport width.
+- **Header.** Show the project name in small muted text, an h1 titled “Work board”, and the `summary` from the product document, which opens that document when pressed. Add one line of small muted text explaining that Done means the agreed result was checked at the time. Current product support is described in the product document. Give cancelled work its own column. Inside the hub iframe, the hub bar already shows `<project> / Work board`. Hide the project name and h1 there and start with the summary and completion note.
+- **Dialog.** Use the same raised surface, shadow, and scrim as the drawer. Give it a Close button and use words to show when the document is loading or fails to load. Clear the previous document when opening a different one. Use the five type sizes for headings in the document. Show a matching document title and card name only once.
+- **Theme and keyboard.** Follow the device's dark mode setting and use the five type sizes below. Cards, tabs, documents, links, and the Close button must work with the keyboard.
+- **Read only.** Leave out editing, drag-to-save, and automatic syncing.
 
-기록의 의미와 책임은 [작업 기록 기준](docs/work-records.md), 데이터 형식은 [보드 형식](skills/story-map/references/board-format.md)을 따른다.
+See the [project record definitions](records/project.md) and the [work item file format](records/task.md).
 
-# 설명 자료와 허브의 화면 기준
+# Explanation pages and hub design
 
-이 기준은 `skills/browser-explain/`이 만드는 설명 자료(설명 페이지, 비교판)와 그 자료를 모아 보이는 허브 화면에 적용한다. 값은 이 문서가 정하고 `skills/browser-explain/assets/explain.css`의 `:root` 변수가 그 값을 담는다. 화면 코드는 역할 이름(semantic token)만 부른다. 여기 없는 색이나 글자 크기는 쓰지 않는다. 새로 필요하면 이 문서에 이유와 함께 먼저 더한다. 자료를 만드는 입구, 판, 자유 블록 같은 동작 규칙은 browser-explain 스킬 문서가 정한다.
+This applies to the explanation pages and comparison boards made by `skills/browser-explain/` and to the hub that displays them. The `:root` variables in `skills/browser-explain/assets/explain.css` hold the values below. Screen code uses those semantic tokens, which name the role of a value. If a new colour or text size is needed, add it here with its reason before using it. The [browser-explain skill](skills/browser-explain/SKILL.md) describes making pages and comparison boards and using free-form blocks.
 
-값의 근거는 공개된 디자인 시스템 넷(GitHub Primer, IBM Carbon, Atlassian Design System, Radix Themes와 Radix Colors)의 토큰 파일을 해석한 결과다. 겉모양을 베끼지 않고 "왜 그 값인가"만 가져왔다.
+These values draw on the reasons for the token choices in four public design systems: GitHub Primer, IBM Carbon, Atlassian Design System, and Radix Themes and Colors.
 
-## 선
+## Borders
 
-원칙: 문서를 나누는 선은 얇고 옅게, 의미를 가진 선만 진하게. 참조한 네 시스템 모두 문서 구획선을 1px, 바탕 대비 약 1.3~1.7로 쓰고, 조작 경계와 강조에만 3:1 이상의 선을 쓴다. 굵고 진한 선이 곳곳에 있으면 정부 서식 같은 인상이 나고 구조 선과 구획선이 구분되지 않는다.
+Keep dividers thin and light. Use stronger lines where the line itself carries meaning. The four reference systems use 1px dividers at roughly 1.3 to 1.7 contrast against the background and reserve 3:1 or higher for control boundaries and emphasis. Too many strong lines make dividers compete with the lines that show structure.
 
-| 역할 | 라이트 | 다크 | 쓰는 곳 |
+| Role | Light | Dark | Where it is used |
 |---|---|---|---|
-| 구획선 `--rule` | `#d9dcde`(흰 바탕 대비 1.38) | `#353a3d`(1.70) | 표 줄, 패널 경계, 접기 위아래, 알림 줄 안 구분 |
-| 강한 선 `--strong` | `#868e92`(3.33) | `#646c70` | 권고 막대(3px), 표 머리 아래, 조작 경계 |
-| 그림 구조 선 `--line` | `#505a5f` | `#b1b4b6` | HTML 그림의 보조 상자, 막대. 엔진 SVG와 같은 줄이라 바꾸지 않는다 |
-| 그림 테두리 `--edge` | `#6f777b` | `#8f979b` | HTML 그림의 상자. 엔진 SVG와 같은 줄이라 바꾸지 않는다 |
+| Divider `--rule` | `#d9dcde` (1.38 against white) | `#353a3d` (1.70) | Table rows, panel borders, above and below collapsible sections, inside notifications |
+| Strong line `--strong` | `#868e92` (3.33) | `#646c70` | Recommendation bar (3px), below table headings, control boundaries |
+| Diagram line `--line` | `#505a5f` | `#b1b4b6` | Supporting boxes and bars in HTML diagrams. Keep it matched to the SVG engine. |
+| Diagram border `--edge` | `#6f777b` | `#8f979b` | Boxes in HTML diagrams. Keep it matched to the SVG engine. |
 
-- 두께는 1px가 기본, 권고 막대만 3px.
-- 그림자는 떠 있는 면(서랍)에만: 1px 링과 낮은 농도의 번짐. 라이트 `0 0 0 1px var(--rule), 0 8px 24px rgb(11 12 12 / .14)`, 다크 `0 0 0 1px var(--rule), 0 8px 24px rgb(0 0 0 / .5)`. 검정 25% 같은 짙은 그림자는 쓰지 않는다.
-- 가림막(서랍 뒤): 라이트 `rgb(11 12 12 / .4)`, 다크 `rgb(0 0 0 / .6)`.
+- Use 1px lines, with 3px for the recommendation bar.
+- Use shadows only on raised surfaces such as the drawer. Use a 1px ring with the specified soft shadow. Light uses `0 0 0 1px var(--rule), 0 8px 24px rgb(11 12 12 / .14)` and dark uses `0 0 0 1px var(--rule), 0 8px 24px rgb(0 0 0 / .5)`.
+- The scrim behind the drawer uses `rgb(11 12 12 / .4)` in light mode and `rgb(0 0 0 / .6)` in dark mode.
 
-## 색
+## Colour
 
-원칙: 회색과 강조색 하나. 색은 그림 엔진 SVG의 색과 짝을 맞춘다.
+Use greys and one accent colour. Match the diagram engine's SVG colours.
 
-| 역할 | 라이트 | 다크 | 쓰는 곳 |
+| Role | Light | Dark | Where it is used |
 |---|---|---|---|
-| 바탕 `--bg`, `--paper` | `#fff` | `#0b0c0c` | 페이지 |
-| 회색 면 `--alt` | `#f3f2f1` | `#1f2325` | 보조 상자, 다크의 떠 있는 면 |
-| 떠 있는 면 `--raised` | `#fff` | `#1f2325` | 서랍. 다크에서 본문보다 한 단계 밝게 |
-| 글자 `--ink` | `#0b0c0c` | `#fff` | 본문 |
-| 보조 글자 `--muted` | `#505a5f` | `#b1b4b6` | 설명 줄, 시각, 묶음 이름 |
-| 강조 `--accent` | `#1d70b8` | `#a8c1ff` | 링크, 배지 바탕, 알림 줄의 열기 |
-| 옅은 강조 면 `--soft` | `#eaf0ff` | `#283852` | 알림 줄 바탕 |
-| 미정 면 `--note` | `#fff5df` | `#342b19` | 결정 색 견본, 미정 표시의 면 |
-| 미정 글자 `--note-ink` | `#67430b` | `#f4d49a` | 그 면 위 글자 |
-| 미정 선 `--note-line` | `#a07b36` | `#d5b477` | 그 면의 테두리 |
-| 호버 면 `--hover` | `rgb(11 12 12 / .05)` | `rgb(255 255 255 / .06)` | 목록 줄, 접기 머리 |
-| 선택 면 `--sel` | `rgb(11 12 12 / .07)` | `rgb(255 255 255 / .09)` | 지금 연 줄 |
+| Background `--bg`, `--paper` | `#fff` | `#0b0c0c` | Page |
+| Grey surface `--alt` | `#f3f2f1` | `#1f2325` | Supporting boxes and raised surfaces in dark mode |
+| Raised surface `--raised` | `#fff` | `#1f2325` | Drawer, one step lighter than the page in dark mode |
+| Text `--ink` | `#0b0c0c` | `#fff` | Body text |
+| Muted text `--muted` | `#505a5f` | `#b1b4b6` | Descriptions, times, group names |
+| Accent `--accent` | `#1d70b8` | `#a8c1ff` | Links, badge backgrounds, Open in notifications |
+| Subtle accent surface `--soft` | `#eaf0ff` | `#283852` | Notification background |
+| Undecided surface `--note` | `#fff5df` | `#342b19` | Decision swatch and undecided marker |
+| Undecided text `--note-ink` | `#67430b` | `#f4d49a` | Text on the undecided surface |
+| Undecided border `--note-line` | `#a07b36` | `#d5b477` | Border of the undecided surface |
+| Hover surface `--hover` | `rgb(11 12 12 / .05)` | `rgb(255 255 255 / .06)` | List rows and collapsible headings |
+| Selected surface `--sel` | `rgb(11 12 12 / .07)` | `rgb(255 255 255 / .09)` | Currently open row |
 
-- 다크는 기기 설정을 따른다.
-- 글자 대비는 WCAG 2.2 AA(4.5:1) 이상. 위 값은 모두 넘는다.
+- Follow the device's dark mode setting.
+- Use at least 4.5:1 text contrast (WCAG 2.2 AA). The text and background pairs above meet it.
 
-## 글자
+## Typography
 
-- 글꼴: Pretendard Variable. 한국어 본문, `word-break: keep-all`.
-- 크기는 본문 17px에서 약 1.2배씩(Atlassian, Radix의 단계 비).
-- 두께는 400과 600 둘. 제목, 표 머리, 강조는 600.
-- 줄 높이: 본문 1.6, 제목 1.3. 큰 제목(h1, h2)은 글자 간격 -0.01em.
-- 숫자는 시각, 개수, 배지, 표의 수에 `tabular-nums`.
-- 아래 다섯 단계 말고 글자 크기를 쓰지 않는다(폰의 h1 29px만 예외). 코드 블록도 작은 글자 단계다.
+- Use Pretendard Variable and `word-break: keep-all` for Korean body text.
+- Start at 17px for body text. Increase the next sizes by about 1.2 times, as in Atlassian and Radix.
+- Use weights 400 and 600. Headings, table headers, and emphasis use 600.
+- Set line height to 1.6 for body text and 1.3 for headings. Use `-0.01em` letter spacing on h1 and h2.
+- Use `tabular-nums` for times, counts, badges, and numbers in tables.
+- Use the five sizes below, with the phone h1 at 29px. Use the small size for code blocks.
 
-| 단계 | 크기 | 쓰는 곳 |
+| Size | Value | Where it is used |
 |---|---|---|
-| 작은 글자 `--fs-s` | 14px | 보조 줄, 표, 목록 줄, 시각. 자료의 글자 하한(check가 14px 미만을 실패시킨다) |
-| 본문 `--fs-t` | 17px | 본문 |
-| h3 | 20px | 소제목, 요약 |
-| h2 | 24px | 절 제목 |
-| h1 | 35px(폰 29px) | 페이지 제목 |
+| Small `--fs-s` | 14px | Secondary text, tables, list rows, times. The page check rejects sizes below 14px. |
+| Body `--fs-t` | 17px | Body text |
+| h3 | 20px | Subheadings and summaries |
+| h2 | 24px | Section headings |
+| h1 | 35px (29px on phones) | Page title |
 
-## 간격과 모양
+## Spacing and shape
 
-- 간격은 4px 격자: 4, 8, 12, 16, 24, 32, 48. 절 사이는 48.
-- radius 두 단계: 4px(작은 것: 색 견본, 상태 표시), 8px(상자, 알림 줄, 목록 줄). 배지는 알약.
-- 누를 곳은 44px 이상.
+- Use a 4px grid with spacing of 4, 8, 12, 16, 24, 32, and 48px. Put 48px between sections.
+- Use a 4px corner radius for small elements such as swatches and state markers. Use 8px for boxes, notifications, and list rows. Badges are pill-shaped.
+- Make interactive targets at least 44px.
 
-## 허브
+## Hub
 
-### 핵심
-사용자는 허브 탭 하나에서 작업의 자료를 본다. 본문이 화면 전체 폭을 쓰고, 목록은 필요할 때 연다. 새 자료는 목록을 열지 않아도 보인다.
+### Main layout
 
-### 위에서 아래로
-위 막대(햄버거 버튼과 지금 연 자료의 경로) → 알림 줄(새 자료가 있을 때만) → 본문(연 자료).
+The hub lets users view work material in one tab. The content uses the full width. The user opens the list when they need it and can see that new material is available even with the list closed.
 
-### 서랍 (modal navigation drawer, Material Design 3)
-- 위 막대의 햄버거 버튼으로 연다. 본문 위를 덮고, 뒤에 가림막. 넓은 화면과 폰이 같은 동작.
-- 폭 `min(340px, calc(100% - 48px))`(가림막을 누를 자리를 남긴다), 면 `--raised`, 그림자는 위 「선」의 값.
-- 햄버거 버튼은 글자 없이 아이콘만. 새 자료 수는 아이콘 모서리의 숫자 배지. 화면 읽기 프로그램에는 "목록 열기, 새 자료 N개".
+From top to bottom, show the bar with a menu button, the “Hstack Hub” title and the current item's path, then a notification when there is new material, then the open content.
 
-### 목록: tree view (WAI-ARIA Authoring Practices Tree View)
-- 프로젝트 > 작업 > 자료 세 단계. 단계마다 20px 들여쓰고, 펼친 노드 아래로 1px `--rule` 세로 안내선(indent guide).
-- 프로젝트와 작업은 꺾쇠로 펴고 접는다(처음엔 펼침). 자료는 꺾쇠 대신 점.
-- 프로젝트 안에 진행 중과 후보 작업을 최근 순으로, 끝남과 취소는 묶음 끝 "지난 자료 N"으로 접는다(progressive disclosure). 작업 안 자료는 최근 5개와 "자료 N개 더".
-- 지금 연 줄은 선택 면 `--sel`과 두께 600.
-- 줄 높이 44px 이상, 글자 14px. 목록 이름은 그 자료의 마지막 판 `<title>`.
-- 줄 끝의 숫자는 언제나 시각 하나의 뜻이다. 자료 줄은 그 판의 시각, 작업 줄은 그 안 가장 최근 판의 시각, 프로젝트 줄은 비운다. 오늘은 `23:07`, 그 전은 `11-18`. 개수는 보이지 않는다(안 본 자료 수 배지만).
-- 키보드: 위아래 화살표로 이동, 오른쪽으로 펼치고 왼쪽으로 접는다. `tree`, `treeitem`, `aria-level`, `aria-expanded`.
+### Drawer
 
-### 새 자료 표시
-- 안 본 자료 줄 끝에 NEW 알약 배지(강조 바탕, 바탕색 글자). 작업 줄에는 그 안의 안 본 자료 수 배지.
-- 그 자료를 허브에서 열면 사라진다. 다시 만든 판이 올라오면 다시 붙는다.
+Use the Material Design 3 modal navigation drawer pattern.
 
-### 알림 줄 (GOV.UK notification banner)
-- 위 막대 아래, 새 자료가 있을 때만. 바탕 `--soft`, radius 8px, 줄마다 작업 하나와 "열기".
-- 최대 셋, 넷째부터 "외 N개"로 묶어 그 자리에서 펴고 접는다. 열거나 닫을 때까지 남는다.
-- "닫기"는 알림 줄에서만 내린다. NEW 배지와 햄버거 배지 숫자는 남는다. 닫은 것은 그 기기에만 남는다.
+- The menu button opens the drawer over the content with a scrim behind it. It works the same way on wide screens and phones.
+- Use `min(340px, calc(100% - 48px))` for the width so the scrim remains tappable. Use the `--raised` surface and the shadow defined under Borders.
+- Use an icon-only menu button and place the new-item count in a badge on its corner. Its screen reader label is “Open list, N new items”.
 
-### 홈
-- 딥 링크 없이 열면 본문은 홈이다. 홈은 "대시보드 (예정)" 한 줄만 둔다(보조 글자 색).
+### List
 
-## 허브의 작업 보드 줄
-- 서랍에서 프로젝트를 펼친 첫 줄. 칸 세 개 아이콘(보조 글자 색)과 이름 "작업 보드", 줄 끝은 비운다. 높이와 들여쓰기는 작업 줄과 같다.
-- 누르면 그 프로젝트의 보드 화면을 본문 자리에 연다. 고르면 자료와 같은 선택 면 `--sel`.
+Use the WAI-ARIA Authoring Practices Tree View pattern.
 
-## 비교판의 화면 모드
-- 시스템, 라이트, 다크 세 칸의 segmented control. 글자 없이 아이콘(모니터, 해, 달)만, 화면 읽기 프로그램에는 각 이름. 처음은 시스템(기기 설정을 따름).
-- 머리 맨 위 오른쪽. 칸마다 44px, 고른 칸은 선택 면 `--sel`과 본문 색 아이콘, 나머지는 보조 글자 색.
-- 설명 페이지에는 두지 않는다(기기 설정을 따른다). 비교판은 후보를 두 모드로 다 봐야 해서 둔다.
+- Show three levels: project, work item, and material. Indent 20px per level and run a 1px `--rule` guide below each expanded node.
+- Use chevrons for projects and work items and start with them expanded. Use a dot for material.
+- Within a project, list work in progress and to-do items by recency. Put done and cancelled work at the end under a collapsed “Past material (N)” row. Within each work item, show its five most recent entries and a row for “N more items”.
+- Mark the current row with `--sel` and weight 600.
+- Rows are at least 44px tall with 14px text. Use the latest version's `<title>` as the material's label.
+- A value at the right end is a time. For material, show the version time. For a work item, show the time of its newest version. Leave it blank on project rows. Show today's times as `23:07` and older dates as `11-18`. Use a badge for unread counts.
+- Up and down arrows move through the rows. Right expands and left collapses. Use `tree`, `treeitem`, `aria-level`, and `aria-expanded`.
 
-## 쓰지 않는 것
-- 선택이나 강조를 위한 왼쪽 강조색 세로 막대.
-- 목록의 작업 이름을 밑줄 링크로 보이는 것(목록은 본문 색 글자, 글 속 링크만 밑줄).
-- 유니코드 글자(☰)로 그린 아이콘.
+### New material
+
+- Put a NEW pill at the right of an unread entry. Use the accent as its background and the page background colour for its text. Put the unread count in a badge on the work item row.
+- Opening material in the hub clears its badge. A new version brings it back.
+
+### Notifications
+
+Use the GOV.UK notification banner pattern.
+
+- Show the banner below the top bar when there is new material. Use `--soft` and an 8px corner radius. Each row names one work item and shows an Open action.
+- Show up to three rows. Group further entries under an expandable “N more” row. Leave the notification in place until it is opened or closed.
+- Close removes the banner entry on this device. The NEW badge and menu count stay visible.
+
+### Home
+
+- Open Home when there is no deep link or when the user presses the title in the top bar. Home gives an overview of each project and where it stands. Each card summarises one project.
+- Use two sections. “N active projects” comes first, ordered by last work. “N inactive projects” follows and holds projects whose work items have all been unchanged for more than 14 days. Use 32px between sections and 8px from each heading to its grid.
+- Use one grid column below 640px of content width, two from 640px, and three from 960px. Leave 16px between cards. Use a subgrid to align the name, summary, bar, counts, and work rows across cards in the same row.
+- Use outlined cards with a 1px `--rule` border, a `--paper` background, an 8px radius, and 16px padding. Keep the surface flat and use `--hover` on hover. The whole card opens the work board and takes a 3px `--accent` outline on keyboard focus.
+- Within each card, put the name (17px, weight 600) and last activity (14px, muted) on the same baseline. Follow with the one-line `product.md` summary (14px, muted, blank if missing), the state bar, the counts, and up to three work items in progress with their names and last activity. Dates and counts already show inactivity and totals.
+- Make the state bar 12px tall with a 1px `--strong` outer border, 1px `--strong` dividers, and a 4px radius. Segment widths show each state's share of the project. Leave out zero-width segments. Use `--accent` for In progress, `--soft` for To do, `--strong` for Done, and a `--alt` surface with `--strong` stripes for Cancelled. Reserve broad use of the accent colour for work in progress.
+- In the counts row, show all four states with matching 12px swatches (4px radius), muted labels, and weight-600 tabular numbers. Use muted weight-400 text for zeroes. Put 16px between states.
+- Use the same time and date format as the drawer.
+- Mute the name and summary on inactive project cards.
+- With no projects, say “No projects yet” and explain in one line that projects will appear here when work starts. If the overview fails to load, say so and show Retry, matching the drawer's error state.
+
+### Top bar title
+
+- Place “Hstack Hub” just to the right of the menu button (17px, weight 600, body text colour). It links to Home and adds an entry to browser history so Back works. On Home, use `--sel` behind the title. The title serves as the home link, following the Material Design 3 top app bar and Nielsen Norman Group's research on home links.
+- Show the current item's path after the title in muted 14px text, for example “Example project / Work board”. The path is display text. The Home cards and drawer provide navigation. Hide the path on Home. When space runs out, shorten the earlier parts with an ellipsis and keep the current item's name.
+- Give the top bar a `--bg` background. A transparent bar lets iPad Safari show blurred web content at the top edge.
+
+### Work board row in the drawer
+
+- Place the Work board row first in each expanded project. Use a muted three-column icon and the Work board label. Leave the row end blank and use the same height and indentation as work item rows.
+- Open the project's board in the content area. Use the same `--sel` background as an open material entry.
+
+## Appearance mode on comparison boards
+
+- Use a segmented control for System, Light, and Dark. Show monitor, sun, and moon icons with accessible labels. Start with System, which follows the device setting.
+- Place it at the top right of the header. Each segment is 44px. Use `--sel` and the body text colour for the selected segment and muted icons for the others.
+- Comparison boards offer the control so users can view drafts in both modes. Explanation pages follow the device setting.
+
+## Leave out
+
+- A vertical accent stripe on the left for selection or emphasis.
+- Underlined work item names in the list. Use the body text colour for list labels and underline links in prose.
+- Unicode characters such as `☰` in place of icons.

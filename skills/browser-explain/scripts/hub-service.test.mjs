@@ -12,15 +12,15 @@ import net from 'node:net';
 
 const hub = join(import.meta.dirname, 'hub.mjs');
 const repo = resolve(import.meta.dirname, '../../..');
-const serveSh = join(repo, 'skills/story-map/scripts/serve.sh');
+const serveSh = join(repo, 'skills/browser-explain/scripts/serve.sh');
 const root = mkdtempSync(join(tmpdir(), 'hub-svc-root-'));
-const engine = mkdtempSync(join(tmpdir(), 'hub-svc-engine-'));
 const stateDir = mkdtempSync(join(tmpdir(), 'hub-svc-state-'));
 const write = (base, rel, body) => { const f = join(base, rel); mkdirSync(join(f, '..'), { recursive: true }); writeFileSync(f, body); };
-write(engine, 'viewer/diagram-viewer.css', '.viewer{color:red}');
-write(engine, 'viewer/.secret', '비밀');
-write(engine, 'package.json', '{"name":"엔진 밖 파일"}');
-write(root, 'data/story-map/알파/board.json', '{"format":2,"tasks":[]}');
+const engine = 'skills/browser-explain/engine';
+write(root, `${engine}/viewer/diagram-viewer.css`, '.viewer{color:red}');
+write(root, `${engine}/viewer/.secret`, '비밀');
+write(root, `${engine}/package.json`, '{"name":"엔진 밖 파일"}');
+write(root, 'data/projects/알파/product.md', '# 알파\n');
 
 const children = new Set();
 const run = (cmd, args, env) => { const c = spawn(cmd, args, { env: { ...process.env, ...env } }); children.add(c); c.on('exit', () => children.delete(c)); return c; };
@@ -41,23 +41,23 @@ const get = (port, path) => new Promise((ok, fail) => {
 });
 test.after(() => {
   for (const c of children) c.kill();
-  for (const d of [root, engine, stateDir]) rmSync(d, { recursive: true, force: true });
+  for (const d of [root, stateDir]) rmSync(d, { recursive: true, force: true });
 });
 
-test('the diagram viewer address is served from the engine folder, without a link inside data/', async () => {
-  const c = run(process.execPath, [hub], { PORT: '0', HSTACK_HUB_ROOT: root, HSTACK_HUB_STATE: join(stateDir, 'a.json'), HSTACK_DIAGRAM: engine });
+test('the diagram viewer address is served from the engine inside hstack; HSTACK_DIAGRAM is ignored', async () => {
+  const c = run(process.execPath, [hub], { PORT: '0', HSTACK_HUB_ROOT: root, HSTACK_RECORDS: join(root, 'data/projects'), HSTACK_HUB_STATE: join(stateDir, 'a.json'), HSTACK_DIAGRAM: join(stateDir, 'no-engine') });
   const port = Number((await lineFrom(c, /127\.0\.0\.1:(\d+)\//))[1]);
-  const css = await get(port, '/data/story-map/hstack-diagram/viewer/diagram-viewer.css?v=20261117');
+  const css = await get(port, '/viewer/diagram-viewer.css?v=20261117');
   assert.equal(css.status, 200);
   assert.match(css.type, /text\/css/);
   assert.equal(css.body, '.viewer{color:red}');
-  assert.equal((await get(port, '/data/story-map/hstack-diagram/viewer/없는.js')).status, 404);
-  for (const p of ['/data/story-map/hstack-diagram/viewer/.secret', '/data/story-map/hstack-diagram/viewer/../package.json', '/data/story-map/hstack-diagram/viewer/%2e%2e/package.json']) {
+  assert.equal((await get(port, '/viewer/없는.js')).status, 404);
+  for (const p of ['/viewer/.secret', '/viewer/../package.json', '/viewer/%2e%2e/package.json']) {
     const r = await get(port, p);
     assert.ok(r.status === 403 || r.status === 404, `${p}: ${r.status}`);
     assert.ok(!r.body.includes('비밀') && !r.body.includes('엔진 밖'), p);
   }
-  assert.equal((await get(port, '/data/story-map/알파/board.json')).status, 200, 'other data paths still come from the repository');
+  assert.equal((await get(port, '/records/알파/product.md')).status, 200, 'records are served at /records/ from the records root');
   c.kill();
 });
 
@@ -71,23 +71,40 @@ test('`hub.mjs plist` prints a launchd agent that starts this hub at login, rest
   assert.equal(plist.RunAtLoad, true);
   assert.equal(plist.KeepAlive, true);
   assert.equal(plist.EnvironmentVariables?.HSTACK_HUB_HOSTS, 'myhost.example.ts.net');
-  assert.equal(plist.EnvironmentVariables?.HSTACK_DIAGRAM, '/opt/엔진');
+  assert.ok(!('HSTACK_DIAGRAM' in (plist.EnvironmentVariables ?? {})), 'the engine location is no longer a setting');
   assert.ok(!('PORT' in (plist.EnvironmentVariables ?? {})) || plist.EnvironmentVariables.PORT === '', 'an empty setting is not carried as a port');
   for (const k of ['StandardOutPath', 'StandardErrorPath']) assert.ok(isAbsolute(plist[k] ?? ''), `${k} is an absolute log path`);
 });
 
+test('`hub.mjs task` prints a Windows Task Scheduler definition that starts this hub at the user\'s sign-in, restarts it, and carries the settings', async () => {
+  // Runs on any OS: it only prints what `install` would register on Windows.
+  const c = run(process.execPath, [hub, 'task'], { HSTACK_HUB_HOSTS: 'myhost.example.ts.net', PORT: '', USERDOMAIN: 'WORKPC', USERNAME: 'kim' });
+  let out = ''; c.stdout.on('data', d => out += d);
+  assert.equal(await exitOf(c), 0, 'prints and exits, does not serve');
+  assert.match(out, /<Task\b[^>]*xmlns="http:\/\/schemas\.microsoft\.com\/windows\/2004\/02\/mit\/task"/, 'a Task Scheduler definition');
+  const trigger = out.match(/<LogonTrigger>[\s\S]*?<\/LogonTrigger>/)?.[0] ?? '';
+  assert.match(trigger, /<UserId>WORKPC\\kim<\/UserId>/, 'starts at this user\'s sign-in, not any user\'s');
+  assert.match(out, /<RestartOnFailure>[\s\S]*?<\/RestartOnFailure>/, 'restarts after a failure');
+  assert.match(out, /<ExecutionTimeLimit>PT0S<\/ExecutionTimeLimit>/, 'no time limit');
+  assert.ok(out.includes(process.execPath), 'the absolute node path');
+  assert.ok(out.includes(hub), 'the absolute hub path');
+  assert.ok(out.includes('myhost.example.ts.net'), 'carries the settings');
+  assert.ok(!/\bPORT=/.test(out), 'an empty setting is not carried as a port');
+  assert.ok(!out.includes('HSTACK_DIAGRAM'), 'the engine location is not a setting');
+});
+
 test('serve.sh only prints the board address when the hub is already up, and starts the hub when it is not', async () => {
   const port = await freePort();
-  const env = { PORT: String(port), HSTACK_HUB_ROOT: root, HSTACK_HUB_STATE: join(stateDir, 'b.json') };
+  const env = { PORT: String(port), HSTACK_HUB_ROOT: root, HSTACK_RECORDS: join(root, 'data/projects'), HSTACK_HUB_STATE: join(stateDir, 'b.json') };
   // 허브가 없을 때: serve.sh가 허브를 띄운다
   const first = run('sh', [serveSh], env);
-  await lineFrom(first, new RegExp(`http://127\\.0\\.0\\.1:${port}/skills/story-map/board/\\?p=`));
+  await lineFrom(first, new RegExp(`http://127\\.0\\.0\\.1:${port}/skills/browser-explain/board/\\?p=`));
   let up = false;
   for (let i = 0; i < 50 && !up; i++) { up = (await get(port, '/api/list').catch(() => ({ status: 0 }))).status === 200; if (!up) await new Promise(r => setTimeout(r, 100)); }
   assert.ok(up, 'the hub answers on that port');
   // 이미 떠 있을 때: 주소만 알리고 끝난다
   const second = run('sh', [serveSh], env);
-  const printed = lineFrom(second, new RegExp(`http://127\\.0\\.0\\.1:${port}/skills/story-map/board/\\?p=`));
+  const printed = lineFrom(second, new RegExp(`http://127\\.0\\.0\\.1:${port}/skills/browser-explain/board/\\?p=`));
   assert.equal(await exitOf(second), 0, 'exits without starting a second server');
   await printed;
   first.kill();

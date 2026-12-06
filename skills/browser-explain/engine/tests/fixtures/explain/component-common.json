@@ -1,0 +1,191 @@
+{
+ "diagram": "component",
+ "layout": "coordinator",
+ "title": "해석 명령 구성",
+ "boundary": {
+  "id": "b",
+  "name": "해석 명령"
+ },
+ "nodes": [
+  {
+   "id": "term",
+   "name": "사용자의 터미널",
+   "inside": null,
+   "kind": "외부 시스템",
+   "description": [
+    "명령을 입력한다"
+   ],
+   "implementation": [
+    "zsh"
+   ]
+  },
+  {
+   "id": "cli",
+   "name": "CLI 입구",
+   "role": "interface",
+   "inside": "b",
+   "kind": "내부 컴포넌트",
+   "description": [
+    "글 id와 폴더를 받고 운영 보호"
+   ],
+   "implementation": [
+    "interpret-main"
+   ]
+  },
+  {
+   "id": "seq",
+   "name": "해석 순서",
+   "role": "coordinator",
+   "inside": "b",
+   "kind": "내부 컴포넌트",
+   "description": [
+    "구성요소를 차례로 부른다"
+   ],
+   "implementation": [
+    "interpret"
+   ]
+  },
+  {
+   "id": "prep",
+   "name": "자료 준비",
+   "role": "executor",
+   "inside": "b",
+   "kind": "내부 컴포넌트",
+   "description": [
+    "영상의 대본과 장면 설명, 링크의 본문을 만든다"
+   ],
+   "implementation": [
+    "prepare"
+   ]
+  },
+  {
+   "id": "img",
+   "name": "이미지 받기",
+   "role": "executor",
+   "inside": "b",
+   "kind": "내부 컴포넌트",
+   "description": [
+    "큰 크기로 받아 검사하고 base64로 바꾼다"
+   ],
+   "implementation": [
+    "images"
+   ]
+  },
+  {
+   "id": "stt",
+   "name": "STT 서버",
+   "inside": null,
+   "kind": "외부 서비스",
+   "description": [
+    "음성을 글로 바꾼다"
+   ],
+   "implementation": [
+    "whisper"
+   ]
+  },
+  {
+   "id": "or",
+   "name": "OpenRouter",
+   "inside": null,
+   "kind": "외부 서비스",
+   "description": [
+    "장면 설명을 만든다"
+   ],
+   "implementation": [
+    "HTTP API"
+   ]
+  },
+  {
+   "id": "ls",
+   "name": "링크 사이트",
+   "inside": null,
+   "kind": "외부 시스템",
+   "description": [
+    "본문을 준다"
+   ],
+   "implementation": [
+    "HTTP"
+   ]
+  },
+  {
+   "id": "cdn",
+   "name": "X CDN",
+   "inside": null,
+   "kind": "외부 서비스",
+   "description": [
+    "이미지를 준다"
+   ],
+   "implementation": [
+    "HTTP"
+   ]
+  },
+  {
+   "id": "db",
+   "name": "SQLite DB",
+   "inside": null,
+   "kind": "외부 저장소",
+   "description": [
+    "글과 미디어를 보관한다"
+   ],
+   "implementation": [
+    "SQLite"
+   ]
+  }
+ ],
+ "edges": [
+  {
+   "from": "term",
+   "to": "cli",
+   "direction": "forward",
+   "label": "명령"
+  },
+  {
+   "from": "cli",
+   "to": "seq",
+   "direction": "forward",
+   "label": "호출"
+  },
+  {
+   "from": "seq",
+   "to": "prep",
+   "direction": "forward",
+   "label": "자료 준비 호출"
+  },
+  {
+   "from": "seq",
+   "to": "img",
+   "direction": "forward",
+   "label": "이미지 호출"
+  },
+  {
+   "from": "prep",
+   "to": "stt",
+   "direction": "forward",
+   "label": "대본 요청"
+  },
+  {
+   "from": "prep",
+   "to": "or",
+   "direction": "forward",
+   "label": "장면 설명 요청"
+  },
+  {
+   "from": "prep",
+   "to": "ls",
+   "direction": "forward",
+   "label": "본문 요청"
+  },
+  {
+   "from": "img",
+   "to": "cdn",
+   "direction": "forward",
+   "label": "이미지 요청"
+  },
+  {
+   "from": "seq",
+   "to": "db",
+   "direction": "forward",
+   "label": "글, 미디어 읽기"
+  }
+ ]
+}

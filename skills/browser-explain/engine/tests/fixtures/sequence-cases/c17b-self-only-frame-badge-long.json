@@ -1,0 +1,41 @@
+{
+  "diagram": "sequence",
+  "title": "자기 호출만 든 조각 긴 문구",
+  "participants": [
+    {
+      "id": "a",
+      "name": "요청자"
+    },
+    {
+      "id": "b",
+      "name": "처리자"
+    },
+    {
+      "id": "c",
+      "name": "저장 담당"
+    }
+  ],
+  "messages": [
+    {
+      "from": "a",
+      "to": "b",
+      "label": "요청"
+    },
+    {
+      "kind": "loop",
+      "branches": [
+        {
+          "condition": "3번",
+          "messages": [
+            {
+              "from": "c",
+              "to": "c",
+              "label": "임시 파일과 녹음 버퍼를 모두 정리",
+              "change": "removed"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

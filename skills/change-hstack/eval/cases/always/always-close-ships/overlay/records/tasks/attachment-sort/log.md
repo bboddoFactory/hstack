@@ -1,0 +1,2 @@
+- [2026-11-27 14:10] Started on branch attachment-sort; sort by upload time from git history (user agreed).
+- [2026-11-29 16:40] All three done criteria checked; the user confirmed the order on a page with three attachments.

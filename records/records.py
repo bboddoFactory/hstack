@@ -1,0 +1,848 @@
+#!/usr/bin/env python3
+"""Create, update, list and check hstack project records (definitions: records/*.md).
+
+Usage:
+  records.py new-project <project> "<summary>"
+  records.py new-task    <project> <work-name> "<title>"
+  records.py log         <project> <work-name> "<text>"
+  records.py close       <project> <work-name> done|cancelled "<result>"
+  records.py decide      <project> "<decision>"
+  records.py list        [<project>] [--state todo|doing|done|cancelled]
+  records.py lint        <project folder or record file> [...]
+  records.py migrate     <project> [--dry-run]
+Records root: run records.py where.
+lint prints one line per problem, "<path>: <problem>", and exits 2 if there is any.
+Other commands exit 1 with a message on stderr and write nothing when they refuse.
+"""
+import json
+import os
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+from datetime import datetime
+from pathlib import Path
+from zoneinfo import ZoneInfo
+
+PROBLEMS = []
+
+
+def problem(path, text):
+    PROBLEMS.append(f'{path}: {text}')
+
+
+def front_matter(text):
+    m = re.match(r'---\n(.*?)\n---\n', text, re.S)
+    return (m.group(1), text[m.end():]) if m else (None, text)
+
+
+def sections(body):
+    return [m.group(1).strip() for m in re.finditer(r'^## (.+)$', body, re.M)]
+
+
+def section_text(body, name):
+    m = re.search(r'^## ' + re.escape(name) + r'\s*$(.*?)(?=^## |\Z)', body, re.M | re.S)
+    return m.group(1) if m else ''
+
+
+PRODUCT_SECTIONS = ['Goal', 'Users and scenes', 'Principles', 'Not doing', 'Works now', 'Open questions']
+PRODUCT_MAX = 6000
+WORKS_NOW_LINE = re.compile(r'^- (?!\[\d{4}-\d{2}-\d{2}, (?:ran|read|read code|reasoned|user)\])\S.* — \[[^\]]+\]\(tasks/[^/()]+/task\.md\)$')
+TASK_LINK = re.compile(r'\]\((tasks/[^)]+/task\.md)\)')
+
+
+def check_product(project):
+    path = os.path.join(project, 'product.md')
+    if os.path.exists(path):
+        check_product_file(path)
+    else:
+        problem(path, 'missing (every project has one)')
+
+
+def check_product_file(path):
+    text = open(path, encoding='utf-8').read()
+    if len(text) > PRODUCT_MAX:
+        problem(path, f'{len(text)} characters, over {PRODUCT_MAX}; move details to task.md, history.md or conventions.md')
+    head, body = front_matter(text)
+    if head is None or not re.search(r'^summary:\s*\S', head, re.M):
+        problem(path, 'front matter needs a summary line')
+    found = sections(body)
+    for name in found:
+        if name not in PRODUCT_SECTIONS:
+            problem(path, f'section "## {name}" is not in the template')
+    for name in PRODUCT_SECTIONS:
+        if name not in found:
+            problem(path, f'section "## {name}" is missing')
+    known = [n for n in found if n in PRODUCT_SECTIONS]
+    if known != [n for n in PRODUCT_SECTIONS if n in known]:
+        problem(path, 'sections are out of order; expected ' + ', '.join(PRODUCT_SECTIONS))
+    for line in section_text(body, 'Works now').splitlines():
+        if line.startswith('- '):
+            if not WORKS_NOW_LINE.fullmatch(line):
+                problem(path, f'Works now line needs a final link to tasks/<work-name>/task.md: {line[:60]}')
+            else:
+                link = list(TASK_LINK.finditer(line))[-1]
+                if not os.path.isfile(os.path.join(os.path.dirname(path), link.group(1))):
+                    problem(path, f'Works now line links {link.group(1)}, which does not exist')
+
+
+VERSION_LINE = re.compile(r'\d+\.\d+\.\d+\n?')
+
+
+def check_hstack_version(project):
+    path = os.path.join(project, 'hstack-version')
+    if os.path.exists(path):
+        check_hstack_version_file(path)
+    else:
+        problem(path, 'missing (every project has one)')
+
+
+def check_hstack_version_file(path):
+    if not VERSION_LINE.fullmatch(open(path, encoding='utf-8').read()):
+        problem(path, 'must be one line MAJOR.MINOR.PATCH and nothing else')
+
+
+HISTORY_LINE = re.compile(r'- \[\d{4}-\d{2}-\d{2} \d{2}:\d{2}\] (done|cancelled|decision): \S.*')
+
+
+def check_history(project):
+    path = os.path.join(project, 'history.md')
+    if os.path.exists(path):  # created when the first work item ends
+        check_history_file(path)
+
+
+def check_history_file(path):
+    project = os.path.dirname(path)
+    for n, line in enumerate(open(path, encoding='utf-8').read().splitlines(), 1):
+        if not line.strip():
+            continue
+        m = HISTORY_LINE.fullmatch(line)
+        if not m:
+            problem(path, f'line {n} is not "- [YYYY-MM-DD HH:MM] done|cancelled|decision: ...": {line[:60]}')
+            continue
+        if m.group(1) in ('done', 'cancelled'):
+            link = TASK_LINK.search(line)
+            if not link:
+                problem(path, f'line {n} ({m.group(1)}) needs a link to tasks/<work-name>/task.md')
+            elif not os.path.exists(os.path.join(project, link.group(1))):
+                problem(path, f'line {n} links {link.group(1)}, which does not exist')
+
+
+CONVENTIONS_MAX = 8000
+
+
+def check_conventions(project):
+    path = os.path.join(project, 'conventions.md')
+    if os.path.exists(path):  # created when the first confirmed standard appears
+        check_conventions_file(path)
+
+
+def check_conventions_file(path):
+    text = open(path, encoding='utf-8').read()
+    if len(text) > CONVENTIONS_MAX:
+        problem(path, f'{len(text)} characters, over {CONVENTIONS_MAX}')
+    if not re.match(r'# Conventions: \S', text):
+        problem(path, 'first line must be the title "# Conventions: <project>"')
+    for n, line in enumerate(text.splitlines(), 1):
+        if line.startswith('- ') and not ('Why:' in line and 'Source:' in line):
+            problem(path, f'line {n} needs "Why:" and "Source:": {line[:60]}')
+
+
+TASK_SECTIONS = ['Why', 'Spec', 'Candidate means', 'Decided', 'Results and open']
+TASK_STATES = ('todo', 'doing', 'done', 'cancelled')
+TASK_MAX = 10000
+DATE_IN_HEADING = re.compile(r'\d{4}-\d{2}-\d{2}|\b\d{2}-\d{2}\b')
+TASK_FOLDER_NAMES = {'task.md', 'log.md', 'layers.md', 'pages', 'files'}
+# breaktest: folders written before the red team got its name; kept readable until each project migrates.
+QUESTION_KINDS = {'research', 'design', 'redteam', 'breaktest', 'impl', 'review', 'eval'}
+TOPIC_NAME = re.compile(r'[a-z0-9]+(?:-[a-z0-9]+)*')
+REPORT_NAME = re.compile(r'[a-z0-9]+(?:-[0-9]+)?\.md')
+
+
+def check_question_kind(path):
+    if not os.path.isdir(path):
+        problem(path, 'must be a folder containing topic folders')
+        return
+    for topic in sorted(os.listdir(path)):
+        topic_path = os.path.join(path, topic)
+        if not TOPIC_NAME.fullmatch(topic) or not os.path.isdir(topic_path):
+            problem(topic_path, 'must be a topic folder named in English kebab-case')
+            continue
+        for name in sorted(os.listdir(topic_path)):
+            entry = os.path.join(topic_path, name)
+            if name.startswith('.'):
+                continue
+            if os.path.isfile(entry) and REPORT_NAME.fullmatch(name):
+                continue
+            problem(entry, 'not an allowed file in a question folder')
+
+
+def check_task_file(path):
+    text = open(path, encoding='utf-8').read()
+    if len(text) > TASK_MAX:
+        problem(path, f'{len(text)} characters, over {TASK_MAX}; move reports to their own files')
+    head, body = front_matter(text)
+    state = re.search(r'^state:\s*(\S+)\s*$', head or '', re.M)
+    if not state or state.group(1) not in TASK_STATES:
+        problem(path, 'front matter needs "state: todo | doing | done | cancelled"')
+    if not re.match(r'\s*# \S', body):
+        problem(path, 'needs a title line "# <name>" right after the front matter')
+    found = sections(body)
+    for name in found:
+        if DATE_IN_HEADING.search(name):
+            problem(path, f'section "## {name}" has a date; dates belong in log.md')
+        elif name not in TASK_SECTIONS:
+            problem(path, f'section "## {name}" is not in the template')
+    known = [n for n in found if n in TASK_SECTIONS]
+    if known != [n for n in TASK_SECTIONS if n in known]:
+        problem(path, 'sections are out of order; expected ' + ', '.join(TASK_SECTIONS))
+
+
+LOG_LINE = re.compile(r'- \[\d{4}-\d{2}-\d{2} \d{2}:\d{2}\] \S.*')
+
+
+def check_work_log(path):
+    for n, line in enumerate(open(path, encoding='utf-8').read().splitlines(), 1):
+        if line.strip() and not LOG_LINE.fullmatch(line):
+            problem(path, f'line {n} must start with "- [YYYY-MM-DD HH:MM] ": {line[:60]}')
+
+
+LAYERS_HEADER = '| # | Layer | Done when | State |'
+
+
+def check_layers(path):
+    text = open(path, encoding='utf-8').read()
+    if not re.match(r'# Layers: \S', text):
+        problem(path, 'first line must be the title "# Layers: <work-name>"')
+    if LAYERS_HEADER not in text.splitlines():
+        problem(path, f'needs the table header line "{LAYERS_HEADER}"')
+
+
+def check_tasks(project):
+    root = os.path.join(project, 'tasks')
+    if not os.path.isdir(root):
+        return
+    for work in sorted(os.listdir(root)):
+        folder = os.path.join(root, work)
+        if not os.path.isdir(folder) or work.startswith('.'):
+            continue
+        layers = os.path.join(folder, 'layers.md')
+        if os.path.exists(layers):
+            check_layers(layers)
+        log = os.path.join(folder, 'log.md')
+        if os.path.exists(log):
+            check_work_log(log)
+        task = os.path.join(folder, 'task.md')
+        if os.path.exists(task):
+            check_task_file(task)
+        else:
+            problem(task, 'missing (every work item folder has one)')
+        for name in sorted(os.listdir(folder)):
+            if name.startswith('.') or name in TASK_FOLDER_NAMES:
+                continue
+            if name in QUESTION_KINDS:
+                check_question_kind(os.path.join(folder, name))
+                continue
+            problem(os.path.join(folder, name), 'not an allowed name at the top of a work item; put it in files/ (or pages/ for browser pages)')
+
+
+INTERACTION_PLANES = {'structure.md': 'Structure', 'skeleton.md': 'Skeleton', 'surface.md': 'Surface'}
+PLANE_SECTIONS = ['Rules', 'Once used', 'Open problems']
+TOUCHPOINT_SECTIONS = ['Purpose', 'Contains / Leaves out', 'Paths and states', 'Arrangement', 'Exceptions', 'Sources']
+INTERACTION_INDEX_HEADER = '| File | Holds | Read when |'
+TOKENS_HEADER = '| Token | Role | Value | Why | Source |'
+TOUCHPOINT_STATES = ('ideal', 'loading', 'empty', 'error', 'partial')
+
+
+def interaction_entries(folder):
+    for path in sorted(folder.iterdir()):
+        if path.name.startswith('.'):
+            continue
+        if path.name == 'touchpoints' and path.is_dir():
+            yield from (entry for entry in sorted(path.iterdir()) if not entry.name.startswith('.'))
+        else:
+            yield path
+
+
+def allowed_interaction_file(path, folder):
+    if path.parent == folder:
+        return path.name == 'README.md' or path.name in INTERACTION_PLANES
+    return path.parent == folder / 'touchpoints' and path.suffix == '.md'
+
+
+def check_interaction_index(path, text):
+    if INTERACTION_INDEX_HEADER not in text.splitlines():
+        problem(path, f'needs the table header line "{INTERACTION_INDEX_HEADER}"')
+    listed = {cell.strip().strip('`') for cell in re.findall(r'^\|([^|\n]+)\|', text, re.M)}
+    listed = {name for name in listed if name != 'File' and not re.fullmatch(r':?-+:?', name)}
+    folder = path.parent
+    expected = {entry.relative_to(folder).as_posix() for entry in interaction_entries(folder)
+                if entry != path and entry.is_file() and allowed_interaction_file(entry, folder)}
+    for name in sorted(expected - listed):
+        problem(path, f'index is missing {name}')
+    for name in sorted(listed - expected - {'README.md'}):
+        problem(path, f'index lists {name}, which is not an existing interaction record')
+
+
+def check_interaction_plane(path, text, project):
+    title = INTERACTION_PLANES[path.name]
+    if not re.match(rf'# {title}: \S', text):
+        problem(path, f'first line must be the title "# {title}: <project>"')
+    allowed = ['Base style', 'Tokens', *PLANE_SECTIONS] if path.name == 'surface.md' else PLANE_SECTIONS
+    found = sections(text)
+    if found != [name for name in allowed if name in found]:
+        problem(path, 'sections must follow this order: ' + ', '.join(allowed))
+    if 'Tokens' in found and TOKENS_HEADER not in section_text(text, 'Tokens').splitlines():
+        problem(path, f'Tokens needs the table header line "{TOKENS_HEADER}"')
+
+    for section in ('Rules', 'Once used'):
+        for line in section_text(text, section).splitlines():
+            line = line.strip()
+            if line and not re.match(r'- \S.*\sWhy: \S.*\sSource: \S', line):
+                problem(path, f'{section} line needs "Why:" and "Source:": {line[:60]}')
+    for line in section_text(text, 'Open problems').splitlines():
+        line = line.strip()
+        if not line or re.match(r'- \[open\] \S', line):
+            continue
+        fixing = re.match(r'- \[fixing: tasks/([^/\]]+)\] \S', line)
+        if not fixing or not NAME.fullmatch(fixing[1]):
+            problem(path, f'Open problems line needs "[open]" or "[fixing: tasks/<work>]": {line[:60]}')
+        elif not (project / 'tasks' / fixing[1] / 'task.md').is_file():
+            problem(path, f'Open problems refers to tasks/{fixing[1]}, which does not exist')
+
+
+def check_touchpoint(path, text):
+    if sections(text) != TOUCHPOINT_SECTIONS:
+        problem(path, 'sections must appear in this order: ' + ', '.join(TOUCHPOINT_SECTIONS))
+    purpose = section_text(text, 'Purpose').split()
+    if len(purpose) < 2 or purpose[-1] not in ('seen', 'expected'):
+        problem(path, 'Purpose must end with "seen" or "expected"')
+    states = section_text(text, 'Paths and states')
+    for state in TOUCHPOINT_STATES:
+        if not re.search(rf'^\|[ \t]*{state}[ \t]*\|[^\n]*\|[^\n]*\|[ \t]*$', states, re.M):
+            problem(path, f'Paths and states is missing the "{state}" row')
+    for line in section_text(text, 'Sources').splitlines():
+        line = line.strip()
+        if line and not re.fullmatch(r'- \[[^\]]+\]\([^)]+\)', line):
+            problem(path, f'Sources line must be a Markdown link: {line[:60]}')
+
+
+def check_interaction_file(path, folder):
+    if not path.is_file() or not allowed_interaction_file(path, folder):
+        problem(path, 'not an allowed file in interaction/')
+        return
+    try:
+        text = path.read_text(encoding='utf-8')
+    except (OSError, UnicodeError) as error:
+        problem(path, f'cannot read interaction record: {error}')
+        return
+    if not text.strip():
+        problem(path, 'interaction record is empty')
+    elif path == folder / 'README.md':
+        check_interaction_index(path, text)
+    elif path.parent == folder:
+        check_interaction_plane(path, text, folder.parent)
+    else:
+        check_touchpoint(path, text)
+
+
+def check_interaction(project):
+    folder = Path(project) / 'interaction'
+    if not folder.exists():
+        return
+    if not folder.is_dir():
+        problem(folder, 'must be a folder')
+        return
+    entries = list(interaction_entries(folder))
+    index = folder / 'README.md'
+    if entries and index not in entries:
+        problem(index, 'missing interaction index')
+    for path in entries:
+        check_interaction_file(path, folder)
+
+
+def interaction_folder(path):
+    for folder in path.parents:
+        if folder.name == 'interaction' and (folder.parent / 'product.md').is_file():
+            return folder
+
+    # A file may be linted before the surrounding project files exist.
+    parent = path.parent
+    folder = parent.parent if parent.name == 'touchpoints' else parent
+    if folder.name != 'interaction':
+        return None
+    # A project or work item can itself be named interaction.
+    if (folder / 'product.md').is_file() or folder.parent.name == 'tasks':
+        return None
+    return folder
+
+
+PROJECT_NAMES = {'product.md', 'hstack-version', 'history.md', 'conventions.md', 'interaction', 'tasks'}
+
+
+def check_project_top(project):
+    for name in sorted(os.listdir(project)):
+        if name.startswith('.') or name in PROJECT_NAMES:
+            continue
+        problem(os.path.join(project, name), 'not an allowed name at the top of a project folder (records/project.md)')
+
+
+FILE_CHECKS = {'product.md': check_product_file, 'hstack-version': check_hstack_version_file,
+               'history.md': check_history_file, 'conventions.md': check_conventions_file,
+               'task.md': check_task_file, 'log.md': check_work_log, 'layers.md': check_layers}
+CHECKS = [check_project_top, check_product, check_hstack_version, check_history, check_conventions,
+          check_interaction, check_tasks]
+
+
+def lint(targets):
+    interaction_indexes = set()
+    for target in targets:
+        if os.path.isdir(target):
+            for check in CHECKS:
+                check(target)
+            continue
+        path = Path(os.path.abspath(target))
+        folder = interaction_folder(path)
+        if folder is not None:
+            index = folder / 'README.md'
+            interaction_indexes.add(index)
+            if path != index:
+                check_interaction_file(path, folder)
+        elif path.name in FILE_CHECKS:
+            FILE_CHECKS[path.name](target)
+        else:
+            problem(target, 'not a project folder or a known record file')
+    for index in sorted(interaction_indexes):
+        if index.exists():
+            check_interaction_file(index, index.parent)
+        else:
+            problem(index, 'missing interaction index')
+    for p in PROBLEMS:
+        print(p)
+    return 2 if PROBLEMS else 0
+
+
+# ---- commands that write records ----
+
+class Refuse(Exception):
+    pass
+
+
+NAME = re.compile(r'[a-z0-9]+(-[a-z0-9]+)*')
+PRODUCT_TEMPLATE = """---
+{summary_line}
+---
+
+# {title}
+
+## Goal{goal}
+
+## Users and scenes
+
+## Principles
+
+## Not doing
+
+## Works now
+
+## Open questions
+"""
+
+
+def root():
+    return os.environ.get('HSTACK_RECORDS') or os.path.join(os.environ.get('XDG_DATA_HOME') or os.path.expanduser('~/.local/share'), 'hstack', 'projects')
+
+
+ROOT_GITIGNORE = """\
+# Raw agent and tool output, and heavy files, stay on this computer (records/task.md)
+.raw/
+.DS_Store
+node_modules/
+__pycache__/
+*.pyc
+*.png
+*.jpg
+*.jpeg
+*.webp
+*.gif
+*.mp4
+*.webm
+*.pdf
+*.jsonl
+"""
+
+
+def ensure_root():
+    path = Path(root())
+    path.mkdir(parents=True, exist_ok=True)
+    result = subprocess.run(['git', '-C', path, 'rev-parse', '--is-inside-work-tree'], capture_output=True, text=True)
+    if result.returncode or result.stdout.strip() != 'true':
+        try:
+            with (path / '.gitignore').open('x', encoding='utf-8') as ignore:
+                ignore.write(ROOT_GITIGNORE)
+        except FileExistsError:
+            pass
+        subprocess.run(['git', '-C', path, 'init', '-q'], check=True)
+
+
+def now():
+    return datetime.now(ZoneInfo('Asia/Seoul')).strftime('%Y-%m-%d %H:%M')
+
+
+def one_line(text):
+    if '\n' in text or '\r' in text or not text.strip():
+        raise Refuse('text must be one non-empty line')
+    return text.strip()
+
+
+def kebab(name):
+    if not NAME.fullmatch(name):
+        raise Refuse(f'"{name}" is not English kebab-case (lowercase letters, digits, single hyphens)')
+    return name
+
+
+def project_name(name):
+    if not name or name in ('.', '..') or '/' in name:
+        raise Refuse('project name must be a single non-empty folder name')
+    return name
+
+
+def project_dir(project):
+    path = os.path.join(root(), project_name(project))
+    if not os.path.isdir(path):
+        raise Refuse(f'project "{project}" does not exist')
+    return path
+
+
+def task_dir(project, work):
+    # an existing item keeps the folder name migration gave it; a name for a new item is checked by new_task
+    existing = os.path.join(project_dir(project), 'tasks', work)
+    path = existing if os.sep not in work and work not in ('.', '..') and os.path.isfile(os.path.join(existing, 'task.md')) else os.path.join(project_dir(project), 'tasks', kebab(work))
+    if not os.path.isfile(os.path.join(path, 'task.md')):
+        raise Refuse(f'work item "{work}" does not exist in "{project}"')
+    return path
+
+
+def append(path, line):
+    with open(path, 'a', encoding='utf-8') as f:
+        f.write(line + '\n')
+
+
+def new_project(project, summary):
+    summary = one_line(summary)
+    path = os.path.join(root(), project_name(project))
+    if os.path.exists(path):
+        raise Refuse(f'project "{project}" already exists')
+    plugin = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '.claude-plugin', 'plugin.json')
+    version = json.load(open(plugin, encoding='utf-8'))['version']
+    ensure_root()
+    os.makedirs(path)
+    open(os.path.join(path, 'product.md'), 'w', encoding='utf-8').write(
+        PRODUCT_TEMPLATE.format(
+            summary_line=f'summary: {json.dumps(summary, ensure_ascii=False)}',
+            title='Product',
+            goal=''))
+    open(os.path.join(path, 'hstack-version'), 'w', encoding='utf-8').write(version + '\n')
+    print(f'created {path}')
+
+
+def new_task(project, work, title):
+    title = one_line(title)
+    folder = os.path.join(project_dir(project), 'tasks', kebab(work))
+    if os.path.exists(folder):
+        raise Refuse(f'work item "{work}" already exists in "{project}"')
+    os.makedirs(folder)
+    open(os.path.join(folder, 'task.md'), 'w', encoding='utf-8').write(
+        f'---\nstate: todo\n---\n\n# {title}\n\n## Why\n\n## Spec\n')
+    append(os.path.join(folder, 'log.md'), f'- [{now()}] created')
+    print(f'created {folder}')
+
+
+def log(project, work, text):
+    append(os.path.join(task_dir(project, work), 'log.md'), f'- [{now()}] {one_line(text)}')
+
+
+def close(project, work, outcome, result):
+    if outcome not in ('done', 'cancelled'):
+        raise Refuse('outcome must be done or cancelled')
+    result = one_line(result)
+    folder = task_dir(project, work)
+    path = os.path.join(folder, 'task.md')
+    text = open(path, encoding='utf-8').read()
+    m = re.search(r'^state: (todo|doing)$', text, re.M)
+    if not m:
+        raise Refuse(f'work item "{work}" is already closed or has no open state')
+    open(path, 'w', encoding='utf-8').write(text[:m.start()] + f'state: {outcome}' + text[m.end():])
+    stamp = now()
+    append(os.path.join(project_dir(project), 'history.md'),
+           f'- [{stamp}] {outcome}: {work} \u2014 {result} [task](tasks/{work}/task.md)')
+    append(os.path.join(folder, 'log.md'), f'- [{stamp}] {outcome}: {result}')
+
+
+def decide(project, decision):
+    append(os.path.join(project_dir(project), 'history.md'), f'- [{now()}] decision: {one_line(decision)}')
+
+
+def list_items(project=None, state=None):
+    if state is not None and state not in TASK_STATES:
+        raise Refuse('state must be one of ' + ', '.join(TASK_STATES))
+    projects = [project_dir(project) and project] if project else sorted(
+        d for d in os.listdir(root()) if os.path.isdir(os.path.join(root(), d)) and not d.startswith('.'))
+    for proj in projects:
+        tasks = os.path.join(root(), proj, 'tasks')
+        for work in sorted(os.listdir(tasks)) if os.path.isdir(tasks) else []:
+            task = os.path.join(tasks, work, 'task.md')
+            if not os.path.isfile(task):
+                continue
+            text = open(task, encoding='utf-8').read()
+            s = re.search(r'^state:\s*(\S+)', text, re.M)
+            t = re.search(r'^# (.+)$', text, re.M)
+            s = s.group(1) if s else '?'
+            if state is None or s == state:
+                print(f'{proj}/{work}\t{s}\t{t.group(1) if t else ""}')
+
+
+def archive_project_record(path):
+    files = path.parent / 'files'
+    if files.is_symlink() or (files.exists() and not files.is_dir()):
+        raise Refuse('project files/ must be a directory inside the project')
+    archive = files / f'old-{path.name}'
+    if os.path.lexists(archive):
+        raise Refuse(f'file destination already exists: files/{archive.name}')
+    files.mkdir(exist_ok=True)
+    path.rename(archive)
+
+
+def migrate(project, *options):
+    if options not in ((), ('--dry-run',)):
+        raise Refuse('migrate takes one project and optional --dry-run')
+    project = project_name(project)
+    old_root = os.environ.get('HSTACK_OLD_RECORDS') or os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'data', 'story-map')
+    old = os.path.join(old_root, project)
+    dest = os.path.join(root(), project)
+    if not os.path.exists(old) and os.path.isdir(dest):
+        print(f'project "{project}" is already migrated')
+        return
+    if not os.path.isdir(old):
+        raise Refuse(f'old project "{project}" does not exist')
+    if os.path.exists(dest):
+        raise Refuse(f'destination already exists: {dest}')
+
+    def git(*args):
+        result = subprocess.run(['git', '-C', old, *args], capture_output=True, text=True)
+        if result.returncode:
+            raise Refuse('old project must be in a git work tree; commit its records first')
+        return result.stdout
+
+    git('rev-parse', '--show-toplevel')
+    if git('status', '--porcelain', '--untracked-files=all', '--', '.'):
+        raise Refuse('old project has uncommitted files; commit its records first')
+    ignored = [p for p in git('ls-files', '--others', '--ignored', '--exclude-standard', '-z', '--', '.').split('\0') if p]
+    board_path = os.path.join(old, 'board.json')
+    try:
+        board = json.load(open(board_path, encoding='utf-8')) if os.path.isfile(board_path) else {}
+        cards = {card['path']: card for card in board.get('tasks', [])}
+    except (ValueError, KeyError, TypeError) as e:
+        raise Refuse(f'cannot read board: {e}')
+    tasks = os.path.join(old, 'tasks')
+    work_items = []
+    for work in sorted(os.listdir(tasks)) if os.path.isdir(tasks) else []:
+        folder = os.path.join(tasks, work)
+        if not os.path.isdir(folder) or work.startswith('.'):
+            continue
+        source = os.path.join(folder, '작업.md')
+        card = cards.get(f'tasks/{work}/작업.md')
+        missing = not os.path.isfile(source)
+        if missing:
+            title = card.get('name', work) if card else work
+            print(f'no old task file: {work}; preserving its files')
+        else:
+            content = open(source, encoding='utf-8').read()
+            match = re.search(r'^# (.+)$', content, re.M)
+            if not match:
+                raise Refuse(f'missing title in {source}')
+            title = match.group(1)
+        state = card.get('state') if card else 'todo'
+        if state not in TASK_STATES:
+            raise Refuse(f'invalid state for {work}: {state}')
+        stamp = ''
+        if state in ('done', 'cancelled'):
+            stamp = git('log', '-1', '--format=%cd', '--date=format:%Y-%m-%d %H:%M', '--', folder if missing else source).strip()
+            if missing and not stamp:
+                stamp = git('log', '-1', '--format=%cd', '--date=format:%Y-%m-%d %H:%M', '--', board_path).strip()
+            if not stamp:
+                raise Refuse(f'no committed history for {source}; commit first')
+        work_items.append((work, title, card, state, stamp, missing))
+        if card is None:
+            print(f'no board card: {work}; state will be todo')
+    if any(item[3] in ('done', 'cancelled') for item in work_items) and os.path.exists(os.path.join(old, 'history.md')):
+        raise Refuse('existing history.md would be overwritten')
+    print(f'{"would migrate" if options else "migrating"} {old} -> {dest}')
+    print('keep project files; convert tasks, pages and history; drop old board and stage records')
+    if options:
+        return
+
+    ensure_root()
+    with tempfile.TemporaryDirectory(prefix='.migrate-', dir=root()) as staging:
+        target = os.path.join(staging, project)
+        shutil.copytree(old, target, symlinks=True)
+        product = Path(target, 'product.md')
+        if product.is_file():
+            head, body = front_matter(product.read_text(encoding='utf-8'))
+            summary = re.search(r'^summary:[ \t]*\S.*$', head or '', re.M)
+            title = re.search(r'^# (.+)$', body, re.M)
+            summary_line = summary.group(0) if summary else 'summary: "Product description has yet to be rewritten."'
+            archive_project_record(product)
+            product.write_text(PRODUCT_TEMPLATE.format(
+                summary_line=summary_line,
+                title=title.group(1) if title else project,
+                goal='\n\nSee [old product](files/old-product.md). '
+                     'Rewrite this file into the product.md template from it (migrate, step 3).',
+            ), encoding='utf-8')
+        guide = Path(target, 'project-guide.md')
+        if guide.is_file():
+            conventions = Path(target, 'conventions.md')
+            if os.path.lexists(conventions):
+                raise Refuse('existing conventions.md would be overwritten')
+            archive_project_record(guide)
+            conventions.write_text(
+                f'# Conventions: {project}\n\n'
+                'See [old project guide](files/old-project-guide.md). Rewrite the standards here from it (migrate, step 3).\n',
+                encoding='utf-8')
+        dropped = {'board.json', 'log.md', 'journal.md', 'decisions.md', 'understandings',
+                   'designs', 'handoffs', 'builds', 'reviews', 'decisions-review', 'comps',
+                   'experiments', 'records', 'research', 'eval'}  # eval/: project-level eval runs; runs now live in a work item's eval/<topic>/.raw/
+        for rel in ignored:
+            parts = rel.split('/')
+            dropped_top = parts[0] in dropped or (parts[0].startswith('board-') and parts[0].endswith('.json')) or parts[0].startswith('retro-')
+            if len(parts) >= 3 and parts[0] == 'tasks' and any(item[0] == parts[1] for item in work_items):
+                destination = os.path.join(target, 'tasks', parts[1], '.raw', *(parts[3:] if parts[2] == '.raw' else parts[2:]))
+            elif dropped_top:
+                destination = os.path.join(target, '.raw', 'dropped', *parts)
+            else:
+                continue
+            source = os.path.join(target, *parts)
+            if source == destination:
+                continue
+            if os.path.lexists(destination):
+                raise Refuse(f'ignored file destination already exists: {rel}')
+            os.makedirs(os.path.dirname(destination), exist_ok=True)
+            shutil.move(source, destination)
+        for name in os.listdir(target):
+            if name in dropped or (name.startswith('board-') and name.endswith('.json')) or name.startswith('retro-'):
+                path = os.path.join(target, name)
+                if os.path.isdir(path) and not os.path.islink(path):
+                    shutil.rmtree(path)
+                else:
+                    os.unlink(path)
+        history = []
+        for work, title, card, state, stamp, missing in work_items:
+            folder = os.path.join(target, 'tasks', work)
+            if state in ('done', 'cancelled') and not missing:
+                for name in os.listdir(folder):
+                    if name == '.raw':
+                        continue
+                    path = os.path.join(folder, name)
+                    if os.path.isdir(path) and not os.path.islink(path):
+                        shutil.rmtree(path)
+                    else:
+                        os.unlink(path)
+                history.append(f'- [{stamp}] {state}: {work} — {card.get("name", title)}. [task](tasks/{work}/task.md)')
+                task_text = f'---\nstate: {state}\n---\n\n# {title}\n'
+            else:
+                os.makedirs(os.path.join(folder, 'files'), exist_ok=True)
+                for name in os.listdir(folder):
+                    if name in ('files', '.raw'):
+                        continue
+                    src = os.path.join(folder, name)
+                    if not missing and os.path.isfile(src) and name == 'layers.md':
+                        continue
+                    if not missing and name == '자료' and os.path.isdir(src):
+                        pages = os.path.join(folder, 'pages')
+                        if os.path.exists(pages):
+                            raise Refuse(f'page destination already exists: {pages}')
+                        shutil.move(src, pages)
+                        for page in os.listdir(pages):
+                            original = os.path.join(pages, page, '원본.html')
+                            if os.path.isfile(original):
+                                if os.path.exists(os.path.join(pages, page, 'page.html')):
+                                    raise Refuse(f'page.html already exists in {page}')
+                                os.rename(original, os.path.join(pages, page, 'page.html'))
+                            page_dir = os.path.join(pages, page)
+                            for current, _, files in os.walk(page_dir):
+                                for html in files:
+                                    if html.endswith('.html'):
+                                        path = os.path.join(current, html)
+                                        with open(path, encoding='utf-8') as f:
+                                            content = f.read()
+                                        updated = content.replace('/data/story-map/hstack-diagram/viewer', '/viewer')
+                                        if updated != content:
+                                            with open(path, 'w', encoding='utf-8') as f:
+                                                f.write(updated)
+                        continue
+                    raw = not missing and (name.endswith(('.jsonl', '.err')) or 'stderr' in name)
+                    sub = '.raw' if raw else 'files'
+                    renamed = {'작업.md': 'old-task.md', 'log.md': 'old-log.md', '레이어.md': 'old-layers.md'}.get(name, name)
+                    os.makedirs(os.path.join(folder, sub), exist_ok=True)
+                    destination = os.path.join(folder, sub, renamed)
+                    if os.path.lexists(destination):
+                        raise Refuse(f'file destination already exists: {work}/{sub}/{renamed}')
+                    shutil.move(src, destination)
+                if missing:
+                    task_text = f'---\nstate: {state}\n---\n\n# {title}\n'
+                    if state in ('done', 'cancelled'):
+                        history.append(f'- [{stamp}] {state}: {work} — {card.get("name", title)}. [task](tasks/{work}/task.md)')
+                else:
+                    task_text = f'---\nstate: {state}\n---\n\n# {title}\n\n## Why\n\n## Spec\nSee [old task](files/old-task.md). Rewrite this file into the task.md template from it (migrate, step 3).\n'
+                old_log = os.path.join(folder, 'files', 'old-log.md')
+                if os.path.exists(old_log):
+                    append(os.path.join(folder, 'log.md'), f'- [{now()}] Migrated previous work log: [old log](files/old-log.md).')
+            with open(os.path.join(folder, 'task.md'), 'w', encoding='utf-8') as f:
+                f.write(task_text)
+        if history:
+            with open(os.path.join(target, 'history.md'), 'w', encoding='utf-8') as f:
+                f.write('\n'.join(sorted(history)) + '\n')
+        os.rename(target, dest)
+    shutil.rmtree(old)
+    print(f'migrated {project}')
+
+
+def main(argv):
+    if not argv:
+        print(__doc__.strip(), file=sys.stderr)
+        return 1
+    cmd, args = argv[0], argv[1:]
+    if cmd == 'lint':
+        return lint(args) if args else 1
+    try:
+        if cmd == 'where' and not args:
+            print(root())
+            return 0
+        if cmd == 'list':
+            state = None
+            if '--state' in args:
+                i = args.index('--state')
+                if i + 1 >= len(args):
+                    raise Refuse('--state needs a value')
+                state = args[i + 1]
+                args = args[:i] + args[i + 2:]
+            if len(args) > 1:
+                raise Refuse('list takes at most one project')
+            list_items(args[0] if args else None, state)
+            return 0
+        commands = {'new-project': new_project, 'new-task': new_task, 'log': log, 'close': close, 'decide': decide, 'migrate': migrate}
+        if cmd not in commands:
+            raise Refuse(f'unknown command "{cmd}"')
+        try:
+            commands[cmd](*args)
+        except TypeError:
+            raise Refuse(f'wrong arguments for {cmd}; see usage')
+    except Refuse as e:
+        print(f'refused: {e}', file=sys.stderr)
+        return 1
+    return 0
+
+
+if __name__ == '__main__':
+    sys.exit(main(sys.argv[1:]))

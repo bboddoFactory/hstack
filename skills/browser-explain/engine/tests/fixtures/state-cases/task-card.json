@@ -1,0 +1,3 @@
+{"diagram":"state-machine","title":"작업 카드","initial":"todo",
+ "states":[{"id":"todo","name":"후보","value":"todo"},{"id":"doing","name":"진행 중","value":"doing"},{"id":"done","name":"완료","value":"done"},{"id":"cancelled","name":"취소","value":"cancelled"}],
+ "transitions":[{"from":"todo","to":"doing","event":"시작 합의"},{"from":"doing","to":"done","event":"완료 기준 확인"},{"from":"doing","to":"cancelled","event":"취소 확인"},{"from":"todo","to":"cancelled","event":"취소 확인"}]}

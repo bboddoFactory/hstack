@@ -7,6 +7,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const {launch, findChrome} = require('./cdp.cjs');
 const ROOT = path.resolve(__dirname, '../../..');
+const RECORDS = path.resolve(require('node:child_process').execFileSync('python3', [path.join(ROOT, 'records/records.py'), 'where'], {encoding: 'utf8'}).trim());
 const CSS_PATH = '/skills/browser-explain/assets/explain.css?v=';
 const targets = process.argv.slice(2);
 if (!targets.length) { console.error('쓰는 법: node check.cjs <페이지>...'); process.exit(2); }
@@ -15,8 +16,13 @@ const TYPES = {'.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=u
 const serveRoot = () => new Promise(resolve => {
   const server = http.createServer((req, res) => {
     let file;
-    try { file = path.join(ROOT, decodeURIComponent(new URL(req.url, 'http://x').pathname)); } catch { res.writeHead(400).end(); return; }
-    if (file !== ROOT && !file.startsWith(ROOT + path.sep)) { res.writeHead(403).end(); return; }
+    let pathname;
+    try { pathname = decodeURIComponent(req.url.split(/[?#]/)[0]); } catch { res.writeHead(400).end(); return; }
+    if (pathname.split('/').some(s => s.startsWith('.'))) { res.writeHead(403).end(); return; }
+    const records = pathname === '/records' || pathname.startsWith('/records/');
+    const base = records ? RECORDS : ROOT;
+    file = path.join(base, records ? pathname.slice('/records'.length) : pathname);
+    if (file !== base && !file.startsWith(base + path.sep)) { res.writeHead(403).end(); return; }
     fs.readFile(file, (error, data) => {
       if (error) { res.writeHead(404, {'content-type': 'text/plain; charset=utf-8'}).end('없는 파일'); return; }
       res.writeHead(200, {'content-type': TYPES[path.extname(file).toLowerCase()] || 'application/octet-stream'}).end(data);
@@ -179,11 +185,11 @@ async function textProblems(page) {
         if (!dom.unknownsLast) errs.push('section.unknowns가 맨 아래가 아니다');
         if (dom.strayKids.length) errs.push(`${root} 바로 아래에 고정 자리 밖의 요소: ${dom.strayKids.join(', ')}`);
         if (dom.board) {
-          // 비교판 뼈대: 후보 자리 하나, 후보 2~4개, 후보마다 이름(h3)과 이론 줄(p.theory)
+          // 비교판 뼈대: 후보 자리 하나, 후보 2~3개, 후보마다 이름(h3)과 이론 줄(p.theory)
           if (dom.choiceSections !== 1) errs.push(dom.choiceSections ? `후보 자리(section.choices)가 ${dom.choiceSections}개다(하나여야 한다)` : '후보 자리(section.choices)가 없다');
           else {
             if (dom.choices.length < 2) errs.push(`후보(article.choice)가 2개 이상이어야 한다(지금 ${dom.choices.length}개)`);
-            if (dom.choices.length > 4) errs.push(`후보(article.choice)는 4개 이하여야 한다(지금 ${dom.choices.length}개)`);
+            if (dom.choices.length > 3) errs.push(`후보(article.choice)는 3개 이하여야 한다(지금 ${dom.choices.length}개)`);
             dom.choices.forEach((c, i) => {
               if (!c.name) errs.push(`후보 ${i + 1}번에 이름(h3)이 없다`);
               if (!c.theory) errs.push(`후보 '${c.name || i + 1 + '번'}'에 이론 줄(p.theory)이 없다`);

@@ -1,0 +1,63 @@
+{
+  "diagram": "data-flow",
+  "title": "그림 엔진의 자료 흐름",
+  "nodes": [
+    {
+      "id": "cli",
+      "role": "subject",
+      "name": "로컬 명령"
+    },
+    {
+      "id": "measure",
+      "role": "process",
+      "name": "글자 실측"
+    },
+    {
+      "id": "layout",
+      "role": "process",
+      "name": "배치 계산"
+    },
+    {
+      "id": "draw",
+      "role": "process",
+      "name": "SVG 작성"
+    }
+  ],
+  "edges": [
+    {
+      "from": "cli",
+      "to": "measure",
+      "label": "문구"
+    },
+    {
+      "from": "cli",
+      "to": "layout",
+      "label": "역할·관계"
+    },
+    {
+      "from": "measure",
+      "to": "layout",
+      "label": "실측 크기"
+    },
+    {
+      "from": "cli",
+      "to": "draw",
+      "label": "원래 이름·내용"
+    },
+    {
+      "from": "measure",
+      "to": "draw",
+      "label": "카드·라벨 CSS"
+    },
+    {
+      "from": "layout",
+      "to": "draw",
+      "label": "좌표·선"
+    },
+    {
+      "from": "draw",
+      "to": "cli",
+      "label": "SVG 문자열"
+    }
+  ]
+}

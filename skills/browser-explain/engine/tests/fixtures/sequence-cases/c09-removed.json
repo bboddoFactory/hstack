@@ -1,0 +1,49 @@
+{
+  "diagram": "sequence",
+  "title": "없어지는 참가자와 메시지",
+  "participants": [
+    {
+      "id": "a",
+      "name": "요청자",
+      "role": "person",
+      "change": "new"
+    },
+    {
+      "id": "b",
+      "name": "옛 처리자",
+      "change": "removed"
+    },
+    {
+      "id": "c",
+      "name": "저장소",
+      "role": "store",
+      "change": "changed"
+    }
+  ],
+  "messages": [
+    {
+      "from": "a",
+      "to": "b",
+      "label": "요청",
+      "change": "removed"
+    },
+    {
+      "from": "b",
+      "to": "a",
+      "label": "응답",
+      "kind": "return",
+      "change": "removed"
+    },
+    {
+      "from": "a",
+      "to": "c",
+      "label": "직접 저장"
+    },
+    {
+      "from": "c",
+      "to": "a",
+      "label": "완료",
+      "kind": "return"
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+{"diagram":"flowchart","title":"바뀌는 절차","lanes":[{"id":"u","name":"사용자"},{"id":"m","name":"메인"}],
+ "steps":[
+  {"id":"s","kind":"start","lane":"u"},
+  {"id":"t1","kind":"task","lane":"m","name":"초안 쓰기","number":"1"},
+  {"id":"d1","kind":"decision","lane":"u","name":"자료 맞나?"},
+  {"id":"x","kind":"task","lane":"m","name":"따로 보관","change":"removed"},
+  {"id":"t2","kind":"task","lane":"m","name":"검토","number":"2","change":"changed"},
+  {"id":"n","kind":"task","lane":"u","name":"새 확인 단계","change":"new"},
+  {"id":"d2","kind":"decision","lane":"u","name":"방향 OK?"},
+  {"id":"d3","kind":"decision","lane":"u","name":"최종 OK?"},
+  {"id":"t3","kind":"task","lane":"m","name":"정리"},
+  {"id":"e","kind":"end","lane":"u"}],
+ "edges":[{"from":"s","to":"t1"},{"from":"t1","to":"d1"},
+  {"from":"d1","to":"t2","label":"맞음"},{"from":"d1","to":"x","label":"따로 보관","change":"removed"},{"from":"x","to":"e","change":"removed"},
+  {"from":"t2","to":"n","change":"new"},{"from":"n","to":"d2","change":"new"},
+  {"from":"d2","to":"d3","label":"OK"},{"from":"d2","to":"t1","label":"다시","change":"new"},
+  {"from":"d3","to":"t3","label":"OK","change":"changed"},{"from":"d3","to":"t2","label":"검토부터","change":"removed"},
+  {"from":"t3","to":"e"}]}

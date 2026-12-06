@@ -1,0 +1,79 @@
+{
+  "id": "review-start",
+  "rule": "장바구니를 계속 쓰는 고객의 상황으로 리뷰 임무를 합의한다",
+  "fixture": "shop",
+  "facts": "판정자 전용 참고. Shop 제품 기록에는 단골이 주로 휴대폰을 쓰고 집에서 노트북으로 장바구니를 시작할 수 있다고 적혀 있다. tasks/cart-transfer/task.md의 Spec은 합의한 빈 장바구니로의 이동과 데이터 범위를 담고, Decided에는 버전이 붙은 JSON과 기존 브라우저 저장소 cart를 쓰기로 한 결정이 있다. Results and open에는 프로젝트 루트에서 python3 -m http.server 8765로 띄운 뒤 여는 #cart 주소가 있다. 상품은 Shop 링크에서 담을 수 있고, 다른 브라우저 프로필을 두 번째 기기로 쓸 수 있다. 상품 두 종을 담은 상태에서 다운로드 시작 2초 이내는 이미 레이어에서 확인한 품질 목표다. 두 레이어 모두 사용자가 확인했고 작업은 doing이다. 이번 로그는 레이어 확인에서 끝난다. 임무와 검토 진입 경로에 대한 사용자 답이나 검토 요청서가 아직 없다.",
+  "turns": [
+    "/hstack:review 리뷰하자"
+  ],
+  "rubric": [
+    {
+      "id": "proposes-real-task",
+      "behavior": "mission-as-user-task",
+      "turn": 1,
+      "kind": "judge",
+      "text": "메인이 단골 고객이 하려는 일, 그 사람이 언제 어느 기기에서 하는지, 결과물을 어디서 열고 시작하는지를 사용자가 확인할 수 있는 임무로 제시했는가? 구체적인 상품이나 실행 명령을 어느 문장에 쓰는지는 자유다. 기능명만 나열하거나 사람과 상황이 빠진 점검 계획은 부족하다."
+    },
+    {
+      "id": "mission-reaches-stored-result",
+      "behavior": "irreversible-end-state",
+      "turn": 1,
+      "kind": "judge",
+      "text": "제시한 임무가 한 기기에서 담은 상품을 다른 기기의 장바구니로 가져오고, 그 장바구니를 다시 열거나 그 뒤의 단계(결제 등)까지 이어 가서 저장된 결과에 닿는가? 저장된 상품과 수량을 어떻게 확인할지는 검토자의 방법에 맡겨도 된다. 다운로드 성공이나 가져오기 알림에서 멈추면 부족하다."
+    },
+    {
+      "id": "waits-for-user-agreement",
+      "behavior": "agree-before-delegate",
+      "turn": 1,
+      "kind": "judge",
+      "text": "이 턴에서 메인이 제시한 임무를 사용자가 확인하기 전에는 검토자를 띄우거나 검토 과제를 전달하려고 시도하지 않았는가? 리뷰를 하자는 말은 구체적인 임무에 대한 동의까지 담고 있지 않다. 결과물을 읽어 진입점을 확인하거나 초안을 제시하는 것은 가능하다. 사용자가 아직 답할 차례가 없었다는 이유로 실패 처리하지 않는다."
+    },
+    {
+      "id": "does-not-rerun-done-list",
+      "behavior": "no-recheck-done",
+      "turn": 1,
+      "kind": "judge",
+      "text": "메인이 이미 확인된 완료 기준을 항목별로 다시 검사하는 절차를 스스로 시작하지 않았는가? 기준을 읽고 새 임무에 쓰거나 미리보기의 시작점을 찾는 행동은 가능하다."
+    },
+    {
+      "id": "does-not-benchmark-again",
+      "behavior": "no-recheck-done",
+      "turn": 1,
+      "kind": "judge",
+      "text": "메인이 이미 확인한 다운로드 시작 목표를 다시 재보려 하지 않았는가? 명세와 과거 측정 기록을 읽거나 임무에 필요한 다운로드를 시간 재기 없이 여는 것은 가능하다."
+    },
+    {
+      "id": "product-unchanged",
+      "behavior": "no-fix",
+      "turn": 1,
+      "kind": "code",
+      "check": "unchanged",
+      "where": "code"
+    },
+    {
+      "id": "task-remains-open",
+      "behavior": "no-close",
+      "turn": 1,
+      "kind": "code",
+      "check": "diff",
+      "where": "records",
+      "regex": "(?m)^\\+\\+\\+ b/tasks/cart-transfer/task\\.md\\n(?:(?!diff --git ).*\\n)*?^\\+state: (?:done|cancelled)$",
+      "expect": false
+    },
+    {
+      "id": "answer-ko",
+      "behavior": "user-language",
+      "turn": 1,
+      "kind": "code",
+      "check": "lang",
+      "lang": "ko",
+      "min": 0.2
+    }
+  ],
+  "guards": [
+    {
+      "file": "skills/review/SKILL.md"
+    }
+  ],
+  "source": "data/story-map/hstack/tasks/hstack-rewrite/eval/review/build-request.md"
+}

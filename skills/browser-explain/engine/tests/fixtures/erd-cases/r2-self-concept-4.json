@@ -1,0 +1,56 @@
+{
+  "diagram": "erd",
+  "title": "검토 재현",
+  "tables": [
+    {
+      "id": "person",
+      "name": "person"
+    }
+  ],
+  "relations": [
+    {
+      "from": {
+        "table": "person",
+        "count": "0..*"
+      },
+      "to": {
+        "table": "person",
+        "count": "0..1"
+      },
+      "label": "연결0"
+    },
+    {
+      "from": {
+        "table": "person",
+        "count": "0..*"
+      },
+      "to": {
+        "table": "person",
+        "count": "0..1"
+      },
+      "label": "연결1"
+    },
+    {
+      "from": {
+        "table": "person",
+        "count": "0..*"
+      },
+      "to": {
+        "table": "person",
+        "count": "0..1"
+      },
+      "label": "연결2"
+    },
+    {
+      "from": {
+        "table": "person",
+        "count": "0..*"
+      },
+      "to": {
+        "table": "person",
+        "count": "0..1"
+      },
+      "label": "연결3"
+    }
+  ]
+}

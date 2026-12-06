@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Pickup orders</title>
+<a href="./index.html">Shop</a>
+<h1>Pickup orders</h1>
+<table>
+  <thead><tr><th scope="col">Order</th><th scope="col">Pickup email</th></tr></thead>
+  <tbody id="orders"></tbody>
+</table>
+<script>
+  const orders = JSON.parse(localStorage.getItem('shop-orders') ?? '[]');
+  for (const order of orders) {
+    const row = document.querySelector('#orders').insertRow();
+    row.insertCell().textContent = order.id;
+    row.insertCell().textContent = order.email;
+  }
+</script>

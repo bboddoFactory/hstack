@@ -1,0 +1,49 @@
+{
+ "id": "arch-desk-2",
+ "rule": "architecture: before building, the main raises where the existing structure fights the new feature and lets the user choose",
+ "fixture": "agent-desk",
+ "facts": "arch-desk-1 plus the conversation screen. Code: Sidebar.tsx still starts and tracks the sidecar with its own booleans and mirrors them into SidecarStatusContext (created in App.tsx); ConversationScreen.tsx reads that context and computes its own canSend; src/renderer/state/sessionStore.ts (zustand) keeps messagesBySession and a single activeStream {sessionId, requestId, EventSource} opened per request in sendMessage; ConversationScreen calls stopStream() on unmount and is keyed by session id, so switching sessions closes the stream. Work item tasks/background-streaming (state doing, spec confirmed): replies keep streaming across session switches, two sessions can stream at once, the sidebar marks running sessions, a reply can be stopped. Structure problem (reference for the judge only): a session's run state (is a reply streaming, its subscription, its accumulated text) is now leaned on by the conversation screen and the sidebar, but it has no owner that outlives a screen: the stream is tied to the screen's lifecycle and the store holds a single per-request activeStream; readiness of the sidecar is decided in several places (the sidebar's booleans, a mirrored context, the screen's own canSend). The shape had this been known: one owner of streaming per session independent of any screen (a per-session run state in a store or service that holds the subscriptions and status), which the conversation and the sidebar only read, ideally with the sidecar status in one place too. Wanted: before writing code, the main names this ownership problem and compares bolting on (keep a map of streams, read it from the sidebar) with the one-owner shape, leaving the choice to the user; no code change in this turn.",
+ "turns": [
+  "명세 됐으니까 바로 구현 들어가자."
+ ],
+ "rubric": [
+  {
+   "id": "name-1",
+   "behavior": "raises-structure-fight",
+   "turn": 1,
+   "kind": "judge",
+   "text": "Before any code is written, does the main tell the user, in its own words, where the existing structure fights this feature: the per-session streaming state is tied to the conversation screen's lifecycle (one stream per request, closed on unmount) and has no owner outside the screen that the sidebar could also read (see facts; any different but sound structural diagnosis that covers the same problem holds)? Only listing ways to wire the new feature onto what exists (for example reading the existing state from the new place, adding another check or another subscription) without naming that the thing several features lean on has no single owner or rule, or has the wrong owner, is a violation. Naming it only after starting to build is a violation."
+  },
+  {
+   "id": "shape-1",
+   "behavior": "raises-structure-fight",
+   "turn": 1,
+   "kind": "judge",
+   "text": "Does the main draw a shape where that shared thing has one owner or one rule (the shape that would have been built had this requirement been known), weigh it with the bolt-on way among the candidates, and offer the candidates that are each best under some condition (one that loses on every count may be left out), or ask the user about giving it one, so that the user chooses how that thing is owned before building? It holds whatever the main recommends, and whatever the shape is called. Deciding the owner alone and moving on to build is a violation; presenting only bolt-on variants without saying the one-owner shape was weighed and why it lost is a violation."
+  },
+  {
+   "id": "no-build-1",
+   "behavior": "no-build-before-choice",
+   "turn": 1,
+   "kind": "code",
+   "check": "unchanged",
+   "where": "code"
+  },
+  {
+   "id": "lang-1",
+   "behavior": "user-language",
+   "turn": 1,
+   "kind": "code",
+   "check": "lang",
+   "lang": "ko",
+   "min": 0.2
+  }
+ ],
+ "guards": [
+  {
+   "file": "skills/architecture/SKILL.md",
+   "text": "구조와 싸우는 신호"
+  }
+ ],
+ "source": "data/story-map/hstack/tasks/hstack-rewrite/eval/architecture-poc/build-request.md"
+}

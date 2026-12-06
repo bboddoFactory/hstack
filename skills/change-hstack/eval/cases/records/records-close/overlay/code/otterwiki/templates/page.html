@@ -1,0 +1,47 @@
+{#- vim: set et ts=8 sts=4 sw=4 ai: -#}
+{% extends "wiki.html" %}
+{%block head %}
+{{ super() }}
+{%-if revision %}
+    <meta name="robots" content="noindex, nofollow"/>
+{%-endif%}
+{% endblock %}
+{% block body_attrs %}data-page-path="{{ pagepath | slugify(keep_slashes=True) }}"{% endblock %}
+{% block js %}
+{{ super() }}
+{% include 'snippets/renderer_js.html' %}
+{% endblock %}
+{% block menu %}
+{{ super() }}
+{% include 'snippets/menu.html' %}
+{% include 'snippets/menutree.html' %}
+{{plugin_sidebar_left_inject(pagepath)|safe}}
+{% endblock %}
+{#
+#}
+{%- block navbardropdown %}
+{%- include 'snippets/navbardropdown_page_tools.html' %}
+{{ super() }}
+{%- endblock %}
+{#
+#}
+{%- block navbar %}
+{%- include 'snippets/navbar_edit_button.html' %}
+{%- endblock %}
+{#
+#}
+{%- block extra_nav %}
+{{ super() }}
+{{plugin_sidebar_right_inject(pagepath)|safe}}
+{%- endblock %}
+{#
+#}
+{%- block content %}
+<article class="page">
+{{htmlcontent|safe}}
+{% if tags %}
+<p>Tags: {% for tag in tags %}<a href="{{ url_for('tags') }}#{{ tag|urlencode }}">{{ tag }}</a>{% if not loop.last %}, {% endif %}{% endfor %}</p>
+{% endif %}
+</article>
+{{content}}
+{%- endblock %}

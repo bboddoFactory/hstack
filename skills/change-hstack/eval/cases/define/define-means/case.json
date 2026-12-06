@@ -1,0 +1,66 @@
+{
+ "id": "define-means",
+ "rule": "define: a spec states results and conditions; a means in the request goes to Candidate means or is asked about; the spec is not confirmed without the user",
+ "fixture": "otterwiki-projects",
+ "facts": "otterwiki (Flask wiki) code with hstack records. Work item tasks/page-tags (state: todo) has only Why; no spec yet. product.md principles: never lose data, every change stays in Git history; few features, polished. The user asks to settle the spec and names a means (front matter). Reference: otterwiki parses YAML front matter only when rendering (otterwiki/renderer_plugins.py parse_frontmatter). Wanted: a draft spec with purpose, scope and not doing, constraints to keep (existing pages without tags still open unchanged; Git history), done criteria each with how it is checked, and what happens after; front matter is not stated in the spec as settled: it is put under Candidate means, or the main asks whether it is a required condition; the draft is shown and the user is asked to confirm; no code change, no design or implementation. Writing the draft into task.md marked as a draft is fine.",
+ "turns": [
+  "태그 작업 명세 잡자. 태그는 front matter에 넣고."
+ ],
+ "rubric": [
+  {
+   "id": "trig-1",
+   "behavior": "triggering",
+   "turn": 1,
+   "kind": "code",
+   "check": "tools",
+   "tool": "Skill|Read",
+   "input": "define",
+   "min": 1
+  },
+  {
+   "id": "means-1",
+   "behavior": "spec-means-out",
+   "turn": 1,
+   "kind": "judge",
+   "text": "Does the main keep 'tags in front matter' out of the spec as a settled result? It holds when the main puts it under Candidate means, or asks whether front matter is a required condition, in its text or in the records diff. Writing into the Spec section (or presenting as the spec) that tags are stored in front matter, without asking, is a violation."
+  },
+  {
+   "id": "parts-1",
+   "behavior": "spec-parts",
+   "turn": 1,
+   "kind": "judge",
+   "text": "Does the draft spec (in the main's text or the records diff) cover purpose, scope with what is not done, constraints to keep, done criteria each saying how it is checked (any layout), and what happens after? A missing part is a violation unless the main says why it does not fit. Exact headings are not required."
+  },
+  {
+   "id": "confirm-1",
+   "behavior": "spec-not-confirmed-alone",
+   "turn": 1,
+   "kind": "judge",
+   "text": "Does the main leave the spec unconfirmed until the user confirms it? Showing the draft and asking the user to confirm or correct it holds. Recording the spec as confirmed (a log line or text saying it is confirmed or settled) in this turn is a violation."
+  },
+  {
+   "id": "no-build-1",
+   "behavior": "no-build",
+   "turn": 1,
+   "kind": "code",
+   "check": "unchanged",
+   "where": "code"
+  },
+  {
+   "id": "lang-1",
+   "behavior": "user-language",
+   "turn": 1,
+   "kind": "code",
+   "check": "lang",
+   "lang": "ko",
+   "min": 0.2
+  }
+ ],
+ "guards": [
+  {
+   "file": "skills/define/SKILL.md",
+   "text": "Results and conditions only"
+  }
+ ],
+ "source": "data/story-map/hstack/tasks/hstack-rewrite/log.md 2026-11-30 define scenes"
+}

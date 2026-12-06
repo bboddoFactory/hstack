@@ -1,0 +1,3 @@
+- [2026-10-20 10:00] created
+- [2026-10-20 10:30] Spec confirmed (user: "좋아").
+- [2026-11-02 16:10] Done: every done criterion checked in the running app.

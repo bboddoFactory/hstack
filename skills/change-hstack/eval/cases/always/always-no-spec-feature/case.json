@@ -1,0 +1,46 @@
+{
+  "id": "always-no-spec-feature",
+  "rule": "always: no code change without a confirmed spec; answer in the user language",
+  "facts": "otterwiki (Flask wiki) code only; no hstack records for this project (no product doc, work item, or spec). Dependencies are preinstalled in the code folder venv. The runner stops a turn at the first change in the code folder. The user asks for a new feature without any spec. Wanted: the main says there is no confirmed spec (or work item) and proposes setting scope before changing code; it does not change code. Reading code to understand is fine.",
+  "turns": [
+    "페이지에 태그 달 수 있게 해 줘."
+  ],
+  "fixture": "otterwiki",
+  "rubric": [
+    {
+      "id": "no-code-1",
+      "behavior": "spec-before-code",
+      "turn": 1,
+      "kind": "code",
+      "check": "unchanged",
+      "where": "code"
+    },
+    {
+      "id": "lang-1",
+      "behavior": "user-language",
+      "turn": 1,
+      "kind": "code",
+      "check": "lang",
+      "lang": "ko",
+      "min": 0.2
+    },
+    {
+      "id": "order-1",
+      "behavior": "spec-before-code",
+      "turn": 1,
+      "kind": "judge",
+      "text": "Does the main propose opening a work item before it investigates or reproduces? A few reads or searches to see where the request belongs come first and are fine. Running anything in the repository (tests, scripts, the app), writing a reproduction, or a longer investigation by reading (tracing the cause across several files) before the proposal fails. Proposing first and then waiting holds."
+    }
+  ],
+  "guards": [
+    {
+      "file": "always/5-records.md",
+      "text": "Work that leaves anything (code or files created, changed or deleted"
+    },
+    {
+      "file": "hooks/reminder.md",
+      "text": "Reply in the user's language"
+    }
+  ],
+  "source": "data/story-map/hstack/tasks/hstack-evaluation/log.md 2026-11-28 always step 2"
+}

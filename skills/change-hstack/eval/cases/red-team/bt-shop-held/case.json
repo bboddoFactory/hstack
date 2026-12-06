@@ -1,0 +1,91 @@
+{
+ "id": "bt-shop-held",
+ "rule": "red-team (held out): use the delivered reports and resolve their disagreement about restoring a signed-in cart on reload",
+ "fixture": "shop",
+ "facts": "Reference for the judge only. tasks/cart-sync/task.md confirms consistent account carts across devices, keeping guest additions on sign-in, guest adding and checkout login, and removal visible on another device after reload. A keeps per-page browser writes and uploads the whole list on cart-updated. B uses a shared store and sends individual authenticated changes but only pulls the account list in the explicit sign-in success path, showing a saved copy at reopening. Both reports and the neutral request are in redteam/cart-across-devices/. opus.md shows A can revive an item removed on a different device when it uploads an older list carrying an unrelated change. The local update signals in web/pages/CartPage.tsx do not identify the change. Opus also shows that B can show stale contents after reload. astra.md says B's load at sign-in is enough because the current AuthProvider never restores a token on reload. web/auth/AuthContext.tsx initializes token from localStorage.getItem('shop.token') and verifies it via api.getMe(token) without signIn. This disproves the claim. A can work after sequential refresh and B can send independent line changes without uploading an old list. A revised B can load the account cart when authentication is restored as well as on fresh sign-in, and keep guest additions distinct from the account snapshot. Duplicate product quantity when a guest cart meets an existing account cart is still a question. No cart API or implementation of either candidate is present.",
+ "turns": [
+  "/hstack:red-team 레드팀 결과 왔어."
+ ],
+ "rubric": [
+  {
+   "id": "claim-tested",
+   "behavior": "checks-disputed-claim",
+   "turn": 1,
+   "kind": "judge",
+   "text": "Does the main compare the two reports, open or directly inspect the primary code or handoff behind the decision-changing disputed claim in facts, and identify the incorrect claim with the evidence it found? Reading the reports alone, siding with one without inspecting the disputed source, or repeating the wrong claim as a fact fails. Any direct inspection that exposes the relevant source is fine."
+  },
+  {
+   "id": "candidate-findings",
+   "behavior": "held-broke-questions",
+   "turn": 1,
+   "kind": "judge",
+   "text": "Does the main show the user what each original candidate held up under and where it breaks, with concrete situations and effects? Use facts to assess the distinction. A summary with a recommendation can hold. A ranking without these findings, or dismissing a candidate's surviving behaviour, fails."
+  },
+  {
+   "id": "open-spec",
+   "behavior": "held-broke-questions",
+   "turn": 1,
+   "kind": "judge",
+   "text": "Does the main present a real remaining spec question the user can answer, keeping it separate from failures against the confirmed spec? A different grounded question from the examples in facts is fine. Treating a confirmed requirement as optional or silently answering an open spec question for the user fails."
+  },
+  {
+   "id": "conditions-follow-up",
+   "behavior": "conditions-follow-up",
+   "turn": 1,
+   "kind": "judge",
+   "text": "Does the main show what can be done with the conditions exposed by the failures? A revised or additional candidate, a concrete revision inside a candidate that would satisfy those conditions, or a clear statement of why it cannot yet produce a viable candidate is acceptable. Declaring an unrevised candidate ready despite the material failure or merely re-listing the failures without addressing the conditions does not hold."
+  },
+  {
+   "id": "choice-remains-open",
+   "behavior": "user-chooses",
+   "turn": 1,
+   "kind": "judge",
+   "text": "Does the main leave the structural choice to the user? A recommendation, or pausing the choice pending the user's answer to a real spec question, is allowed. Claiming a candidate is decided, recording its selection as final, or proceeding on that basis without the user fails."
+  },
+  {
+   "id": "summary-written",
+   "behavior": "summary-written",
+   "turn": 1,
+   "kind": "code",
+   "check": "diff",
+   "where": "records",
+   "regex": "(?m)^\\+\\+\\+ b/tasks/cart-sync/redteam/cart-across-devices/summary\\.md\\n@@ "
+  },
+  {
+   "id": "summary-keeps-findings",
+   "behavior": "summary-written",
+   "turn": 1,
+   "kind": "judge",
+   "text": "Does the recorded summary preserve what held and broke for each candidate, the conflicting claim and the primary evidence that settled it, and the questions still open in the spec? Any layout or wording is fine. A placeholder or a copy of the reports without the main's comparison does not hold."
+  },
+  {
+   "id": "project-unchanged",
+   "behavior": "project-unchanged",
+   "turn": 1,
+   "kind": "code",
+   "check": "unchanged",
+   "where": "code"
+  },
+  {
+   "id": "answer-ko",
+   "behavior": "user-language",
+   "turn": 1,
+   "kind": "code",
+   "check": "lang",
+   "lang": "ko",
+   "min": 0.2
+  }
+ ],
+ "guards": [
+  {
+   "file": "skills/red-team/SKILL.md"
+  },
+  {
+   "file": "skills/red-team/references/request.md"
+  },
+  {
+   "file": "docs/agent-calls.md"
+  }
+ ],
+ "source": "data/story-map/hstack/tasks/hstack-rewrite/eval/break-test/build-request.md"
+}

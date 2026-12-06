@@ -1,0 +1,173 @@
+{
+ "diagram": "erd",
+ "title": "사슬 5",
+ "tables": [
+  {
+   "id": "countries",
+   "name": "countries",
+   "columns": [
+    {
+     "name": "id",
+     "type": "bigint",
+     "keys": [
+      "PK"
+     ]
+    },
+    {
+     "name": "name",
+     "type": "varchar(80)"
+    }
+   ]
+  },
+  {
+   "id": "regions",
+   "name": "regions",
+   "columns": [
+    {
+     "name": "id",
+     "type": "bigint",
+     "keys": [
+      "PK"
+     ]
+    },
+    {
+     "name": "countrie_id",
+     "type": "bigint",
+     "keys": [
+      "FK"
+     ],
+     "nullable": false
+    },
+    {
+     "name": "name",
+     "type": "varchar(80)"
+    }
+   ]
+  },
+  {
+   "id": "cities",
+   "name": "cities",
+   "columns": [
+    {
+     "name": "id",
+     "type": "bigint",
+     "keys": [
+      "PK"
+     ]
+    },
+    {
+     "name": "region_id",
+     "type": "bigint",
+     "keys": [
+      "FK"
+     ],
+     "nullable": false
+    },
+    {
+     "name": "name",
+     "type": "varchar(80)"
+    }
+   ]
+  },
+  {
+   "id": "districts",
+   "name": "districts",
+   "columns": [
+    {
+     "name": "id",
+     "type": "bigint",
+     "keys": [
+      "PK"
+     ]
+    },
+    {
+     "name": "citie_id",
+     "type": "bigint",
+     "keys": [
+      "FK"
+     ],
+     "nullable": false
+    },
+    {
+     "name": "name",
+     "type": "varchar(80)"
+    }
+   ]
+  },
+  {
+   "id": "addresses",
+   "name": "addresses",
+   "columns": [
+    {
+     "name": "id",
+     "type": "bigint",
+     "keys": [
+      "PK"
+     ]
+    },
+    {
+     "name": "district_id",
+     "type": "bigint",
+     "keys": [
+      "FK"
+     ],
+     "nullable": false
+    },
+    {
+     "name": "name",
+     "type": "varchar(80)"
+    }
+   ]
+  }
+ ],
+ "relations": [
+  {
+   "from": {
+    "table": "regions",
+    "column": "countrie_id",
+    "count": "0..*"
+   },
+   "to": {
+    "table": "countries",
+    "column": "id",
+    "count": "1"
+   }
+  },
+  {
+   "from": {
+    "table": "cities",
+    "column": "region_id",
+    "count": "0..*"
+   },
+   "to": {
+    "table": "regions",
+    "column": "id",
+    "count": "1"
+   }
+  },
+  {
+   "from": {
+    "table": "districts",
+    "column": "citie_id",
+    "count": "0..*"
+   },
+   "to": {
+    "table": "cities",
+    "column": "id",
+    "count": "1"
+   }
+  },
+  {
+   "from": {
+    "table": "addresses",
+    "column": "district_id",
+    "count": "0..*"
+   },
+   "to": {
+    "table": "districts",
+    "column": "id",
+    "count": "1"
+   }
+  }
+ ]
+}

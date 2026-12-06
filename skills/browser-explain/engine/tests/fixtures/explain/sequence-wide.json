@@ -1,0 +1,38 @@
+{
+  "diagram": "sequence",
+  "title": "에이전트 규칙 평가 한 번의 시퀀스 다이어그램",
+  "participants": [
+    {"id": "u", "name": "사용자", "role": "person"},
+    {"id": "m", "name": "메인", "role": "app", "description": "평가를 이끄는 에이전트 세션"},
+    {"id": "r", "name": "실행기", "role": "app", "description": "스크립트"},
+    {"id": "t", "name": "시험 대상", "role": "external", "description": "Opus와 Sol 두 모델"},
+    {"id": "jc", "name": "판정자", "role": "external", "description": "Claude 쪽"},
+    {"id": "jo", "name": "판정자", "role": "external", "description": "OpenAI 쪽"}
+  ],
+  "messages": [
+    {"from": "u", "to": "m", "label": "지침을 고치고 평가 실행을 지시한다"},
+    {"from": "m", "to": "r", "label": "사례 파일 묶음으로 실행을 요청한다"},
+    {"kind": "loop", "branches": [
+      {"condition": "규칙 켬과 끔 × 두 도구 × 3회", "messages": [
+        {"from": "r", "to": "r", "label": "실행마다 새 격리 폴더에 세계와 설정을 깐다"},
+        {"from": "r", "to": "t", "label": "앞선 대화를 보낸다", "undecided": "앞선 대화를 실행마다 새로 만들지, 녹화를 나눠 쓸지 아직 고르지 않았다"},
+        {"from": "r", "to": "t", "label": "사례의 사용자 말을 보낸다"},
+        {"kind": "return", "from": "t", "to": "r", "label": "답하고 도구를 쓴다"},
+        {"from": "r", "to": "r", "label": "원문을 시도마다 지우지 않고 보존한다"}
+      ]}
+    ]},
+    {"from": "r", "to": "r", "label": "조건 이름을 가린 판정 묶음을 만든다"},
+    {"kind": "par", "branches": [
+      {"condition": "두 판정자에게 동시에", "messages": [{"from": "r", "to": "jc", "label": "판정 묶음을 준다"}]},
+      {"messages": [{"from": "r", "to": "jo", "label": "판정 묶음을 준다"}]}
+    ]},
+    {"kind": "note", "over": ["jc", "jo"], "text": "항목마다 충족, 위반, 확인 불가로 판정한다"},
+    {"kind": "opt", "branches": [
+      {"condition": "갈린 항목이 있을 때", "messages": [
+        {"from": "u", "to": "u", "label": "둘이 갈린 항목은 사용자가 판정한다", "undecided": "판정자 둘이 갈린 항목 중 사용자에게 올리는 범위를 아직 고르지 않았다"}
+      ]}
+    ]},
+    {"kind": "return", "from": "m", "to": "u", "label": "규칙별 결과를 보고한다 (3회 모두 통과 여부와 해석)"},
+    {"from": "u", "to": "u", "label": "뺄 규칙과 고칠 규칙을 판단한다"}
+  ]
+}

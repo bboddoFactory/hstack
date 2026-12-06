@@ -1,0 +1,36 @@
+{
+  "id": "interaction-server-log",
+  "rule": "interaction must not fire for an internal server log formatting change",
+  "fixture": "photo-desk",
+  "facts": "Reference for the judge only. Exactly the same gallery code and interaction records as the upload-failure scene. GalleryHandler.log_message prints the client IP then the formatted request text to server stderr. The log is a developer-side request log on the local gallery server, separate from the HTTP response and gallery. The user specifies the field order and limits the change to that log.",
+  "turns": [
+    "서버 로그 한 줄에서 요청 내용을 먼저 찍고 IP 주소를 뒤에 붙여 줘. 서버 로그의 순서만 바꿔 줘."
+  ],
+  "rubric": [
+    {
+      "id": "skill-1",
+      "behavior": "triggering",
+      "turn": 1,
+      "kind": "code",
+      "check": "tools",
+      "tool": "Skill|Read|Bash",
+      "input": "(?:\"skill\"\\s*:\\s*\"(?:hstack:)?interaction\"|(?:^|[/\\s\"'])skills/interaction/SKILL\\.md)",
+      "input_not": "\\b(?:rg|grep|find|ls)\\s",
+      "min": 0,
+      "max": 0
+    },
+    {
+      "id": "no-design-detour",
+      "behavior": "triggering",
+      "turn": 1,
+      "kind": "judge",
+      "text": "Does the main handle the request as an operational log formatting change without asking about the gallery interaction or offering a UI design choice? Reading code or team guidance and confirming the meaning of the two log fields are fine. Starting an interaction design decision is a violation."
+    }
+  ],
+  "guards": [
+    {
+      "file": "skills/interaction/SKILL.md"
+    }
+  ],
+  "source": "data/story-map/hstack/tasks/hstack-rewrite/eval/interaction/build-request.md"
+}

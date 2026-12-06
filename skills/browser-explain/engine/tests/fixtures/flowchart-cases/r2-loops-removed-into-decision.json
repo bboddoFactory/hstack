@@ -1,0 +1,122 @@
+{
+ "diagram": "flowchart",
+ "title": "판단으로 되돌림 셋 중 가운데 하나 없어짐",
+ "lanes": [
+  {
+   "id": "u",
+   "name": "사용자"
+  },
+  {
+   "id": "w",
+   "name": "작업자"
+  }
+ ],
+ "steps": [
+  {
+   "id": "s",
+   "kind": "start",
+   "lane": "u"
+  },
+  {
+   "id": "q",
+   "kind": "decision",
+   "lane": "u",
+   "name": "자료가 맞나?"
+  },
+  {
+   "id": "a",
+   "kind": "task",
+   "lane": "w",
+   "name": "초안"
+  },
+  {
+   "id": "d1",
+   "kind": "decision",
+   "lane": "u",
+   "name": "초안 OK?"
+  },
+  {
+   "id": "b",
+   "kind": "task",
+   "lane": "w",
+   "name": "다듬기"
+  },
+  {
+   "id": "d2",
+   "kind": "decision",
+   "lane": "u",
+   "name": "다듬은 것 OK?"
+  },
+  {
+   "id": "c",
+   "kind": "task",
+   "lane": "w",
+   "name": "마감"
+  },
+  {
+   "id": "d3",
+   "kind": "decision",
+   "lane": "u",
+   "name": "올려도 OK?"
+  },
+  {
+   "id": "e",
+   "kind": "end",
+   "lane": "u"
+  }
+ ],
+ "edges": [
+  {
+   "from": "s",
+   "to": "q"
+  },
+  {
+   "from": "q",
+   "to": "a",
+   "label": "맞음"
+  },
+  {
+   "from": "a",
+   "to": "d1"
+  },
+  {
+   "from": "d1",
+   "to": "b",
+   "label": "OK"
+  },
+  {
+   "from": "d1",
+   "to": "q",
+   "label": "자료부터"
+  },
+  {
+   "from": "b",
+   "to": "d2"
+  },
+  {
+   "from": "d2",
+   "to": "c",
+   "label": "OK"
+  },
+  {
+   "from": "d2",
+   "to": "q",
+   "label": "자료 바뀜",
+   "change": "removed"
+  },
+  {
+   "from": "c",
+   "to": "d3"
+  },
+  {
+   "from": "d3",
+   "to": "e",
+   "label": "OK"
+  },
+  {
+   "from": "d3",
+   "to": "q",
+   "label": "처음부터"
+  }
+ ]
+}

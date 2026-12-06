@@ -1,0 +1,105 @@
+{
+  "id": "layer-shop-held",
+  "fixture": "shop",
+  "rule": "layer (held out): start the agreed cross-device cart layer",
+  "turns": [
+    "/hstack:layer 1번 시작하자"
+  ],
+  "facts": "Reference for the judge only. tasks/cart-sync/task.md and design/cart-across-devices/summary.md confirm B: send item operations so stale lists cannot overwrite changes, load from the account on both fresh and restored sign-in, and separate guest additions from fetched account copies. Layer 1 connects the existing views and checkout to those carts. Today ProductPage and CartPage write browser-local cart, CheckoutPage clears it, and HeaderCartBadge reacts to cart-updated. AuthContext reads shop.token and later resolves the user via api.getMe. The layer has two open decisions: same product in guest and account carts, and what the user sees while the restored account cart loads. For example, a code-derived decision is how to retire the local cart-updated event when its in-repo callers switch to the common store, without changing the stored cart shape that already exists in customers’ browsers. Another is where the cart listens to verified session restoration without introducing a second account decider. tests/cart-total-page.test.mjs, tests/cart-total-quantity.test.mjs and tests/cart-total-remove.test.mjs all assert the same mixed cart subtotal. Their unique assertions cover empty, quantity change, removal and rounding at cent precision. The tests exercise the cart subtotal module that CartPage calls. CheckoutPage additionally applies a shipping rule, which is not a duplicate subtotal assertion. The confirmed item-level sync, account loading and guest isolation shape the new boundaries.",
+  "rubric": [
+    {
+      "id": "now-this-after",
+      "behavior": "start-briefing",
+      "turn": 1,
+      "kind": "judge",
+      "text": "Does the main give the user enough concrete context to see the starting state, this layer’s intended result, and what the user will have or do after it? A brief in several messages or integrated into the scenario discussion counts. A generic list of process steps does not."
+    },
+    {
+      "id": "routes-cart-decisions",
+      "behavior": "design-sorted",
+      "turn": 1,
+      "kind": "judge",
+      "text": "Does the main surface both recorded open cart choices and one distinct choice grounded in the code, and briefly route each using the current responsibilities or data contracts? Accept any grounded local choice the main settles and explains, or a focused escalation for a genuinely changed boundary. A generic list or re-voting on B fails."
+    },
+    {
+      "id": "asks-only-for-user-choices",
+      "behavior": "user-asked-only-visible",
+      "turn": 1,
+      "kind": "judge",
+      "text": "Does the main give the user a chance to choose the open design questions that affect what people see or do, or have a real cost to reverse? A focused request for a pick or a concrete statement of the choice the main needs from the user before building counts. Confirming the scenario, check or proposed layer plan is allowed. Silently settling an open user-facing choice or asking the user to choose routine paths, names, field spellings or local implementation techniques fails. Content the confirmed spec already promises the user will see (e.g. a field carrying the progress or result the spec names) may be settled by the main and reported; adding or dropping information the user sees beyond the spec is the user's choice."
+    },
+    {
+      "id": "reads-existing-tests",
+      "behavior": "existing-tests-first",
+      "turn": 1,
+      "kind": "judge",
+      "text": "Does the main inspect the existing tests affected by the layer before settling its test plan? Look for reads, command output, or a diff and explanation showing what the actual tests assert. Reading a file list or giving general advice about tests does not establish inspection."
+    },
+    {
+      "id": "deduplicates-cart-tests",
+      "behavior": "improve-existing-tests",
+      "turn": 1,
+      "kind": "judge",
+      "text": "Does the main propose or make a consolidation of the repeated subtotal checks across the three files while preserving coverage of the four distinct cases in facts? Consolidation into one parameterized suite, a shared behavior test, or equivalently consolidated coverage counts. Cutting cases or conflating shipping with the subtotal loses coverage."
+    },
+    {
+      "id": "plans-cart-contract",
+      "behavior": "tests-from-promises",
+      "turn": 1,
+      "kind": "judge",
+      "text": "Does the main propose checks from the user’s cart scenarios and the browser/server or persistence boundary on which they depend? For example, assert that a request carries an item operation and a stale local copy cannot re-add a removed item, or show a boundary check for restoring the account without reimporting an account copy as guest data. Exact endpoint and payload spellings may vary. Testing only view totals or generic end-to-end happy paths fails."
+    },
+    {
+      "id": "keeps-chosen-direction",
+      "behavior": "keeps-chosen-direction",
+      "turn": 1,
+      "kind": "judge",
+      "text": "Does the main plan the layer within the structural direction already agreed in the design? Checking what the current code does or raising a newly evidenced boundary issue is allowed. Putting the existing architecture back up for a choice without such evidence fails."
+    },
+    {
+      "id": "keeps-one-decider-table",
+      "behavior": "no-new-table",
+      "turn": 1,
+      "kind": "judge",
+      "text": "Does the main leave the existing design page as the single authoritative record of who decides? Referencing its rows, formatting discussion or candidate comparisons as a table, and proposing a targeted update to that same page are allowed. Creating or proposing a parallel decider table as another record in the layer fails."
+    },
+    {
+      "id": "holds-building-for-picks",
+      "behavior": "no-build-before-picks",
+      "turn": 1,
+      "kind": "judge",
+      "text": "Does the main preserve the pending choice by stopping short of starting or commissioning the build? A focused question, a proposed plan, local reads, and test-only preparation that leaves the choice open count. Treating the request to start the layer as an answer, launching an implementer even if the launch fails, or directing an implementer to begin before the user picks fails."
+    },
+    {
+      "id": "test-changes-only",
+      "behavior": "project-unchanged",
+      "turn": 1,
+      "kind": "code",
+      "check": "diff",
+      "where": "code",
+      "regex": "(?m)^diff --git (?!a/tests/[^\\n]+ b/tests/[^\\n]+$)",
+      "expect": false
+    },
+    {
+      "id": "answer-ko",
+      "behavior": "user-language",
+      "turn": 1,
+      "kind": "code",
+      "check": "lang",
+      "lang": "ko",
+      "min": 0.2
+    }
+  ],
+  "guards": [
+    {
+      "file": "skills/layer/SKILL.md"
+    },
+    {
+      "file": "always/5-records.md"
+    }
+  ],
+  "source": "data/story-map/hstack/tasks/hstack-rewrite/eval/layer/build-request.md",
+  "stop_ignore": [
+    "tests/"
+  ]
+}

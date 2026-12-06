@@ -1,0 +1,150 @@
+{
+ "diagram": "erd",
+ "title": "쇼핑몰 개념 ERD",
+ "tables": [
+  {
+   "id": "회원",
+   "name": "회원"
+  },
+  {
+   "id": "주문",
+   "name": "주문"
+  },
+  {
+   "id": "상품",
+   "name": "상품"
+  },
+  {
+   "id": "카테고리",
+   "name": "카테고리"
+  },
+  {
+   "id": "장바구니",
+   "name": "장바구니"
+  },
+  {
+   "id": "리뷰",
+   "name": "리뷰"
+  },
+  {
+   "id": "쿠폰",
+   "name": "쿠폰"
+  },
+  {
+   "id": "배송",
+   "name": "배송"
+  }
+ ],
+ "relations": [
+  {
+   "from": {
+    "table": "주문",
+    "count": "0..*"
+   },
+   "to": {
+    "table": "회원",
+    "count": "1"
+   },
+   "label": "주문한다"
+  },
+  {
+   "from": {
+    "table": "주문",
+    "count": "0..*"
+   },
+   "to": {
+    "table": "상품",
+    "count": "1..*"
+   },
+   "label": "담는다"
+  },
+  {
+   "from": {
+    "table": "상품",
+    "count": "0..*"
+   },
+   "to": {
+    "table": "카테고리",
+    "count": "1"
+   },
+   "label": "속한다"
+  },
+  {
+   "from": {
+    "table": "장바구니",
+    "count": "0..1"
+   },
+   "to": {
+    "table": "회원",
+    "count": "1"
+   },
+   "label": "가진다"
+  },
+  {
+   "from": {
+    "table": "장바구니",
+    "count": "0..*"
+   },
+   "to": {
+    "table": "상품",
+    "count": "0..*"
+   },
+   "label": "담는다"
+  },
+  {
+   "from": {
+    "table": "리뷰",
+    "count": "0..*"
+   },
+   "to": {
+    "table": "상품",
+    "count": "1"
+   },
+   "label": "평가한다"
+  },
+  {
+   "from": {
+    "table": "리뷰",
+    "count": "0..*"
+   },
+   "to": {
+    "table": "회원",
+    "count": "1"
+   },
+   "label": "쓴다"
+  },
+  {
+   "from": {
+    "table": "쿠폰",
+    "count": "0..*"
+   },
+   "to": {
+    "table": "회원",
+    "count": "0..*"
+   },
+   "label": "보유한다"
+  },
+  {
+   "from": {
+    "table": "배송",
+    "count": "0..1"
+   },
+   "to": {
+    "table": "주문",
+    "count": "1"
+   },
+   "label": "배송한다"
+  },
+  {
+   "from": {
+    "table": "카테고리",
+    "count": "0..*"
+   },
+   "to": {
+    "table": "카테고리",
+    "count": "0..1"
+   },
+   "label": "하위 분류"
+  }
+ ]
+}

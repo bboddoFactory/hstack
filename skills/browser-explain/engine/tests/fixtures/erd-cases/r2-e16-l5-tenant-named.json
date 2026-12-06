@@ -1,0 +1,959 @@
+{
+ "diagram": "erd",
+ "title": "멀티테넌트 커머스",
+ "tables": [
+  {
+   "id": "tenants",
+   "name": "tenants",
+   "columns": [
+    {
+     "name": "id",
+     "type": "bigint",
+     "keys": [
+      "PK"
+     ]
+    },
+    {
+     "name": "name",
+     "type": "varchar(100)"
+    }
+   ]
+  },
+  {
+   "id": "users",
+   "name": "users",
+   "columns": [
+    {
+     "name": "id",
+     "type": "bigint",
+     "keys": [
+      "PK"
+     ]
+    },
+    {
+     "name": "tenant_id",
+     "type": "bigint",
+     "keys": [
+      "FK"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "products",
+   "name": "products",
+   "columns": [
+    {
+     "name": "id",
+     "type": "bigint",
+     "keys": [
+      "PK"
+     ]
+    },
+    {
+     "name": "tenant_id",
+     "type": "bigint",
+     "keys": [
+      "FK"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "categories",
+   "name": "categories",
+   "columns": [
+    {
+     "name": "id",
+     "type": "bigint",
+     "keys": [
+      "PK"
+     ]
+    },
+    {
+     "name": "tenant_id",
+     "type": "bigint",
+     "keys": [
+      "FK"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "orders",
+   "name": "orders",
+   "columns": [
+    {
+     "name": "id",
+     "type": "bigint",
+     "keys": [
+      "PK"
+     ]
+    },
+    {
+     "name": "tenant_id",
+     "type": "bigint",
+     "keys": [
+      "FK"
+     ]
+    },
+    {
+     "name": "user_id",
+     "type": "bigint",
+     "keys": [
+      "FK"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "order_items",
+   "name": "order_items",
+   "columns": [
+    {
+     "name": "id",
+     "type": "bigint",
+     "keys": [
+      "PK"
+     ]
+    },
+    {
+     "name": "tenant_id",
+     "type": "bigint",
+     "keys": [
+      "FK"
+     ]
+    },
+    {
+     "name": "order_id",
+     "type": "bigint",
+     "keys": [
+      "FK"
+     ]
+    },
+    {
+     "name": "product_id",
+     "type": "bigint",
+     "keys": [
+      "FK"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "payments",
+   "name": "payments",
+   "columns": [
+    {
+     "name": "id",
+     "type": "bigint",
+     "keys": [
+      "PK"
+     ]
+    },
+    {
+     "name": "tenant_id",
+     "type": "bigint",
+     "keys": [
+      "FK"
+     ]
+    },
+    {
+     "name": "order_id",
+     "type": "bigint",
+     "keys": [
+      "FK"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "refunds",
+   "name": "refunds",
+   "columns": [
+    {
+     "name": "id",
+     "type": "bigint",
+     "keys": [
+      "PK"
+     ]
+    },
+    {
+     "name": "tenant_id",
+     "type": "bigint",
+     "keys": [
+      "FK"
+     ]
+    },
+    {
+     "name": "payment_id",
+     "type": "bigint",
+     "keys": [
+      "FK"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "shipments",
+   "name": "shipments",
+   "columns": [
+    {
+     "name": "id",
+     "type": "bigint",
+     "keys": [
+      "PK"
+     ]
+    },
+    {
+     "name": "tenant_id",
+     "type": "bigint",
+     "keys": [
+      "FK"
+     ]
+    },
+    {
+     "name": "order_id",
+     "type": "bigint",
+     "keys": [
+      "FK"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "reviews",
+   "name": "reviews",
+   "columns": [
+    {
+     "name": "id",
+     "type": "bigint",
+     "keys": [
+      "PK"
+     ]
+    },
+    {
+     "name": "tenant_id",
+     "type": "bigint",
+     "keys": [
+      "FK"
+     ]
+    },
+    {
+     "name": "user_id",
+     "type": "bigint",
+     "keys": [
+      "FK"
+     ]
+    },
+    {
+     "name": "product_id",
+     "type": "bigint",
+     "keys": [
+      "FK"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "carts",
+   "name": "carts",
+   "columns": [
+    {
+     "name": "id",
+     "type": "bigint",
+     "keys": [
+      "PK"
+     ]
+    },
+    {
+     "name": "tenant_id",
+     "type": "bigint",
+     "keys": [
+      "FK"
+     ]
+    },
+    {
+     "name": "user_id",
+     "type": "bigint",
+     "keys": [
+      "FK"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "cart_items",
+   "name": "cart_items",
+   "columns": [
+    {
+     "name": "id",
+     "type": "bigint",
+     "keys": [
+      "PK"
+     ]
+    },
+    {
+     "name": "tenant_id",
+     "type": "bigint",
+     "keys": [
+      "FK"
+     ]
+    },
+    {
+     "name": "cart_id",
+     "type": "bigint",
+     "keys": [
+      "FK"
+     ]
+    },
+    {
+     "name": "product_id",
+     "type": "bigint",
+     "keys": [
+      "FK"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "coupons",
+   "name": "coupons",
+   "columns": [
+    {
+     "name": "id",
+     "type": "bigint",
+     "keys": [
+      "PK"
+     ]
+    },
+    {
+     "name": "tenant_id",
+     "type": "bigint",
+     "keys": [
+      "FK"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "coupon_uses",
+   "name": "coupon_uses",
+   "columns": [
+    {
+     "name": "id",
+     "type": "bigint",
+     "keys": [
+      "PK"
+     ]
+    },
+    {
+     "name": "tenant_id",
+     "type": "bigint",
+     "keys": [
+      "FK"
+     ]
+    },
+    {
+     "name": "coupon_id",
+     "type": "bigint",
+     "keys": [
+      "FK"
+     ]
+    },
+    {
+     "name": "order_id",
+     "type": "bigint",
+     "keys": [
+      "FK"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "inventories",
+   "name": "inventories",
+   "columns": [
+    {
+     "name": "id",
+     "type": "bigint",
+     "keys": [
+      "PK"
+     ]
+    },
+    {
+     "name": "tenant_id",
+     "type": "bigint",
+     "keys": [
+      "FK"
+     ]
+    },
+    {
+     "name": "product_id",
+     "type": "bigint",
+     "keys": [
+      "FK"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "warehouses",
+   "name": "warehouses",
+   "columns": [
+    {
+     "name": "id",
+     "type": "bigint",
+     "keys": [
+      "PK"
+     ]
+    },
+    {
+     "name": "tenant_id",
+     "type": "bigint",
+     "keys": [
+      "FK"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "stock_moves",
+   "name": "stock_moves",
+   "columns": [
+    {
+     "name": "id",
+     "type": "bigint",
+     "keys": [
+      "PK"
+     ]
+    },
+    {
+     "name": "tenant_id",
+     "type": "bigint",
+     "keys": [
+      "FK"
+     ]
+    },
+    {
+     "name": "inventory_id",
+     "type": "bigint",
+     "keys": [
+      "FK"
+     ]
+    },
+    {
+     "name": "warehouse_id",
+     "type": "bigint",
+     "keys": [
+      "FK"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "suppliers",
+   "name": "suppliers",
+   "columns": [
+    {
+     "name": "id",
+     "type": "bigint",
+     "keys": [
+      "PK"
+     ]
+    },
+    {
+     "name": "tenant_id",
+     "type": "bigint",
+     "keys": [
+      "FK"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "purchase_orders",
+   "name": "purchase_orders",
+   "columns": [
+    {
+     "name": "id",
+     "type": "bigint",
+     "keys": [
+      "PK"
+     ]
+    },
+    {
+     "name": "tenant_id",
+     "type": "bigint",
+     "keys": [
+      "FK"
+     ]
+    },
+    {
+     "name": "supplier_id",
+     "type": "bigint",
+     "keys": [
+      "FK"
+     ]
+    }
+   ]
+  }
+ ],
+ "relations": [
+  {
+   "from": {
+    "table": "users",
+    "column": "tenant_id",
+    "count": "0..*"
+   },
+   "to": {
+    "table": "tenants",
+    "column": "id",
+    "count": "1"
+   },
+   "label": "소속"
+  },
+  {
+   "from": {
+    "table": "products",
+    "column": "tenant_id",
+    "count": "0..*"
+   },
+   "to": {
+    "table": "tenants",
+    "column": "id",
+    "count": "1"
+   },
+   "label": "만든 사람"
+  },
+  {
+   "from": {
+    "table": "categories",
+    "column": "tenant_id",
+    "count": "0..*"
+   },
+   "to": {
+    "table": "tenants",
+    "column": "id",
+    "count": "1"
+   },
+   "label": "대상"
+  },
+  {
+   "from": {
+    "table": "orders",
+    "column": "tenant_id",
+    "count": "0..*"
+   },
+   "to": {
+    "table": "tenants",
+    "column": "id",
+    "count": "1"
+   },
+   "label": "포함"
+  },
+  {
+   "from": {
+    "table": "orders",
+    "column": "user_id",
+    "count": "0..*"
+   },
+   "to": {
+    "table": "users",
+    "column": "id",
+    "count": "1"
+   },
+   "label": "참조"
+  },
+  {
+   "from": {
+    "table": "order_items",
+    "column": "tenant_id",
+    "count": "0..*"
+   },
+   "to": {
+    "table": "tenants",
+    "column": "id",
+    "count": "1"
+   },
+   "label": "소속"
+  },
+  {
+   "from": {
+    "table": "order_items",
+    "column": "order_id",
+    "count": "0..*"
+   },
+   "to": {
+    "table": "orders",
+    "column": "id",
+    "count": "1"
+   },
+   "label": "만든 사람"
+  },
+  {
+   "from": {
+    "table": "order_items",
+    "column": "product_id",
+    "count": "0..*"
+   },
+   "to": {
+    "table": "products",
+    "column": "id",
+    "count": "1"
+   },
+   "label": "대상"
+  },
+  {
+   "from": {
+    "table": "payments",
+    "column": "tenant_id",
+    "count": "0..*"
+   },
+   "to": {
+    "table": "tenants",
+    "column": "id",
+    "count": "1"
+   },
+   "label": "포함"
+  },
+  {
+   "from": {
+    "table": "payments",
+    "column": "order_id",
+    "count": "0..*"
+   },
+   "to": {
+    "table": "orders",
+    "column": "id",
+    "count": "1"
+   },
+   "label": "참조"
+  },
+  {
+   "from": {
+    "table": "refunds",
+    "column": "tenant_id",
+    "count": "0..*"
+   },
+   "to": {
+    "table": "tenants",
+    "column": "id",
+    "count": "1"
+   },
+   "label": "소속"
+  },
+  {
+   "from": {
+    "table": "refunds",
+    "column": "payment_id",
+    "count": "0..*"
+   },
+   "to": {
+    "table": "payments",
+    "column": "id",
+    "count": "1"
+   },
+   "label": "만든 사람"
+  },
+  {
+   "from": {
+    "table": "shipments",
+    "column": "tenant_id",
+    "count": "0..*"
+   },
+   "to": {
+    "table": "tenants",
+    "column": "id",
+    "count": "1"
+   },
+   "label": "대상"
+  },
+  {
+   "from": {
+    "table": "shipments",
+    "column": "order_id",
+    "count": "0..*"
+   },
+   "to": {
+    "table": "orders",
+    "column": "id",
+    "count": "1"
+   },
+   "label": "포함"
+  },
+  {
+   "from": {
+    "table": "reviews",
+    "column": "tenant_id",
+    "count": "0..*"
+   },
+   "to": {
+    "table": "tenants",
+    "column": "id",
+    "count": "1"
+   },
+   "label": "참조"
+  },
+  {
+   "from": {
+    "table": "reviews",
+    "column": "user_id",
+    "count": "0..*"
+   },
+   "to": {
+    "table": "users",
+    "column": "id",
+    "count": "1"
+   },
+   "label": "소속"
+  },
+  {
+   "from": {
+    "table": "reviews",
+    "column": "product_id",
+    "count": "0..*"
+   },
+   "to": {
+    "table": "products",
+    "column": "id",
+    "count": "1"
+   },
+   "label": "만든 사람"
+  },
+  {
+   "from": {
+    "table": "carts",
+    "column": "tenant_id",
+    "count": "0..*"
+   },
+   "to": {
+    "table": "tenants",
+    "column": "id",
+    "count": "1"
+   },
+   "label": "대상"
+  },
+  {
+   "from": {
+    "table": "carts",
+    "column": "user_id",
+    "count": "0..*"
+   },
+   "to": {
+    "table": "users",
+    "column": "id",
+    "count": "1"
+   },
+   "label": "포함"
+  },
+  {
+   "from": {
+    "table": "cart_items",
+    "column": "tenant_id",
+    "count": "0..*"
+   },
+   "to": {
+    "table": "tenants",
+    "column": "id",
+    "count": "1"
+   },
+   "label": "참조"
+  },
+  {
+   "from": {
+    "table": "cart_items",
+    "column": "cart_id",
+    "count": "0..*"
+   },
+   "to": {
+    "table": "carts",
+    "column": "id",
+    "count": "1"
+   },
+   "label": "소속"
+  },
+  {
+   "from": {
+    "table": "cart_items",
+    "column": "product_id",
+    "count": "0..*"
+   },
+   "to": {
+    "table": "products",
+    "column": "id",
+    "count": "1"
+   },
+   "label": "만든 사람"
+  },
+  {
+   "from": {
+    "table": "coupons",
+    "column": "tenant_id",
+    "count": "0..*"
+   },
+   "to": {
+    "table": "tenants",
+    "column": "id",
+    "count": "1"
+   },
+   "label": "대상"
+  },
+  {
+   "from": {
+    "table": "coupon_uses",
+    "column": "tenant_id",
+    "count": "0..*"
+   },
+   "to": {
+    "table": "tenants",
+    "column": "id",
+    "count": "1"
+   },
+   "label": "포함"
+  },
+  {
+   "from": {
+    "table": "coupon_uses",
+    "column": "coupon_id",
+    "count": "0..*"
+   },
+   "to": {
+    "table": "coupons",
+    "column": "id",
+    "count": "1"
+   },
+   "label": "참조"
+  },
+  {
+   "from": {
+    "table": "coupon_uses",
+    "column": "order_id",
+    "count": "0..*"
+   },
+   "to": {
+    "table": "orders",
+    "column": "id",
+    "count": "1"
+   },
+   "label": "소속"
+  },
+  {
+   "from": {
+    "table": "inventories",
+    "column": "tenant_id",
+    "count": "0..*"
+   },
+   "to": {
+    "table": "tenants",
+    "column": "id",
+    "count": "1"
+   },
+   "label": "만든 사람"
+  },
+  {
+   "from": {
+    "table": "inventories",
+    "column": "product_id",
+    "count": "0..*"
+   },
+   "to": {
+    "table": "products",
+    "column": "id",
+    "count": "1"
+   },
+   "label": "대상"
+  },
+  {
+   "from": {
+    "table": "warehouses",
+    "column": "tenant_id",
+    "count": "0..*"
+   },
+   "to": {
+    "table": "tenants",
+    "column": "id",
+    "count": "1"
+   },
+   "label": "포함"
+  },
+  {
+   "from": {
+    "table": "stock_moves",
+    "column": "tenant_id",
+    "count": "0..*"
+   },
+   "to": {
+    "table": "tenants",
+    "column": "id",
+    "count": "1"
+   },
+   "label": "참조"
+  },
+  {
+   "from": {
+    "table": "stock_moves",
+    "column": "inventory_id",
+    "count": "0..*"
+   },
+   "to": {
+    "table": "inventories",
+    "column": "id",
+    "count": "1"
+   },
+   "label": "소속"
+  },
+  {
+   "from": {
+    "table": "stock_moves",
+    "column": "warehouse_id",
+    "count": "0..*"
+   },
+   "to": {
+    "table": "warehouses",
+    "column": "id",
+    "count": "1"
+   },
+   "label": "만든 사람"
+  },
+  {
+   "from": {
+    "table": "suppliers",
+    "column": "tenant_id",
+    "count": "0..*"
+   },
+   "to": {
+    "table": "tenants",
+    "column": "id",
+    "count": "1"
+   },
+   "label": "대상"
+  },
+  {
+   "from": {
+    "table": "purchase_orders",
+    "column": "tenant_id",
+    "count": "0..*"
+   },
+   "to": {
+    "table": "tenants",
+    "column": "id",
+    "count": "1"
+   },
+   "label": "포함"
+  },
+  {
+   "from": {
+    "table": "purchase_orders",
+    "column": "supplier_id",
+    "count": "0..*"
+   },
+   "to": {
+    "table": "suppliers",
+    "column": "id",
+    "count": "1"
+   },
+   "label": "참조"
+  }
+ ]
+}

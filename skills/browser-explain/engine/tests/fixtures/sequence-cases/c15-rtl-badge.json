@@ -1,0 +1,26 @@
+{
+  "diagram": "sequence",
+  "title": "오른쪽에서 왼쪽 배지",
+  "participants": [
+    {
+      "id": "a",
+      "name": "요청자"
+    },
+    {
+      "id": "b",
+      "name": "처리자"
+    },
+    {
+      "id": "c",
+      "name": "저장 담당"
+    }
+  ],
+  "messages": [
+    {
+      "from": "c",
+      "to": "a",
+      "label": "저장 결과를 요청자에게 바로 알림",
+      "change": "changed"
+    }
+  ]
+}

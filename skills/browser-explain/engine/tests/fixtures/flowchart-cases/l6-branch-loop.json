@@ -1,0 +1,6 @@
+{"diagram":"flowchart","title":"되돌림을 받는 갈래","lanes":[{"id":"u","name":"사용자"},{"id":"m","name":"메인"}],
+ "steps":[{"id":"s","kind":"start","lane":"u"},{"id":"q","kind":"decision","lane":"u","name":"준비됐나?"},
+  {"id":"a","kind":"task","lane":"m","name":"바로 보내기"},{"id":"b","kind":"task","lane":"u","name":"준비하기"},
+  {"id":"q2","kind":"decision","lane":"u","name":"다 됐나?"},{"id":"e","kind":"end","lane":"u"}],
+ "edges":[{"from":"s","to":"q"},{"from":"q","to":"a","label":"예"},{"from":"q","to":"b","label":"아니오"},
+  {"from":"b","to":"q2"},{"from":"q2","to":"e","label":"됨"},{"from":"q2","to":"b","label":"덜 됨"},{"from":"a","to":"e"}]}

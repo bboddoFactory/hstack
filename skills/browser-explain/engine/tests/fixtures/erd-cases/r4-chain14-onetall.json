@@ -1,0 +1,606 @@
+{
+ "diagram": "erd",
+ "title": "사슬 14, 한 테이블만 컬럼 28개",
+ "tables": [
+  {
+   "id": "step0",
+   "name": "step_0",
+   "columns": [
+    {
+     "name": "id",
+     "type": "bigint",
+     "keys": [
+      "PK"
+     ]
+    },
+    {
+     "name": "name",
+     "type": "varchar(80)"
+    }
+   ]
+  },
+  {
+   "id": "step1",
+   "name": "step_1",
+   "columns": [
+    {
+     "name": "id",
+     "type": "bigint",
+     "keys": [
+      "PK"
+     ]
+    },
+    {
+     "name": "step0_id",
+     "type": "bigint",
+     "keys": [
+      "FK"
+     ],
+     "nullable": false
+    },
+    {
+     "name": "name",
+     "type": "varchar(80)"
+    }
+   ]
+  },
+  {
+   "id": "step2",
+   "name": "step_2",
+   "columns": [
+    {
+     "name": "id",
+     "type": "bigint",
+     "keys": [
+      "PK"
+     ]
+    },
+    {
+     "name": "step1_id",
+     "type": "bigint",
+     "keys": [
+      "FK"
+     ],
+     "nullable": false
+    },
+    {
+     "name": "name",
+     "type": "varchar(80)"
+    }
+   ]
+  },
+  {
+   "id": "step3",
+   "name": "step_3",
+   "columns": [
+    {
+     "name": "id",
+     "type": "bigint",
+     "keys": [
+      "PK"
+     ]
+    },
+    {
+     "name": "step2_id",
+     "type": "bigint",
+     "keys": [
+      "FK"
+     ],
+     "nullable": false
+    },
+    {
+     "name": "name",
+     "type": "varchar(80)"
+    },
+    {
+     "name": "attr_0",
+     "type": "text"
+    },
+    {
+     "name": "attr_1",
+     "type": "text"
+    },
+    {
+     "name": "attr_2",
+     "type": "text"
+    },
+    {
+     "name": "attr_3",
+     "type": "text"
+    },
+    {
+     "name": "attr_4",
+     "type": "text"
+    },
+    {
+     "name": "attr_5",
+     "type": "text"
+    },
+    {
+     "name": "attr_6",
+     "type": "text"
+    },
+    {
+     "name": "attr_7",
+     "type": "text"
+    },
+    {
+     "name": "attr_8",
+     "type": "text"
+    },
+    {
+     "name": "attr_9",
+     "type": "text"
+    },
+    {
+     "name": "attr_10",
+     "type": "text"
+    },
+    {
+     "name": "attr_11",
+     "type": "text"
+    },
+    {
+     "name": "attr_12",
+     "type": "text"
+    },
+    {
+     "name": "attr_13",
+     "type": "text"
+    },
+    {
+     "name": "attr_14",
+     "type": "text"
+    },
+    {
+     "name": "attr_15",
+     "type": "text"
+    },
+    {
+     "name": "attr_16",
+     "type": "text"
+    },
+    {
+     "name": "attr_17",
+     "type": "text"
+    },
+    {
+     "name": "attr_18",
+     "type": "text"
+    },
+    {
+     "name": "attr_19",
+     "type": "text"
+    },
+    {
+     "name": "attr_20",
+     "type": "text"
+    },
+    {
+     "name": "attr_21",
+     "type": "text"
+    },
+    {
+     "name": "attr_22",
+     "type": "text"
+    },
+    {
+     "name": "attr_23",
+     "type": "text"
+    },
+    {
+     "name": "attr_24",
+     "type": "text"
+    }
+   ]
+  },
+  {
+   "id": "step4",
+   "name": "step_4",
+   "columns": [
+    {
+     "name": "id",
+     "type": "bigint",
+     "keys": [
+      "PK"
+     ]
+    },
+    {
+     "name": "step3_id",
+     "type": "bigint",
+     "keys": [
+      "FK"
+     ],
+     "nullable": false
+    },
+    {
+     "name": "name",
+     "type": "varchar(80)"
+    }
+   ]
+  },
+  {
+   "id": "step5",
+   "name": "step_5",
+   "columns": [
+    {
+     "name": "id",
+     "type": "bigint",
+     "keys": [
+      "PK"
+     ]
+    },
+    {
+     "name": "step4_id",
+     "type": "bigint",
+     "keys": [
+      "FK"
+     ],
+     "nullable": false
+    },
+    {
+     "name": "name",
+     "type": "varchar(80)"
+    }
+   ]
+  },
+  {
+   "id": "step6",
+   "name": "step_6",
+   "columns": [
+    {
+     "name": "id",
+     "type": "bigint",
+     "keys": [
+      "PK"
+     ]
+    },
+    {
+     "name": "step5_id",
+     "type": "bigint",
+     "keys": [
+      "FK"
+     ],
+     "nullable": false
+    },
+    {
+     "name": "name",
+     "type": "varchar(80)"
+    }
+   ]
+  },
+  {
+   "id": "step7",
+   "name": "step_7",
+   "columns": [
+    {
+     "name": "id",
+     "type": "bigint",
+     "keys": [
+      "PK"
+     ]
+    },
+    {
+     "name": "step6_id",
+     "type": "bigint",
+     "keys": [
+      "FK"
+     ],
+     "nullable": false
+    },
+    {
+     "name": "name",
+     "type": "varchar(80)"
+    }
+   ]
+  },
+  {
+   "id": "step8",
+   "name": "step_8",
+   "columns": [
+    {
+     "name": "id",
+     "type": "bigint",
+     "keys": [
+      "PK"
+     ]
+    },
+    {
+     "name": "step7_id",
+     "type": "bigint",
+     "keys": [
+      "FK"
+     ],
+     "nullable": false
+    },
+    {
+     "name": "name",
+     "type": "varchar(80)"
+    }
+   ]
+  },
+  {
+   "id": "step9",
+   "name": "step_9",
+   "columns": [
+    {
+     "name": "id",
+     "type": "bigint",
+     "keys": [
+      "PK"
+     ]
+    },
+    {
+     "name": "step8_id",
+     "type": "bigint",
+     "keys": [
+      "FK"
+     ],
+     "nullable": false
+    },
+    {
+     "name": "name",
+     "type": "varchar(80)"
+    }
+   ]
+  },
+  {
+   "id": "step10",
+   "name": "step_10",
+   "columns": [
+    {
+     "name": "id",
+     "type": "bigint",
+     "keys": [
+      "PK"
+     ]
+    },
+    {
+     "name": "step9_id",
+     "type": "bigint",
+     "keys": [
+      "FK"
+     ],
+     "nullable": false
+    },
+    {
+     "name": "name",
+     "type": "varchar(80)"
+    }
+   ]
+  },
+  {
+   "id": "step11",
+   "name": "step_11",
+   "columns": [
+    {
+     "name": "id",
+     "type": "bigint",
+     "keys": [
+      "PK"
+     ]
+    },
+    {
+     "name": "step10_id",
+     "type": "bigint",
+     "keys": [
+      "FK"
+     ],
+     "nullable": false
+    },
+    {
+     "name": "name",
+     "type": "varchar(80)"
+    }
+   ]
+  },
+  {
+   "id": "step12",
+   "name": "step_12",
+   "columns": [
+    {
+     "name": "id",
+     "type": "bigint",
+     "keys": [
+      "PK"
+     ]
+    },
+    {
+     "name": "step11_id",
+     "type": "bigint",
+     "keys": [
+      "FK"
+     ],
+     "nullable": false
+    },
+    {
+     "name": "name",
+     "type": "varchar(80)"
+    }
+   ]
+  },
+  {
+   "id": "step13",
+   "name": "step_13",
+   "columns": [
+    {
+     "name": "id",
+     "type": "bigint",
+     "keys": [
+      "PK"
+     ]
+    },
+    {
+     "name": "step12_id",
+     "type": "bigint",
+     "keys": [
+      "FK"
+     ],
+     "nullable": false
+    },
+    {
+     "name": "name",
+     "type": "varchar(80)"
+    }
+   ]
+  }
+ ],
+ "relations": [
+  {
+   "from": {
+    "table": "step1",
+    "column": "step0_id",
+    "count": "0..*"
+   },
+   "to": {
+    "table": "step0",
+    "column": "id",
+    "count": "1"
+   }
+  },
+  {
+   "from": {
+    "table": "step2",
+    "column": "step1_id",
+    "count": "0..*"
+   },
+   "to": {
+    "table": "step1",
+    "column": "id",
+    "count": "1"
+   }
+  },
+  {
+   "from": {
+    "table": "step3",
+    "column": "step2_id",
+    "count": "0..*"
+   },
+   "to": {
+    "table": "step2",
+    "column": "id",
+    "count": "1"
+   }
+  },
+  {
+   "from": {
+    "table": "step4",
+    "column": "step3_id",
+    "count": "0..*"
+   },
+   "to": {
+    "table": "step3",
+    "column": "id",
+    "count": "1"
+   }
+  },
+  {
+   "from": {
+    "table": "step5",
+    "column": "step4_id",
+    "count": "0..*"
+   },
+   "to": {
+    "table": "step4",
+    "column": "id",
+    "count": "1"
+   }
+  },
+  {
+   "from": {
+    "table": "step6",
+    "column": "step5_id",
+    "count": "0..*"
+   },
+   "to": {
+    "table": "step5",
+    "column": "id",
+    "count": "1"
+   }
+  },
+  {
+   "from": {
+    "table": "step7",
+    "column": "step6_id",
+    "count": "0..*"
+   },
+   "to": {
+    "table": "step6",
+    "column": "id",
+    "count": "1"
+   }
+  },
+  {
+   "from": {
+    "table": "step8",
+    "column": "step7_id",
+    "count": "0..*"
+   },
+   "to": {
+    "table": "step7",
+    "column": "id",
+    "count": "1"
+   }
+  },
+  {
+   "from": {
+    "table": "step9",
+    "column": "step8_id",
+    "count": "0..*"
+   },
+   "to": {
+    "table": "step8",
+    "column": "id",
+    "count": "1"
+   }
+  },
+  {
+   "from": {
+    "table": "step10",
+    "column": "step9_id",
+    "count": "0..*"
+   },
+   "to": {
+    "table": "step9",
+    "column": "id",
+    "count": "1"
+   }
+  },
+  {
+   "from": {
+    "table": "step11",
+    "column": "step10_id",
+    "count": "0..*"
+   },
+   "to": {
+    "table": "step10",
+    "column": "id",
+    "count": "1"
+   }
+  },
+  {
+   "from": {
+    "table": "step12",
+    "column": "step11_id",
+    "count": "0..*"
+   },
+   "to": {
+    "table": "step11",
+    "column": "id",
+    "count": "1"
+   }
+  },
+  {
+   "from": {
+    "table": "step13",
+    "column": "step12_id",
+    "count": "0..*"
+   },
+   "to": {
+    "table": "step12",
+    "column": "id",
+    "count": "1"
+   }
+  }
+ ]
+}

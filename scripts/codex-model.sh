@@ -1,6 +1,7 @@
 #!/bin/sh
-# codex-model.sh <계열>: Codex 모델 목록(models_cache.json)에서 gpt-<판>-<계열> 중
-# 판이 가장 높은 slug 하나를 출력한다. 없거나 목록을 못 읽으면 출력 없이 오류로 끝난다.
+# codex-model.sh <family> prints the slug with the highest version among gpt-<version>-<family> models
+# in the Codex model list (models_cache.json). If no match exists or the list cannot be read,
+# it exits with an error and leaves stdout empty.
 exec python3 -I - "$1" <<'EOF'
 import json, os, re, sys
 
@@ -12,12 +13,12 @@ def fail(msg):
     sys.exit(1)
 
 if not family:
-    fail("usage: codex-model.sh <계열>")
+    fail("usage: codex-model.sh <family>")
 try:
     with open(path) as f:
         slugs = [m["slug"] for m in json.load(f)["models"]]
 except (OSError, ValueError, KeyError, TypeError) as e:
-    fail("모델 목록을 읽을 수 없다: %s (%s)" % (path, e))
+    fail("Could not read the model list: %s (%s)" % (path, e))
 
 pattern = re.compile(r"gpt-(\d+(?:\.\d+)*)-" + re.escape(family), re.IGNORECASE)
 found = []
@@ -26,6 +27,6 @@ for s in slugs:
     if m:
         found.append((tuple(int(n) for n in m.group(1).split(".")), s))
 if not found:
-    fail("계열 '%s'에 맞는 모델이 없다: %s" % (family, path))
+    fail("No matching model for family '%s': %s" % (family, path))
 print(max(found)[1])
 EOF

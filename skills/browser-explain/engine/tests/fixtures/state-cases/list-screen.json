@@ -1,0 +1,3 @@
+{"diagram":"state-machine","title":"목록 화면","initial":"loading",
+ "states":[{"id":"loading","name":"불러오는 중"},{"id":"list","name":"목록"},{"id":"empty","name":"비어 있음"},{"id":"error","name":"오류"}],
+ "transitions":[{"from":"loading","to":"list","event":"응답","guard":"1개 이상"},{"from":"loading","to":"empty","event":"응답","guard":"0개"},{"from":"loading","to":"error","event":"요청 실패"},{"from":"error","to":"loading","sender":"사용자","event":"다시 시도"},{"from":"list","to":"loading","sender":"사용자","event":"새로고침"}]}

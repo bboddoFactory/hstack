@@ -1,0 +1,120 @@
+{
+  "diagram": "flowchart",
+  "title": "두 병렬 작업 묶음이 다른 담당자에게 일을 넘김",
+  "lanes": [
+    {
+      "id": "A",
+      "name": "담당자 A"
+    },
+    {
+      "id": "B",
+      "name": "담당자 B"
+    },
+    {
+      "id": "C",
+      "name": "담당자 C"
+    },
+    {
+      "id": "D",
+      "name": "담당자 D"
+    }
+  ],
+  "steps": [
+    {
+      "id": "p",
+      "kind": "parallel",
+      "lane": "A"
+    },
+    {
+      "id": "pa",
+      "kind": "parallel",
+      "lane": "A"
+    },
+    {
+      "id": "pb",
+      "kind": "parallel",
+      "lane": "B"
+    },
+    {
+      "id": "b",
+      "kind": "task",
+      "lane": "B",
+      "name": "B 작업"
+    },
+    {
+      "id": "a",
+      "kind": "task",
+      "lane": "A",
+      "name": "A 작업"
+    },
+    {
+      "id": "c",
+      "kind": "task",
+      "lane": "C",
+      "name": "C 작업"
+    },
+    {
+      "id": "d",
+      "kind": "task",
+      "lane": "D",
+      "name": "D 작업"
+    },
+    {
+      "id": "j",
+      "kind": "parallel",
+      "lane": "A"
+    },
+    {
+      "id": "end",
+      "kind": "end",
+      "lane": "A",
+      "name": "완료"
+    }
+  ],
+  "edges": [
+    {
+      "from": "p",
+      "to": "pa"
+    },
+    {
+      "from": "p",
+      "to": "pb"
+    },
+    {
+      "from": "pa",
+      "to": "b"
+    },
+    {
+      "from": "pb",
+      "to": "a"
+    },
+    {
+      "from": "pa",
+      "to": "c"
+    },
+    {
+      "from": "pb",
+      "to": "d"
+    },
+    {
+      "from": "a",
+      "to": "j"
+    },
+    {
+      "from": "b",
+      "to": "j"
+    },
+    {
+      "from": "c",
+      "to": "j"
+    },
+    {
+      "from": "d",
+      "to": "j"
+    },
+    {
+      "from": "j",
+      "to": "end"
+    }
+  ]
+}

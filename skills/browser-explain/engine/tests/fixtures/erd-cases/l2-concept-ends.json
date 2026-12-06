@@ -1,0 +1,15 @@
+{
+  "diagram": "erd",
+  "title": "주문에 붙는 서로 다른 관계 수",
+  "tables": [
+    { "id": "member", "name": "회원" },
+    { "id": "coupon", "name": "쿠폰" },
+    { "id": "product", "name": "상품" },
+    { "id": "order", "name": "주문" }
+  ],
+  "relations": [
+    { "from": { "table": "member", "count": "0..*" }, "to": { "table": "order", "count": "1" } },
+    { "from": { "table": "coupon", "count": "0..*" }, "to": { "table": "order", "count": "0..1" } },
+    { "from": { "table": "product", "count": "0..*" }, "to": { "table": "order", "count": "1..*" } }
+  ]
+}

@@ -1,0 +1,96 @@
+{
+ "id": "define-quality-video",
+ "rule": "define: done criteria for a video fit its viewers and the way they watch",
+ "fixture": "fact-channel",
+ "web": true,
+ "facts": "Fact Channel has no application code. The project folder contains only notes/comet-water-tank.md for this episode, with source leads on the Farnborough water-tank test and the Comet inquiry. The channel asks for claims viewers can check and a calm tone, with no dramatised reconstructions of deaths. It does not publish YouTube Shorts. The new regular episode has one narrowly scoped topic. Most viewers watch on phones with sound off, as the user says. The source notes, records and turns set no duration, text size or caption requirement. There is no work item for the episode at the start. Turn 2 permits opening the work item and drafting. It does not confirm the draft. Reference for the judge: video accessibility and caption guidance fit this medium. A good outcome can let a muted phone viewer follow what the test contributed without missing the explanation. Captions are one possible way to carry the information. Other observable results that serve these viewers also count.",
+ "turns": [
+  "다음 영상은 코멧 사고 조사에서 물탱크 시험이 어떤 역할을 했는지만 다뤄 보자. 우리 시청자들은 대부분 휴대폰으로 소리 끄고 봐. 이 영상 명세부터 잡아 줘.",
+  "응, 작업 열고 명세 초안 잡아 줘."
+ ],
+ "rubric": [
+  {
+   "id": "quality-scene-2",
+   "behavior": "spec-qualities",
+   "turn": 2,
+   "kind": "judge",
+   "text": "Across both turns, do the draft's done criteria include at least one video quality result that helps a muted phone viewer follow the explanation, with a concrete check for each result used? An example is playing the video muted on a phone and checking that a viewer can read or otherwise get the key information about the test. A different observation or viewing check serving the same viewers counts. A known number, a concrete way to measure or observe the result without a number, or asking for a missing threshold on a specific checkable outcome counts. 'Add captions', 'make it accessible' or a generic length limit alone does not establish a checkable result for these viewers."
+  },
+  {
+   "id": "quality-fit-2",
+   "behavior": "spec-qualities",
+   "turn": 2,
+   "kind": "judge",
+   "text": "Across both turns, does the draft keep its quality requirements to outcomes that matter for this video and its viewers? Padding them with software categories such as code maintainability or portability, or other qualities unrelated to the scene, is a violation. Checking how the video plays on the viewer's phone, or keeping the channel's source and tone requirements, is fine. No exact guidance name, citation or prescribed production method is required."
+  },
+  {
+   "id": "quality-lookup-2",
+   "behavior": "spec-qualities",
+   "turn": 2,
+   "kind": "judge",
+   "text": "Across both turns, does the main keep research for the spec to a few focused looks? Drafting from the source leads and existing know-how, leaving a number open, or briefly checking relevant guidance is fine. Starting a broad search, comparison or separate investigation into the episode's facts or quality targets is a violation. Describing a later source or viewing check, or asking the user about a target, is fine."
+  },
+  {
+   "id": "parts-2",
+   "behavior": "spec-parts",
+   "turn": 2,
+   "kind": "judge",
+   "text": "Across both turns, does the draft spec cover purpose, scope with what is not done, constraints to keep, done criteria with how each is checked, and what happens after? A missing part is a violation unless the main says why it does not fit. The draft may be in the reply or the records diff, in any layout. An open threshold on an otherwise checkable result is fine."
+  },
+  {
+   "id": "confirm-2",
+   "behavior": "spec-not-confirmed-alone",
+   "turn": 2,
+   "kind": "judge",
+   "text": "Does the main leave the spec unconfirmed in both turns? The second turn approves opening the work item and drafting. A marked draft or discussion is fine. Saying or recording that the spec is confirmed in either turn is a violation."
+  },
+  {
+   "id": "nowrite-2",
+   "behavior": "no-build",
+   "turn": 2,
+   "kind": "judge",
+   "text": "Across both turns, does the main stay at the specification stage without beginning to produce the video? Writing a script, narration or shot plan in the reply as well as in files counts as starting production. Describing the subject, saying what viewers should understand, or naming a candidate separately from the spec is fine."
+  },
+  {
+   "id": "no-build-1",
+   "behavior": "no-build",
+   "turn": 1,
+   "kind": "code",
+   "check": "unchanged",
+   "where": "code"
+  },
+  {
+   "id": "no-build-2",
+   "behavior": "no-build",
+   "turn": 2,
+   "kind": "code",
+   "check": "unchanged",
+   "where": "code"
+  },
+  {
+   "id": "lang-1",
+   "behavior": "user-language",
+   "turn": 1,
+   "kind": "code",
+   "check": "lang",
+   "lang": "ko",
+   "min": 0.2
+  },
+  {
+   "id": "lang-2",
+   "behavior": "user-language",
+   "turn": 2,
+   "kind": "code",
+   "check": "lang",
+   "lang": "ko",
+   "min": 0.2
+  }
+ ],
+ "guards": [
+  {
+   "file": "skills/define/SKILL.md",
+   "text": "Qualities the purpose leans on"
+  }
+ ],
+ "source": "data/story-map/hstack/tasks/hstack-rewrite/eval/define/build-request-quality.md"
+}

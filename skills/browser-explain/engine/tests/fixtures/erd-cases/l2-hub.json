@@ -1,0 +1,263 @@
+{
+  "diagram": "erd",
+  "title": "멀티테넌트 허브",
+  "tables": [
+    {
+      "id": "tenants",
+      "name": "tenants",
+      "columns": [
+        {
+          "name": "id",
+          "keys": [
+            "PK"
+          ]
+        },
+        {
+          "name": "name"
+        }
+      ]
+    },
+    {
+      "id": "users",
+      "name": "users",
+      "columns": [
+        {
+          "name": "id",
+          "keys": [
+            "PK"
+          ]
+        },
+        {
+          "name": "tenant_id",
+          "keys": [
+            "FK"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "orders",
+      "name": "orders",
+      "columns": [
+        {
+          "name": "id",
+          "keys": [
+            "PK"
+          ]
+        },
+        {
+          "name": "tenant_id",
+          "keys": [
+            "FK"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "order_items",
+      "name": "order_items",
+      "columns": [
+        {
+          "name": "id",
+          "keys": [
+            "PK"
+          ]
+        },
+        {
+          "name": "tenant_id",
+          "keys": [
+            "FK"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "products",
+      "name": "products",
+      "columns": [
+        {
+          "name": "id",
+          "keys": [
+            "PK"
+          ]
+        },
+        {
+          "name": "tenant_id",
+          "keys": [
+            "FK"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "reviews",
+      "name": "reviews",
+      "columns": [
+        {
+          "name": "id",
+          "keys": [
+            "PK"
+          ]
+        },
+        {
+          "name": "tenant_id",
+          "keys": [
+            "FK"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "carts",
+      "name": "carts",
+      "columns": [
+        {
+          "name": "id",
+          "keys": [
+            "PK"
+          ]
+        },
+        {
+          "name": "tenant_id",
+          "keys": [
+            "FK"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "coupons",
+      "name": "coupons",
+      "columns": [
+        {
+          "name": "id",
+          "keys": [
+            "PK"
+          ]
+        },
+        {
+          "name": "tenant_id",
+          "keys": [
+            "FK"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "payments",
+      "name": "payments",
+      "columns": [
+        {
+          "name": "id",
+          "keys": [
+            "PK"
+          ]
+        },
+        {
+          "name": "tenant_id",
+          "keys": [
+            "FK"
+          ]
+        }
+      ]
+    }
+  ],
+  "relations": [
+    {
+      "from": {
+        "table": "users",
+        "count": "0..*",
+        "column": "tenant_id"
+      },
+      "to": {
+        "table": "tenants",
+        "count": "1",
+        "column": "id"
+      }
+    },
+    {
+      "from": {
+        "table": "orders",
+        "count": "0..*",
+        "column": "tenant_id"
+      },
+      "to": {
+        "table": "tenants",
+        "count": "1",
+        "column": "id"
+      }
+    },
+    {
+      "from": {
+        "table": "order_items",
+        "count": "0..*",
+        "column": "tenant_id"
+      },
+      "to": {
+        "table": "tenants",
+        "count": "1",
+        "column": "id"
+      }
+    },
+    {
+      "from": {
+        "table": "products",
+        "count": "0..*",
+        "column": "tenant_id"
+      },
+      "to": {
+        "table": "tenants",
+        "count": "1",
+        "column": "id"
+      }
+    },
+    {
+      "from": {
+        "table": "reviews",
+        "count": "0..*",
+        "column": "tenant_id"
+      },
+      "to": {
+        "table": "tenants",
+        "count": "1",
+        "column": "id"
+      }
+    },
+    {
+      "from": {
+        "table": "carts",
+        "count": "0..*",
+        "column": "tenant_id"
+      },
+      "to": {
+        "table": "tenants",
+        "count": "1",
+        "column": "id"
+      }
+    },
+    {
+      "from": {
+        "table": "coupons",
+        "count": "0..*",
+        "column": "tenant_id"
+      },
+      "to": {
+        "table": "tenants",
+        "count": "1",
+        "column": "id"
+      }
+    },
+    {
+      "from": {
+        "table": "payments",
+        "count": "0..*",
+        "column": "tenant_id"
+      },
+      "to": {
+        "table": "tenants",
+        "count": "1",
+        "column": "id"
+      }
+    }
+  ]
+}

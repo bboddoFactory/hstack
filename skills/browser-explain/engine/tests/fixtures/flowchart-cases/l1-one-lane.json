@@ -1,0 +1,9 @@
+{"diagram":"flowchart","title":"리뷰 받고 배포","lanes":[{"id":"me","name":"개발자"}],
+ "steps":[
+  {"id":"s","kind":"start","lane":"me","name":"시작"},
+  {"id":"t1","kind":"task","lane":"me","name":"변경 만들기","number":"1"},
+  {"id":"d1","kind":"decision","lane":"me","name":"고칠 것 있나?","number":"2"},
+  {"id":"t2","kind":"task","lane":"me","name":"지적 고치기","number":"3"},
+  {"id":"t3","kind":"task","lane":"me","name":"배포","number":"4"},
+  {"id":"e","kind":"end","lane":"me","name":"끝"}],
+ "edges":[{"from":"s","to":"t1"},{"from":"t1","to":"d1"},{"from":"d1","to":"t2","label":"있음"},{"from":"d1","to":"t3","label":"없음"},{"from":"t2","to":"t3"},{"from":"t3","to":"e"}]}

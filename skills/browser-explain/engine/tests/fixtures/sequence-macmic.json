@@ -1,0 +1,31 @@
+{
+  "diagram": "sequence",
+  "title": "MacMic 녹음 종료와 전사 결과",
+  "participants": [
+    {"id":"app","name":"AppDelegate"},
+    {"id":"controller","name":"DictationController"},
+    {"id":"recorder","name":"Recorder"},
+    {"id":"transcriber","name":"HTTPTranscriber"},
+    {"id":"probe","name":"Probe"},
+    {"id":"notices","name":"Notices"}
+  ],
+  "messages": [
+    {"from":"app","to":"controller","label":"녹음 종료 요청"},
+    {"from":"controller","to":"app","label":"처리 중 상태 알림"},
+    {"from":"controller","to":"recorder","label":"녹음 파일 닫기"},
+    {"from":"controller","to":"transcriber","label":"녹음 파일 전사 요청"},
+    {"kind":"alt","branches":[
+      {"condition":"전사 성공","messages":[
+        {"kind":"return","from":"transcriber","to":"controller","label":"전사문 반환"},
+        {"from":"controller","to":"probe","label":"전사문을 기억한 대상에 입력"},
+        {"kind":"return","from":"probe","to":"controller","label":"입력 완료"}
+      ]},
+      {"condition":"전사 오류","messages":[
+        {"kind":"return","from":"transcriber","to":"controller","label":"전사 오류 전달"},
+        {"from":"controller","to":"notices","label":"실패 알림 요청"}
+      ]}
+    ]},
+    {"from":"controller","to":"controller","label":"임시 파일 정리"},
+    {"from":"controller","to":"app","label":"대기 상태 알림"}
+  ]
+}

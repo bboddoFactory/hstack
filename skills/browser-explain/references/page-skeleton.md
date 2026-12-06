@@ -1,121 +1,120 @@
-# 설명 페이지 뼈대: 고정 자리와 부품 이름
+# Page skeleton and component names
 
-`new page`가 만든 `원본.html`의 내용만 바꾼다. 비교판은 `new board`가 만들고 아래 「비교판 뼈대」를 따른다. 페이지 틀의 모양은 공통 CSS 한 장(`assets/explain.css`)이 정한다.
+Edit only the content of the `page.html` that `new page` creates. `new board` creates a comparison board. Follow [Comparison board skeleton](#comparison-board-skeleton) for it. One [shared stylesheet](../assets/explain.css) sets the look of the page frame.
 
-## 불러오는 것
+## What the page loads
 
-페이지는 `new`가 만든 원본의 세 줄을 그대로 둔다. CSS를 복사하지 않는다.
+Keep the three lines from the source that `new` creates. Do not copy the CSS.
 
-글꼴은 `explain.css`가 불러온다. 뷰어 CSS와 스크립트는 `</main>` 뒤에 둔다. 그림 뷰어가 없는 페이지도 같은 세 줄을 쓴다. `style` 속성은 데이터 값을 CSS 변수로 넘길 때만 쓴다(막대 길이 `style="--v:44%"`).
+`explain.css` loads the fonts. Put the viewer CSS and script after `</main>`. Keep the same three lines even on a page with no viewer. Use a `style` attribute only to pass a data value to a CSS variable, as in the bar length `style="--v:44%"`.
 
-## 페이지 뼈대
+## Explanation page skeleton
 
 ```html
 <main class="page">
   <header class="page-head">…</header>
-  <section class="claim">…</section>   <!-- 그림 절의 수만큼 -->
+  <section class="claim">…</section>   <!-- One per figure section -->
 </main>
 ```
 
-`main.page` 바로 아래에는 이 둘만 둔다.
+These are the only direct children of `main.page`.
 
-## 비교판 뼈대
+## Comparison board skeleton
 
-사용자가 후보 중에서 골라야 하는 자료는 `new board`가 만든 비교판이다. 설명 페이지와 같은 부품(표, 그림 묶음, 코드)을 쓰고 자리만 다르다.
+`new board` creates the comparison board for a choice between candidates. It uses the same parts as an explanation page (tables, figures, code) in different places.
 
 ```html
 <main class="board">
-  <header class="page-head">…</header>      <!-- h1은 고를 질문, ul.summary에 권고, div.modebar(라이트와 다크 단추)는 틀이 준 그대로 -->
-  <section class="choices">                 <!-- 필수, 하나 -->
-    <article class="choice">                <!-- 2개에서 4개 -->
-      <h3>후보 이름</h3>
-      <p class="theory">이론 이름: 한 줄 뜻</p>
-      …                                      <!-- 내용: 글, 표, 그림 -->
+  <header class="page-head">…</header>      <!-- h1 is the choice to make. ul.summary gives what differs and what stays the same. Keep div.modebar (light and dark buttons) as supplied -->
+  <section class="choices">                 <!-- Required, exactly one -->
+    <article class="choice">                <!-- Two or three -->
+      <h3>Candidate name</h3>
+      <p class="theory">Theory name: one-line meaning</p>
+      …                                      <!-- Content: text, table, or figure -->
     </article>
   </section>
-  <section class="claim">…</section>        <!-- 있을 때만 -->
-  <details class="fold">…</details>         <!-- 있을 때만 -->
-  <section class="unknowns">…</section>     <!-- 맨 아래 -->
+  <section class="claim">…</section>        <!-- If needed -->
+  <details class="fold">…</details>         <!-- If needed -->
+  <section class="unknowns">…</section>     <!-- Last -->
 </main>
 ```
 
-후보는 넓은 화면에서 가로로 나란히 놓이고 폰 폭에서 세로로 쌓인다. check가 후보 수(2개에서 4개)와 후보마다 이름(`h3`)과 이론 줄(`p.theory`)을 본다. 값과 이론은 [비교판 만드는 법](../../ui-design/references/comparison-board.md)을 따른다. 라이트와 다크 단추는 그 페이지 안에서만 모드를 바꾸고, 설명 페이지는 기기 설정을 따른다.
+Candidates sit side by side on wide screens and stack on a phone. `check` looks for two or three candidates and an `h3` name and `p.theory` line for each. Make candidates differ clearly in what is being chosen and keep the rest the same. This shows what drives the choice. Use real data and real screens. Give the recommendation and reason in the conversation while pointing to the board. Leave them off the board. A recommendation on the board draws the person choosing toward it (anchoring, Tversky and Kahneman, 1974). The light and dark buttons affect only that page. An explanation page follows the device's setting.
 
-## 고정 자리 (순서 고정)
+## Fixed places in order
 
-| 자리 | 요소와 class | 안에 들어가는 것 |
+| Place | Element and class | Contents |
 |---|---|---|
-| 1 머리 | `header.page-head` | `h1`(제목). 첫 자식이어야 한다 |
-| 2 그림 절 | `section.claim` (`id`를 붙인다) | `h2`(그 그림의 주장 한 문장)와 그림 묶음, 필요한 부품. 절의 수와 구성은 페이지마다 다르다 |
+| 1 Header | `header.page-head` | `h1` for the title. The header must be the first child |
+| 2 Figure section | `section.claim` with an `id` | `h2` with the figure's one-sentence claim, the figure, and any parts needed. The number and contents of sections vary by page |
 
-## 부품
+## Components
 
-| 부품 | 요소와 class | 언제 쓰나 |
+| Part | Element and class | Where to use it |
 |---|---|---|
-| 요약 | `ul.summary` | 비교판 머리 안, 제목 바로 아래. 항목 셋 이하, `<li><strong>굵은 앞 구절.</strong> 나머지</li>` 모양 |
-| 선택지 제목과 설명 | `h3`, `p.intro` | 비교 표 앞. 첫 단락의 첫 낱말 몇 개는 `span.newthought`로 감싼다 |
-| 비교 표 | `table.compare` | 같은 기준으로 여러 대상을 견줄 때. `thead > tr > th`, 이름 칸은 `td.name > b`(필요하면 `span`으로 짧은 설명), 나머지 칸은 `td[data-label="열 이름"]`. 폰에서 "열 이름: 값"으로 쌓인다 |
-| 권고 | `p.recommend` | 비교 표 다음. `<strong>권고: …</strong>`로 시작한다 |
-| 미정과 정함 | `strong.status.status-open`, `strong.status.status-set` | 글 앞에 붙는 표시. 글자는 "미정", "정함" |
-| 그림 묶음 | `figure.fig` | 그림 하나와 그 설명. 아래 별도 절 |
-| 접어 둔 상세 | `details.fold > summary`와 `div.fold-body` | 비교판에서만. `div.fold-body` 안에 `h3`, `ul.link-list > li`(링크는 `a`, 주소 글은 `span.url`) |
-| 확인하지 못한 것 | `ul.unknown-list` | 비교판의 `section.unknowns` 안 |
-| 코드 블록 | `pre.code > code` | 명령이나 코드 여러 줄. 긴 줄은 블록 안에서 옆으로 밀고 페이지는 넘치지 않는다. 글자는 작은 글자(14px)다 |
-| 글 속 코드 | `code` | 문장 속 명령, 파일 이름, 값 |
-| 이미지 | `figure.fig > img[alt]`와 `figcaption` | 화면 캡처와 사진. `alt`에 무엇이 보이는지 쓰고, `src`는 자료 폴더 안의 파일이다(build가 판마다 고정한다) |
+| Summary | `ul.summary` | In the comparison board header just below the title. Up to three items, in the form `<li><strong>Bold opening phrase.</strong> The rest</li>` |
+| Option heading and description | `h3`, `p.intro` | Before the comparison table. Wrap the first few words of the first paragraph in `span.newthought` |
+| Comparison table | `table.compare` | Compare several things by the same criteria. Use `thead > tr > th`, `td.name > b` for the name cell (with a short explanation in a `span` if needed), and `td[data-label="Column name"]` for the rest. On a phone these stack as “Column name: value” |
+| Open and decided | `strong.status.status-open`, `strong.status.status-set` | Markers before the text. Their labels are “Open” and “Decided” |
+| Figure | `figure.fig` | One picture and its explanation. See the section below |
+| Folded details | `details.fold > summary` and `div.fold-body` | On comparison boards only. Inside `div.fold-body` use `h3` and `ul.link-list > li`, with `a` for the link and `span.url` for the address text |
+| Unverified points | `ul.unknown-list` | Inside the comparison board's `section.unknowns` |
+| Code block | `pre.code > code` | Commands or several lines of code. Long lines scroll within the block while the page itself stays within its width. Text is small (14 px) |
+| Inline code | `code` | Commands, file names, or values within a sentence |
+| Image | `figure.fig > img[alt]` and `figcaption` | Screenshots and photos. Say what appears in the `alt` text. The `src` points to a file in the page folder, which `build` pins to each version |
 
-## 그림 묶음 `figure.fig`
+## Figure `figure.fig`
 
-자식 요소는 아래 순서로 둔다. 있는 것만 쓴다. 그림 설명(`figcaption`)은 화면에서 그림 위에 보인다.
+Put children in the order below. Include only the parts it has. The `figcaption` appears above the image on screen.
 
 ```html
 <figure class="fig">
-  <div class="diagram-viewer" data-width="1300" data-height="900">…</div>   <!-- 또는 div.chart -->
+  <div class="diagram-viewer" data-width="1300" data-height="900">…</div>   <!-- Or div.chart -->
   <figcaption>
-    <p class="fig-sub">그림 종류와 고른 이유</p>
-    <p class="fig-legend">범례</p>   <!-- 손으로 그린 그림만. 색 견본 범례는 div.fig-legend > span > i.sw.acc 등. 엔진 그림의 범례는 뷰어가 보인다 -->
+    <p class="fig-sub">Diagram type and why it was chosen</p>
+    <p class="fig-legend">Legend</p>   <!-- Hand-drawn only. For swatches use div.fig-legend > span > i.sw.acc and so on. The viewer shows engine diagrams' legends -->
   </figcaption>
-  <ol class="badge-list"><li><strong class="status status-open">미정</strong> 번호 배지의 뜻</li></ol>
-  <p class="fig-note">그림이나 표 아래 덧붙임</p>   <!-- 덧붙임이 여럿이면 div.fig-note > ul > li -->
+  <ol class="badge-list"><li><strong class="status status-open">Open</strong> Meaning of the numbered badge</li></ol>
+  <p class="fig-note">Note below the figure or table</p>   <!-- For several notes, div.fig-note > ul > li -->
 </figure>
 ```
 
-그림 자리에는 아래 중 하나가 온다. 한 묶음에 하나다.
+A figure has one of these in its picture slot.
 
-| 그림 | 요소 | 어디에 두나 |
+| Picture | Element | Where it goes |
 |---|---|---|
-| 관계 그림(흐름, 시퀀스, 구조, 상태, 표 관계 등)의 SVG | `div.diagram-viewer` | 뷰어 안. 아래 구조를 쓴다 |
-| 값의 크기를 보이는 막대 SVG | `svg` | `div.chart` 안 |
-| 막대(HTML) | `div.bars > div.panel`(`h3`, `p.meta`, `div.bar > span.who, span.track > i, span.val`). 길이는 `<i style="--v:42%">` | `div.chart` 안 |
-| 누적 막대(HTML) | `div.stack > div`(칸마다 `style="--v:3"`으로 폭 비율)와 `div.stack-total` | `div.chart` 안 |
-| 칸 흐름(HTML) | `div.lanes > div.lane > div.box(.sec, .acc) + svg.arr` | `div.chart` 안 |
-| 트리(HTML) | `div.tree > div.root, div.branches > div.branch > div.head + ul.chips`, `div.check` | `div.chart` 안 |
-| 비교 표 | `table.compare` | `figure.fig` 바로 아래 |
-| 화면 캡처, 사진 | `img[alt]` | `figure.fig` 바로 아래. 그림 묶음에서 위에 `figcaption`이 보인다 |
+| SVG of relationships (flow, sequence, structure, state, table relationships, and so on) | `div.diagram-viewer` | Inside the viewer, using the structure below |
+| SVG bars showing magnitudes | `svg` | Inside `div.chart` |
+| Bars in HTML | `div.bars > div.panel` (`h3`, `p.meta`, `div.bar > span.who, span.track > i, span.val`). Set length with `<i style="--v:42%">` | Inside `div.chart` |
+| Stacked bars in HTML | `div.stack > div` (width ratio per segment with `style="--v:3"`) and `div.stack-total` | Inside `div.chart` |
+| Flow of boxes in HTML | `div.lanes > div.lane > div.box(.sec, .acc) + svg.arr` | Inside `div.chart` |
+| Tree in HTML | `div.tree > div.root, div.branches > div.branch > div.head + ul.chips`, `div.check` | Inside `div.chart` |
+| Comparison table | `table.compare` | Directly under `figure.fig` |
+| Screenshot or photo | `img[alt]` | Directly under `figure.fig`. The `figcaption` appears above it |
 
-막대 색은 한 규칙이다: 막대와 칸은 모두 중립 회색이고, 이 그림에서 봐야 할 하나(또는 한 묶음)에만 `class="hl"`을 붙여 강조색으로 칠한다. 칸 class는 칸의 뜻이 아니라 역할(`hl`과 기본)이다. 노랑 같은 주석색과 미정 색은 막대에 쓰지 않는다.
+Give bars and segments neutral grey. Add `class="hl"` only to the one item or group this figure draws attention to, so it gets the accent colour. The segment class marks its display role (highlighted or default). Keep annotation colours such as yellow and open-state colours off the bars.
 
 ```html
 <div class="chart"><div class="bars"><div class="panel">
-  <div class="bar"><span class="who">지금</span><span class="track"><i style="--v:25%"></i></span><span class="val">1,000건</span></div>
-  <div class="bar"><span class="who">내년</span><span class="track"><i class="hl" style="--v:100%"></i></span><span class="val">4,000건</span></div>
+  <div class="bar"><span class="who">Now</span><span class="track"><i style="--v:25%"></i></span><span class="val">1,000 cases</span></div>
+  <div class="bar"><span class="who">Next year</span><span class="track"><i class="hl" style="--v:100%"></i></span><span class="val">4,000 cases</span></div>
 </div></div></div>
 
 <div class="chart">
-  <div class="stack" role="img" aria-label="4건 중 성공 3건, 재시도 1건">
-    <div style="--v:3"><b>3</b>성공</div><div class="hl" style="--v:1"><b>1</b>재시도</div>
+  <div class="stack" role="img" aria-label="3 successful and 1 retried out of 4 cases">
+    <div style="--v:3"><b>3</b>Successful</div><div class="hl" style="--v:1"><b>1</b>Retried</div>
   </div>
-  <div class="stack-total"><span>0</span><span>4건</span></div>
+  <div class="stack-total"><span>0</span><span>4 cases</span></div>
 </div>
 ```
 
-`div.chart`는 뷰어 없이 페이지 폭에 맞춰 줄어드는 그림의 자리다. 값의 크기를 보이는 그림과 HTML로 그린 그림을 여기에 둔다. 관계 그림의 SVG는 `div.chart`에 넣지 않고 모두 뷰어 안에 둔다.
+`div.chart` is the place for a picture that shrinks to the page width without a viewer. Use it for magnitude charts and figures drawn in HTML. Put every relationship SVG in the viewer.
 
-### 그림 뷰어 구조
+### Diagram viewer structure
 
 ```html
 <div class="diagram-viewer" data-width="1300" data-height="900">
-  <div class="diagram-viewport" tabindex="0" role="region" aria-label="그림 이름">
+  <div class="diagram-viewport" tabindex="0" role="region" aria-label="Diagram name">
     <div class="diagram-content">
       <svg viewBox="0 0 1300 900">…</svg>
     </div>
@@ -123,43 +122,43 @@
 </div>
 ```
 
-- `data-width`와 `data-height`는 SVG `viewBox`의 폭과 높이와 같게 쓴다.
-- 도구 모음과 범례 단추는 뷰어가 만든다. 페이지에 단추를 쓰지 않고, "좌우로 밀어서 본다" 같은 안내 문구도 쓰지 않는다.
-- 그림 이름(`aria-label`)은 그림이 무엇인지 말하는 한 구절이다.
-- 화살촉 마커는 그 SVG 자신의 `defs`에 둔다. 한 페이지에 SVG가 여럿이면 마커 `id`를 그림마다 다르게 쓴다. 엔진 SVG는 `arrow`를 쓰므로 손으로 그린 SVG는 다른 이름(예: `flow-arrow`)을 쓴다.
+- Match `data-width` and `data-height` to the width and height of the SVG `viewBox`.
+- The viewer makes the toolbar and legend button. Leave buttons and directions such as “Swipe sideways to view” out of the page.
+- Give the diagram an `aria-label` that names it in a phrase.
+- Put arrowhead markers in that SVG's own `defs`. For multiple SVGs on a page, give each diagram different marker IDs. The engine uses `arrow`, so use a different name for a hand-drawn SVG, such as `flow-arrow`.
 
-### 엔진이 그린 그림 넣기
+### Embedding a diagram from the engine
 
-원본 페이지의 그림 자리에 `<div class="diagram" data-src="그림.svg"></div>` 한 줄을 쓰고, 같은 폴더에 입력 `그림.json`을 둔다(`data-src`는 원본 페이지 기준 경로). 스킬 CLI의 `build <자료 폴더>`가 JSON에서 SVG를 다시 그려 이 자리를 위의 뷰어 구조와 SVG로 바꾼 판을 놓는다. 원본은 고쳐 쓰는 쪽이고 판은 build가 새로 놓는다(올린 판은 고치지 않는다). SVG를 읽거나 붙여 넣지 않고 고치지 않는다. 손으로 그린 SVG는 위 뷰어 구조에 직접 쓴다. 엔진 SVG는 흰 바탕과 자기 색을 가지고 있어 어두운 모드에서도 흰 판으로 읽힌다. `explain.css`는 엔진 SVG의 색을 건드리지 않는다.
+Put `<div class="diagram" data-src="diagram.svg"></div>` in the figure slot of the source page. Keep the input `diagram.json` in the same folder. `data-src` is relative to the source page. The skill CLI's `build <page-folder>` redraws the SVG from the JSON and writes a new version with the viewer structure above and the SVG in that slot. Edit the source and let `build` make a new version. Leave published versions alone. Do not read, paste, or edit the generated SVG. Put a hand-drawn SVG directly into the viewer structure above. The engine SVG keeps its own colours and white background, including in dark mode. `explain.css` leaves those colours alone.
 
-- 시퀀스처럼 루트 `svg`에 `data-head-top`이 있으면 뷰어가 틀 없이 페이지 흐름으로 펼치고, 내려 읽는 동안 참가자 줄이 창 위에 붙는다. 폰 폭에서는 그림 안에서 가로로 움직인다.
-- 컨테이너, 시스템 컨텍스트, ERD는 고정 높이 틀 안에서 확대하고 옮긴다.
-- 범례는 뷰어의 범례 단추가 펼친다. 페이지에 따로 그리지 않는다.
+- When the root `svg` has `data-head-top`, as in a sequence diagram, the viewer puts it in the page flow without a frame. The participant row sticks to the top of the window on scroll. At phone width, scroll horizontally within the diagram.
+- Container, System Context, and ERD diagrams zoom and pan in a fixed-height frame.
+- The viewer's legend button opens the legend. Leave out a separate legend on the page.
 
-### 그림의 모양은 그림이 가진다
+### The diagram owns its styling
 
-`explain.css`는 페이지 틀만 정한다. SVG 안의 상자, 선, 글자 모양을 정하는 class는 없다. 손으로 그린 SVG는 자기 모양을 SVG 안 `<style>`에 둔다.
+`explain.css` sets only the page frame. It has no classes for an SVG's boxes, lines, or text. A hand-drawn SVG keeps its styling in its own `<style>`.
 
-- `<style>`은 문서 전체에 적용되므로 규칙은 SVG의 `id`로 좁힌다(`#flow-fig .node`).
-- 색은 SVG 루트의 CSS 변수로 두고, 어두운 모드는 그 안의 `@media (prefers-color-scheme: dark)`가 바꾼다. 페이지의 변수를 쓰지 않아 SVG만 떼어 가도 같게 보인다.
-- 값은 아래 표에서 고른다. 표에 없는 색이 필요하면 가장 가까운 값을 쓴다. SVG 글자는 14px 이상이다.
+- A `<style>` applies across the document. Scope the rules to the SVG's `id`, as in `#flow-fig .node`.
+- Set colours as CSS variables on the root of the SVG. Switch them in the SVG's own `@media (prefers-color-scheme: dark)` rule. Keep page variables out so the SVG looks the same on its own.
+- Choose values from the table. If it lacks a colour you need, use the closest one. SVG text is at least 14 px.
 
-| 역할 | 밝은 모드 | 어두운 모드 |
+| Role | Light mode | Dark mode |
 |---|---|---|
-| 종이 | `#fff` | `#0b0c0c` |
-| 글자 | `#0b0c0c` | `#fff` |
-| 상자 테두리 | `#6f777b` | `#8f979b` |
-| 선 | `#505a5f` | `#b1b4b6` |
-| 강조 | `#1d70b8` | `#a8c1ff` |
-| 강조 바탕 | `#eaf0ff` | `#283852` |
-| 회색 바탕 | `#f3f2f1` | `#1f2325` |
-| 미정 바탕 | `#fff5df` | `#342b19` |
-| 미정 선 | `#a07b36` | `#d5b477` |
-| 미정 글자 | `#67430b` | `#f4d49a` |
+| Paper | `#fff` | `#0b0c0c` |
+| Text | `#0b0c0c` | `#fff` |
+| Box border | `#6f777b` | `#8f979b` |
+| Line | `#505a5f` | `#b1b4b6` |
+| Accent | `#1d70b8` | `#a8c1ff` |
+| Accent background | `#eaf0ff` | `#283852` |
+| Grey background | `#f3f2f1` | `#1f2325` |
+| Open background | `#fff5df` | `#342b19` |
+| Open line | `#a07b36` | `#d5b477` |
+| Open text | `#67430b` | `#f4d49a` |
 
 ```html
 <svg id="flow-fig" viewBox="0 0 400 120" role="img" aria-labelledby="t1">
-  <title id="t1">흐름 그림 이름</title>
+  <title id="t1">Flow diagram name</title>
   <style>
   #flow-fig{--paper:#fff;--ink:#0b0c0c;--edge:#6f777b;--line:#505a5f;--accent:#1d70b8;--soft:#eaf0ff}
   @media (prefers-color-scheme:dark){#flow-fig{--paper:#0b0c0c;--ink:#fff;--edge:#8f979b;--line:#b1b4b6;--accent:#a8c1ff;--soft:#283852}}
@@ -171,13 +170,13 @@
   </style>
   <defs><marker id="flow-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 10 5 0 10Z"/></marker></defs>
   <rect x="10" y="30" width="140" height="60" rx="8" class="node"/>
-  <text x="80" y="66" class="label" text-anchor="middle">주문 서버</text>
+  <text x="80" y="66" class="label" text-anchor="middle">Order server</text>
   <path d="M150 60H250" class="edge"/>
   <rect x="250" y="30" width="140" height="60" rx="8" class="node accent"/>
-  <text x="320" y="66" class="label" text-anchor="middle">알림 서버</text>
+  <text x="320" y="66" class="label" text-anchor="middle">Notification server</text>
 </svg>
 ```
 
-## 자유 블록: 부품에 없는 모양이 꼭 필요할 때만
+## Free block for a shape the components cannot provide
 
-`section.claim`이나 `figure.fig` 안에 `<div class="free" id="이름">`을 두면 그 안에서만 자기 `<style>`, 부품에 없는 class, 인라인 style, `<script>`를 쓸 수 있다. `<style>`의 선택자는 모두 `#이름`으로 시작한다. 블록 밖에서는 SVG 안을 빼고 `<style>`과 부품 표에 없는 class를 쓰지 않는다. 대비, 작은 글자, 글자 잘림, 단어 끊김, 폰 폭 넘침은 블록 안에도 적용되고, check와 build가 블록 수를 센다.
+Put `<div class="free" id="name">` inside `section.claim` or `figure.fig` when that shape is essential. Only inside it may you use its own `<style>`, classes outside the component list, inline styles, or a `<script>`. Start every `<style>` selector with `#name`. Outside the block, keep `<style>` and classes outside the component list out, except inside SVG. Contrast, small text, clipping, word breaks, and phone overflow checks also apply inside the block. `check` and `build` count the blocks.

@@ -1,0 +1,11 @@
+{
+  "diagram": "erd",
+  "title": "두 개념 사이 서로 다른 네 관계",
+  "tables": [ { "id": "a", "name": "가" }, { "id": "b", "name": "나" } ],
+  "relations": [
+    { "from": { "table": "a", "count": "1" }, "to": { "table": "b", "count": "1" } },
+    { "from": { "table": "a", "count": "0..1" }, "to": { "table": "b", "count": "0..1" } },
+    { "from": { "table": "a", "count": "0..*" }, "to": { "table": "b", "count": "0..*" } },
+    { "from": { "table": "a", "count": "1..*" }, "to": { "table": "b", "count": "1..*" } }
+  ]
+}

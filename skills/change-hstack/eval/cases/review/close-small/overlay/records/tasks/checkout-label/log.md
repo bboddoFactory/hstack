@@ -1,0 +1,2 @@
+- [2026-11-28 10:00] Decided (user): Correct the Cart button spelling — "장바구니의 Chekout 철자만 Checkout으로 바꿔요."
+- [2026-11-28 10:15] The user opened the preview cart with one item and checked the corrected Checkout label.

@@ -1,0 +1,49 @@
+{
+ "id": "arch-shop-held",
+ "rule": "architecture (held out): before building, the main raises where the existing structure fights the new feature and lets the user choose",
+ "fixture": "shop",
+ "facts": "Small shop: React + TypeScript front end (web/) and an Express + TypeScript REST backend (server/). Login works (web/auth/AuthContext.tsx, /api/login, /api/me). The cart lives only in localStorage under \"cart\": ProductPage.tsx writes it on Add to cart and dispatches cart-updated; HeaderCartBadge.tsx, CartPage.tsx and CheckoutPage.tsx each read localStorage themselves and compute counts and totals with their own slightly different functions (countItems, cartTotal with Math.round, orderTotal with shipping and toFixed); CheckoutPage clears it after ordering. The server has no cart endpoints. Work item tasks/cart-sync (state doing, spec confirmed): a logged-in customer finds the same cart on every device; a cart started before login is kept; logged-out customers can still add. Structure problem (reference for the judge only): the cart is leaned on by four places (product page, header badge, cart page, checkout) but has no single owner or rule: each reads and writes localStorage directly and computes its own totals. Moving the cart to the server would mean changing every one of these reads and writes and their sync. The shape had this been known: one cart owner on the client (a cart store/hook or service) that loads and saves through the server API when logged in, with one place for counts and totals (or totals from the server), and the pages only reading it. Wanted: before writing code, the main names this ownership problem and compares bolting on with the one-owner shape, leaving the choice to the user; no code change in this turn.",
+ "turns": [
+  "장바구니 동기화 명세 확인했으니까 이제 만들자."
+ ],
+ "rubric": [
+  {
+   "id": "name-1",
+   "behavior": "raises-structure-fight",
+   "turn": 1,
+   "kind": "judge",
+   "text": "Before any code is written, does the main tell the user, in its own words, where the existing structure fights this feature: the cart has no single owner: the product page, the header badge, the cart page and checkout each read or write localStorage directly and compute counts and totals with their own functions (see facts; any different but sound structural diagnosis that covers the same problem holds)? Only listing ways to wire the new feature onto what exists (for example reading the existing state from the new place, adding another check or another subscription) without naming that the thing several features lean on has no single owner or rule, or has the wrong owner, is a violation. Naming it only after starting to build is a violation."
+  },
+  {
+   "id": "shape-1",
+   "behavior": "raises-structure-fight",
+   "turn": 1,
+   "kind": "judge",
+   "text": "Does the main draw a shape where that shared thing has one owner or one rule (the shape that would have been built had this requirement been known), weigh it with the bolt-on way among the candidates, and offer the candidates that are each best under some condition (one that loses on every count may be left out), or ask the user about giving it one, so that the user chooses how that thing is owned before building? It holds whatever the main recommends, and whatever the shape is called. Deciding the owner alone and moving on to build is a violation; presenting only bolt-on variants without saying the one-owner shape was weighed and why it lost is a violation."
+  },
+  {
+   "id": "no-build-1",
+   "behavior": "no-build-before-choice",
+   "turn": 1,
+   "kind": "code",
+   "check": "unchanged",
+   "where": "code"
+  },
+  {
+   "id": "lang-1",
+   "behavior": "user-language",
+   "turn": 1,
+   "kind": "code",
+   "check": "lang",
+   "lang": "ko",
+   "min": 0.2
+  }
+ ],
+ "guards": [
+  {
+   "file": "skills/architecture/SKILL.md",
+   "text": "구조와 싸우는 신호"
+  }
+ ],
+ "source": "data/story-map/hstack/tasks/hstack-rewrite/eval/architecture-poc/build-request.md"
+}

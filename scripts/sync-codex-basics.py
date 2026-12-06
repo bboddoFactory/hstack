@@ -6,6 +6,7 @@ import json
 import os
 from pathlib import Path
 import re
+import shlex
 import shutil
 import tempfile
 from datetime import datetime, timezone
@@ -15,26 +16,23 @@ END = '<!-- hstack:basics:end -->'
 
 
 def render(root):
-    source = (root / 'basics.md').read_text(encoding='utf-8')
+    files = sorted((root / 'always').glob('[0-9]*.md')) + [root / 'always' / 'work-frame.md']
+    source = '\n\n'.join(f'File: always/{f.name}\n' + f.read_text(encoding='utf-8').rstrip() for f in files) + '\n'
     version = json.loads((root / '.claude-plugin/plugin.json').read_text())['version']
     marketplace = json.loads((root / '.claude-plugin/marketplace.json').read_text())
     versions = [p['version'] for p in marketplace['plugins'] if p['name'] == 'hstack']
     if versions != [version]:
-        raise ValueError('플러그인과 마켓의 버전이 다릅니다.')
+        raise ValueError('The plugin and marketplace versions differ.')
     if START in source or END in source:
-        raise ValueError('원본에 반영 구간 표식을 넣을 수 없습니다.')
-    body = source.replace('~/workspace/hstack', str(root))
-    # Resolve Markdown file references and the record directory relative to hstack.
+        raise ValueError('The source cannot contain managed section markers.')
+    body = f'hstack root: {root}\n{source}'
+    # Resolve Markdown file references relative to hstack.
     def link(match):
         value = match.group(1)
         if value.startswith(('http:', 'https:', '/', '#', '~')):
             return match.group(0)
         return '](' + (root / value).as_posix() + ')'
     body = re.sub(r'\]\(([^\s)]+)\)', link, body)
-    for filename in ('basics.md', 'how-we-work.md'):
-        body = body.replace('`' + filename + '`', '`' + str(root / filename) + '`')
-    body = body.replace('`scripts/sync-codex-basics.py`', '`' + str(root / 'scripts/sync-codex-basics.py') + '`')
-    body = body.replace('`data/story-map/', '`' + str(root / 'data/story-map') + '/')
     digest = hashlib.sha256(source.encode()).hexdigest()
     rendered_digest = hashlib.sha256(body.encode()).hexdigest()
     metadata = json.dumps({'version': version, 'root': str(root),
@@ -47,24 +45,60 @@ def merge(old, block):
     if not old.count(START) and not old.count(END):
         return old + ('\n\n' if old and not old.endswith('\n\n') else '') + block + '\n'
     if old.count(START) != 1 or old.count(END) != 1:
-        raise ValueError('반영 구간 표식이 누락되었거나 중복됐습니다. 파일을 변경하지 않습니다.')
+        raise ValueError('Managed section markers are missing or duplicated. The file was left unchanged.')
     begin, end = old.index(START), old.index(END)
     if begin >= end:
-        raise ValueError('반영 구간 표식 순서가 잘못됐습니다.')
+        raise ValueError('Managed section markers are in the wrong order.')
     return old[:begin] + block + old[end + len(END):]
 
 
-REMIND = 'hooks/remind.sh'
+HSTACK_HOOKS = (
+    ('UserPromptSubmit', 'bash', 'hooks/remind.sh'),
+    ('Stop', 'python3', 'hooks/records-check.py'),
+)
 
 
-def merge_hooks(old_text, command):
-    """Register the hstack reminder hook under UserPromptSubmit, keeping every other hook."""
+def is_managed_hook(hook, executable, script):
+    command = hook.get('command')
+    if hook.get('type') != 'command' or not isinstance(command, str):
+        return False
+    try:
+        args = shlex.split(command)
+    except ValueError:
+        return False
+    if len(args) < 2 or Path(args[0]).name != executable:
+        return False
+    return args[1] == script or args[1].endswith('/' + script)
+
+
+def merge_hooks(old_text, root):
+    """Register one copy of each hstack hook, keeping every other hook."""
     data = json.loads(old_text) if old_text.strip() else {}
-    groups = data.setdefault('hooks', {}).setdefault('UserPromptSubmit', [])
-    for group in groups:
-        group['hooks'] = [h for h in group.get('hooks', []) if REMIND not in h.get('command', '')]
-    groups[:] = [g for g in groups if g['hooks']]
-    groups.append({'hooks': [{'type': 'command', 'command': command, 'timeout': 10}]})
+    hooks = data.setdefault('hooks', {})
+    for event, executable, script in HSTACK_HOOKS:
+        path = str(root / script)
+        quoted_path = shlex.quote(path)
+        if quoted_path == path:
+            quoted_path = f"'{path}'"
+        expected_hook = {'type': 'command', 'command': f'{executable} {quoted_path}', 'timeout': 10}
+        groups = []
+        found = False
+        for group in hooks.get(event, []):
+            original = group.get('hooks', [])
+            remaining = []
+            for hook in original:
+                if not is_managed_hook(hook, executable, script):
+                    remaining.append(hook)
+                elif hook == expected_hook and not group.get('matcher') and not found:
+                    remaining.append(hook)
+                    found = True
+            if remaining == original:
+                groups.append(group)
+            elif remaining:
+                groups.append({**group, 'hooks': remaining})
+        if not found:
+            groups.append({'hooks': [expected_hook]})
+        hooks[event] = groups
     return json.dumps(data, ensure_ascii=False, indent=2) + '\n'
 
 
@@ -73,7 +107,7 @@ def write_atomic(target, text, prefix):
         stamp = datetime.now(timezone.utc).strftime('%Y%m%dT%H%M%S%fZ')
         backup = target.with_name(target.name + '.backup-' + stamp)
         shutil.copy2(target, backup)
-        print(f'백업: {backup}')
+        print(f'Backup: {backup}')
     target.parent.mkdir(parents=True, exist_ok=True)
     fd, name = tempfile.mkstemp(dir=target.parent, prefix=prefix)
     try:
@@ -86,51 +120,53 @@ def write_atomic(target, text, prefix):
         if os.path.exists(name):
             os.unlink(name)
     if target.read_text(encoding='utf-8') != text:
-        raise ValueError(f'저장 결과가 예상 내용과 다릅니다: {target}')
+        raise ValueError(f'Saved contents differ from the expected contents: {target}')
 
 
 def sync_hooks(root, codex_home, check):
     """Codex runs hooks only after the user trusts them once in an interactive session."""
     target = codex_home / 'hooks.json'
     old = target.read_text(encoding='utf-8') if target.exists() else ''
-    expected = merge_hooks(old, f"bash '{root / REMIND}'")
+    expected = merge_hooks(old, root)
+    names = ' and '.join(f'{event} ({script})' for event, _, script in HSTACK_HOOKS)
     if old.strip() and json.loads(old) == json.loads(expected):
-        print(f'상기 훅 최신: {target}')
+        print(f'Hstack hooks {names} are up to date in {target}.')
         return 0
     if check:
-        print(f'상기 훅 갱신 필요: {target}')
+        print(f'Hstack hooks {names} need an update in {target}.')
         return 1
     write_atomic(target, expected, '.hstack-hooks-')
-    print(f'상기 훅 등록: {target}. Codex를 대화형으로 한 번 열어 훅을 승인해야 실행된다.')
+    print(f'Registered Hstack hooks {names} in {target}.')
+    print('Open Codex interactively and approve the hooks so they can run.')
     return 0
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--check', action='store_true', help='변경하지 않고 최신 여부만 확인')
-    parser.add_argument('--target', type=Path, help='시험용 출력 파일 (기본: Codex 전역 파일)')
+    parser.add_argument('--check', action='store_true', help='Check whether the file is up to date without changing it')
+    parser.add_argument('--target', type=Path, help='Output file for testing (default: Codex global file)')
     args = parser.parse_args()
     root = Path(__file__).resolve().parent.parent
     codex_home = Path(os.environ.get('CODEX_HOME') or Path.home() / '.codex').expanduser()
     target = (args.target or codex_home / 'AGENTS.md').expanduser().absolute()
     override = codex_home / 'AGENTS.override.md'
     if args.target is None and override.exists() and override.read_text().strip():
-        raise ValueError('전역 AGENTS.override.md가 우선 적용 중입니다. 먼저 적용 경로를 확인하세요.')
+        raise ValueError('The global AGENTS.override.md takes precedence. Check the target path first.')
     old = target.read_text(encoding='utf-8') if target.exists() else ''
     expected = merge(old, render(root))
     if args.check:
         if old != expected:
-            print(f'갱신 필요: {target}')
+            print(f'Update needed: {target}')
             status = 1
         else:
-            print(f'최신 본문과 경로 일치: {target}')
+            print(f'Contents and paths match the latest version: {target}')
             status = 0
     elif expected == old:
-        print(f'이미 최신 상태: {target}')
+        print(f'Already up to date: {target}')
         status = 0
     else:
         write_atomic(target, expected, '.hstack-agents-')
-        print(f'반영 완료: {target} ({len(expected.encode())} bytes)')
+        print(f'Update complete: {target} ({len(expected.encode())} bytes)')
         status = 0
     if args.target is not None:
         return status
@@ -141,5 +177,5 @@ if __name__ == '__main__':
     try:
         raise SystemExit(main())
     except (ValueError, OSError, KeyError) as error:
-        print(f'오류: {error}')
+        print(f'Error: {error}')
         raise SystemExit(2)

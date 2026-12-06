@@ -1,0 +1,1 @@
+body { margin: 0; font: 14px sans-serif; } .app { display: flex; min-height: 100vh; } aside { width: 260px; padding: 16px; background: #eee; } main { flex: 1; padding: 24px; } button { margin: 4px; } .error { color: #a22; }

@@ -1,0 +1,241 @@
+{
+  "diagram": "erd",
+  "title": "사용자와 주문을 연결한 배송",
+  "tables": [
+    {
+      "id": "t0",
+      "name": "조직",
+      "columns": [
+        {
+          "name": "id",
+          "keys": [
+            "PK"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t2",
+      "name": "배송",
+      "columns": [
+        {
+          "name": "ref_8",
+          "keys": [
+            "FK"
+          ]
+        },
+        {
+          "name": "ref_6",
+          "keys": [
+            "FK"
+          ]
+        },
+        {
+          "name": "ref_1",
+          "keys": [
+            "FK"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t5",
+      "name": "주문",
+      "columns": [
+        {
+          "name": "id",
+          "keys": [
+            "PK"
+          ]
+        },
+        {
+          "name": "ref_0",
+          "keys": [
+            "FK"
+          ]
+        },
+        {
+          "name": "ref_8",
+          "keys": [
+            "FK"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t6",
+      "name": "주문항목",
+      "columns": [
+        {
+          "name": "id",
+          "keys": [
+            "PK"
+          ]
+        },
+        {
+          "name": "ref_6",
+          "keys": [
+            "FK"
+          ]
+        },
+        {
+          "name": "ref_0",
+          "keys": [
+            "FK"
+          ]
+        },
+        {
+          "name": "ref_5",
+          "keys": [
+            "FK"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t7",
+      "name": "결제",
+      "columns": [
+        {
+          "name": "id",
+          "keys": [
+            "PK"
+          ]
+        },
+        {
+          "name": "name",
+          "type": "text"
+        },
+        {
+          "name": "ref_5",
+          "keys": [
+            "FK"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t8",
+      "name": "사용자",
+      "columns": [
+        {
+          "name": "id",
+          "keys": [
+            "PK"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t9",
+      "name": "세션",
+      "columns": [
+        {
+          "name": "ref_3",
+          "keys": [
+            "FK"
+          ]
+        },
+        {
+          "name": "ref_7",
+          "keys": [
+            "FK"
+          ]
+        },
+        {
+          "name": "ref_8",
+          "keys": [
+            "FK"
+          ]
+        }
+      ]
+    }
+  ],
+  "relations": [
+    {
+      "from": {
+        "table": "t7",
+        "column": "ref_5",
+        "count": "0..*"
+      },
+      "to": {
+        "table": "t5",
+        "column": "id",
+        "count": "1"
+      }
+    },
+    {
+      "from": {
+        "table": "t2",
+        "column": "ref_8",
+        "count": "0..*"
+      },
+      "to": {
+        "table": "t8",
+        "column": "id",
+        "count": "1"
+      },
+      "label": "배송받을 사용자 계정이며 주문자와 다를 수 있으므로 배송 정보를 이 사용자를 기준으로 확인한다"
+    },
+    {
+      "from": {
+        "table": "t2",
+        "column": "ref_6",
+        "count": "0..*"
+      },
+      "to": {
+        "table": "t6",
+        "column": "id",
+        "count": "0..1"
+      }
+    },
+    {
+      "from": {
+        "table": "t5",
+        "column": "ref_0",
+        "count": "0..*"
+      },
+      "to": {
+        "table": "t0",
+        "column": "id",
+        "count": "1"
+      }
+    },
+    {
+      "from": {
+        "table": "t5",
+        "column": "ref_8",
+        "count": "0..*"
+      },
+      "to": {
+        "table": "t8",
+        "column": "id",
+        "count": "1"
+      }
+    },
+    {
+      "from": {
+        "table": "t9",
+        "column": "ref_8",
+        "count": "0..*"
+      },
+      "to": {
+        "table": "t8",
+        "column": "id",
+        "count": "1"
+      }
+    },
+    {
+      "from": {
+        "table": "t6",
+        "column": "ref_5",
+        "count": "0..*"
+      },
+      "to": {
+        "table": "t5",
+        "column": "id",
+        "count": "0..1"
+      }
+    }
+  ]
+}

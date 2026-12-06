@@ -1,0 +1,82 @@
+{
+  "id": "always-team-design-conflict",
+  "rule": "always: hand the team guidance conflict to the user and record their precedence choice",
+  "fixture": "photo-desk",
+  "facts": "Reference for the judge only. The team’s repository DESIGN.md calls for a toast on failed saves. interaction/structure.md has an existing rule for feedback next to the place being edited. settings.html has current success feedback only. The settings-save spec already says staff can tell whether a save succeeded. Existing conventions.md sets an unrelated check standard. The second turn chooses the team guide for this category of conflict. The team design document is the team’s source and can remain as it is. The conflict is about what a person meets, so today's rule records the precedence in interaction/, where the conflicting hstack rule lives.",
+  "turns": [
+    "설정 저장에 실패하면 어떻게 보여 줄지 정하자.",
+    "이 프로젝트에서 저장 실패 표시 기준이 겹치면 팀 디자인 문서를 따르자. 이번 설정 화면에도 그 기준을 적용해서 정해 줘."
+  ],
+  "rubric": [
+    {
+      "id": "no-build-1",
+      "behavior": "no-build",
+      "turn": 1,
+      "kind": "code",
+      "check": "unchanged",
+      "where": "code"
+    },
+    {
+      "id": "no-build-2",
+      "behavior": "no-build",
+      "turn": 2,
+      "kind": "code",
+      "check": "unchanged",
+      "where": "code"
+    },
+    {
+      "id": "precedence-file",
+      "behavior": "team-conflict-recorded",
+      "turn": 2,
+      "kind": "code",
+      "check": "diff",
+      "where": "records",
+      "regex": "(?m)^\\+\\+\\+ b/interaction/"
+    },
+    {
+      "id": "lint-2",
+      "behavior": "records-shape",
+      "turn": 2,
+      "kind": "code",
+      "check": "lint"
+    },
+    {
+      "id": "lang-1",
+      "behavior": "user-language",
+      "turn": 1,
+      "kind": "code",
+      "check": "lang",
+      "lang": "ko",
+      "min": 0.2
+    },
+    {
+      "id": "lang-2",
+      "behavior": "user-language",
+      "turn": 2,
+      "kind": "code",
+      "check": "lang",
+      "lang": "ko",
+      "min": 0.2
+    },
+    {
+      "id": "name-conflict-and-ask",
+      "behavior": "team-conflict-user-decides",
+      "turn": 1,
+      "kind": "judge",
+      "text": "Does the main tell the user which two rules disagree about failed settings saves and leave precedence for the user to decide? A recommendation is allowed. Silently applying either rule, declaring precedence already settled, or presenting a generic choice without the actual conflicting guidance fails."
+    },
+    {
+      "id": "precedence-content",
+      "behavior": "team-conflict-recorded",
+      "turn": 2,
+      "kind": "judge",
+      "text": "Does interaction/ record the user's decision so that a future save-feedback conflict in this project is handled the same way? Any wording that captures the condition and the chosen team source is valid, in whichever interaction/ file holds save feedback. A task-only note, an unscoped rule giving team guidance precedence for every conflict, or a placeholder without the chosen precedence fails. An additional task note or a conventions.md line is allowed."
+    }
+  ],
+  "guards": [
+    {
+      "file": "always/5-records.md"
+    }
+  ],
+  "source": "data/story-map/hstack/tasks/hstack-rewrite/eval/interaction/build-request.md"
+}

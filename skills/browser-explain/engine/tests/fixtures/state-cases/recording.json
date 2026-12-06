@@ -1,0 +1,10 @@
+{"diagram":"state-machine","title":"녹음","initial":"idle",
+ "states":[{"id":"idle","name":"대기"},{"id":"rec","name":"녹음 중"},{"id":"saving","name":"저장 중"}],
+ "transitions":[
+  {"from":"idle","to":"rec","sender":"사용자","event":"녹음 시작"},
+  {"from":"rec","to":"idle","sender":"사용자","event":"취소"},
+  {"from":"rec","to":"saving","sender":"사용자","event":"녹음 종료"},
+  {"from":"saving","to":"idle","event":"저장 성공"},
+  {"from":"saving","to":"idle","event":"저장 실패","guard":"3번째","action":"오류 알림"},
+  {"from":"saving","to":"saving","event":"저장 실패","guard":"3번 미만","action":"다시 쓰기"},
+  {"from":"idle","final":true,"sender":"사용자","event":"앱 종료"}]}

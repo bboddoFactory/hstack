@@ -1,0 +1,9 @@
+{"diagram":"flowchart","title":"질문 옆을 지나는 선","lanes":[{"id":"a","name":"요청자"},{"id":"b","name":"처리자"}],
+ "steps":[
+  {"id":"s","kind":"start","lane":"b"},
+  {"id":"q2","kind":"decision","lane":"b","name":"바로 처리?"},
+  {"id":"q","kind":"decision","lane":"a","name":"요청한 내용이 처음 요청과 그대로 같은가?"},
+  {"id":"b2","kind":"task","lane":"b","name":"처리"},
+  {"id":"a2","kind":"task","lane":"a","name":"다시 요청"},
+  {"id":"e","kind":"end","lane":"b"}],
+ "edges":[{"from":"s","to":"q2"},{"from":"q2","to":"b2","label":"예"},{"from":"q2","to":"q","label":"아니오"},{"from":"q","to":"b2","label":"같음"},{"from":"q","to":"a2","label":"다름"},{"from":"a2","to":"e"},{"from":"b2","to":"e"}]}

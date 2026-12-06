@@ -1,0 +1,24 @@
+{
+ "diagram": "state-machine",
+ "title": "없어지는 시작",
+ "initial": "old",
+ "states": [
+  {
+   "id": "old",
+   "name": "옛 시작",
+   "change": "removed"
+  },
+  {
+   "id": "a",
+   "name": "새 화면",
+   "change": "new"
+  }
+ ],
+ "transitions": [
+  {
+   "from": "old",
+   "to": "a",
+   "event": "넘어감"
+  }
+ ]
+}

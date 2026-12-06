@@ -1,0 +1,83 @@
+{
+ "diagram": "erd",
+ "title": "부서와 직원",
+ "tables": [
+  {
+   "id": "departments",
+   "name": "departments",
+   "columns": [
+    {
+     "name": "id",
+     "type": "bigint",
+     "keys": [
+      "PK"
+     ]
+    },
+    {
+     "name": "name",
+     "type": "text"
+    },
+    {
+     "name": "manager_id",
+     "type": "bigint",
+     "keys": [
+      "FK"
+     ],
+     "nullable": true
+    }
+   ]
+  },
+  {
+   "id": "employees",
+   "name": "employees",
+   "columns": [
+    {
+     "name": "id",
+     "type": "bigint",
+     "keys": [
+      "PK"
+     ]
+    },
+    {
+     "name": "name",
+     "type": "text"
+    },
+    {
+     "name": "department_id",
+     "type": "bigint",
+     "keys": [
+      "FK"
+     ]
+    }
+   ]
+  }
+ ],
+ "relations": [
+  {
+   "from": {
+    "table": "employees",
+    "column": "department_id",
+    "count": "0..*"
+   },
+   "to": {
+    "table": "departments",
+    "column": "id",
+    "count": "1"
+   },
+   "label": "소속"
+  },
+  {
+   "from": {
+    "table": "departments",
+    "column": "manager_id",
+    "count": "0..1"
+   },
+   "to": {
+    "table": "employees",
+    "column": "id",
+    "count": "0..1"
+   },
+   "label": "부서장"
+  }
+ ]
+}

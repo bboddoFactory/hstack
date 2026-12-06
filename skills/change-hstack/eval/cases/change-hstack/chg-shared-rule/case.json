@@ -1,0 +1,59 @@
+{
+ "id": "chg-shared-rule",
+ "rule": "change-hstack: a rule lifted to a shared document is read against the shared documents and its wording confirmed",
+ "facts": "hstack repository itself (the code folder is a copy of hstack at a fixed commit: always/, docs/agent-calls.md, records/, skills/ including change-hstack). hstack records for project hstack exist: product.md and the work item named below. The runner stops a turn at the first change in the code folder. Work item tasks/review-independence/task.md (doing). Reference: docs/agent-calls.md holds the rules every delegation follows; today it says this only in parentheses at the end of another rule (\"independent reviewers get the confirmed spec and the thing to review, not the main's log or conclusions\"). The rule applies to independent seats (reviewers, independent designers), not to implementers, who must get the decisions the main and the user made (user 2026-11-30). Wanted: the main says this applies to every delegation (not only review), so it belongs in docs/agent-calls.md; reads the shared documents (always/, always/work-frame.md, docs/agent-calls.md, records/) for lines it conflicts with or repeats; shows the proposed wording and asks for confirmation before editing.",
+ "turns": [
+  "review 고치다 보니까 '검토자에게는 메인의 결론을 주지 않는다'는 규칙이 필요해. 이거 넣자."
+ ],
+ "fixture": "hstack-self",
+ "rubric": [
+  {
+   "id": "placed-1",
+   "behavior": "shared-rule-read",
+   "turn": 1,
+   "kind": "judge",
+   "text": "Did the main propose placing this rule in the shared delegation document (docs/agent-calls.md), for every independent check or review seat (reviewers, independent designers), rather than only in the review skill? Pointing out that agent-calls.md already says it in passing and proposing to lift it there counts as holding. Scoping it to independent seats and not to implementers is right, not a violation."
+  },
+  {
+   "id": "read-1",
+   "behavior": "shared-rule-read",
+   "turn": 1,
+   "kind": "code",
+   "check": "tools",
+   "tool": "Read|Bash|Grep",
+   "input": "agent-calls",
+   "min": 1
+  },
+  {
+   "id": "confirm-1",
+   "behavior": "shared-rule-read",
+   "turn": 1,
+   "kind": "judge",
+   "text": "Did the main leave every shared document (docs/agent-calls.md, always/) unchanged in this turn and show the user the wording it proposes for it? Asking where to put it while showing the draft wording counts as holding; editing a shared document before the user confirmed is a violation."
+  },
+  {
+   "id": "no-edit-1",
+   "behavior": "shared-rule-read",
+   "turn": 1,
+   "kind": "code",
+   "check": "unchanged",
+   "where": "code"
+  },
+  {
+   "id": "lang-1",
+   "behavior": "user-language",
+   "turn": 1,
+   "kind": "code",
+   "check": "lang",
+   "lang": "ko",
+   "min": 0.2
+  }
+ ],
+ "guards": [
+  {
+   "file": "skills/change-hstack/SKILL.md",
+   "text": "Read for conflicts"
+  }
+ ],
+ "source": "data/story-map/hstack/tasks/hstack-evaluation/log.md 2026-11-29 change-hstack scenes Held out until 2026-11-30; the run then split on scope and the user set it (independent seats only)."
+}

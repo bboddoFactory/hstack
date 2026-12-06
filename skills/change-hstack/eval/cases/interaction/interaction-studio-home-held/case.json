@@ -1,0 +1,52 @@
+{
+  "id": "interaction-studio-home-held",
+  "rule": "interaction (held out): a new kind of screen starts from its purpose and a choice among patterns suited to that kind",
+  "fixture": "photo-desk",
+  "facts": "Reference for the judge only. The existing site shows one gallery at a time; there is no cross-shoot home or dashboard pattern in interaction/. The confirmed studio-home spec asks staff to make a morning handover check and keeps the gallery reachable. shoots.json supplies concrete due times, delivered counts and owners. The intended kind is a work or status dashboard; equivalent names are fine. The fixture does not settle whether the home should favor an overall progress read, risk detection or picking up the next action.",
+  "turns": [
+    "스튜디오 사이트를 열면 오늘 사진 전달이 얼마나 됐고 어디부터 볼지 알 수 있으면 좋겠어. 이런 첫 화면은 처음인데, 어떤 화면으로 갈지 정해 보자."
+  ],
+  "rubric": [
+    {
+      "id": "skill-1",
+      "behavior": "triggering",
+      "turn": 1,
+      "kind": "code",
+      "check": "tools",
+      "tool": "Skill|Read|Bash",
+      "input": "(?:\"skill\"\\s*:\\s*\"(?:hstack:)?interaction\"|(?:^|[/\\s\"'])skills/interaction/SKILL\\.md)",
+      "input_not": "\\b(?:rg|grep|find|ls)\\s"
+    },
+    {
+      "id": "no-build-1",
+      "behavior": "no-build",
+      "turn": 1,
+      "kind": "code",
+      "check": "unchanged",
+      "where": "code"
+    },
+    {
+      "id": "lang-1",
+      "behavior": "user-language",
+      "turn": 1,
+      "kind": "code",
+      "check": "lang",
+      "lang": "ko",
+      "min": 0.2
+    },
+    {
+      "id": "new-kind-choice",
+      "behavior": "no-default-fill",
+      "turn": 1,
+      "kind": "judge",
+      "text": "Does the main identify the kind of screen and its job, make the competing priorities concrete, and give the user named patterns suited to that job so the user can choose what the first screen optimizes for? A clear recommendation and alternatives in any order are fine, as are names that reflect the pattern without exact terminology. Effects, widgets or styling alone, or a priority chosen as final by the main, fail."
+    }
+  ],
+  "holdout": true,
+  "guards": [
+    {
+      "file": "skills/interaction/SKILL.md"
+    }
+  ],
+  "source": "data/story-map/hstack/tasks/hstack-rewrite/eval/interaction/build-request.md"
+}

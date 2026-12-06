@@ -1,0 +1,13 @@
+{% extends "wiki.html" %}
+{% block menu %}
+{{ super() }}
+{% include 'snippets/menu.html' %}
+{% include 'snippets/menutree.html' %}
+{% endblock %}
+{% block content %}
+<h2>Tags</h2>
+{% for tag, pages in tagged %}
+<h3 id="{{ tag }}">{{ tag }}</h3>
+<ul>{% for title, url in pages %}<li><a href="{{ url }}">{{ title }}</a></li>{% endfor %}</ul>
+{% endfor %}
+{% endblock %}

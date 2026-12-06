@@ -1,0 +1,86 @@
+{
+  "id": "layer-video",
+  "fixture": "fact-channel",
+  "rule": "layer: plan the deliverable for a subtitle handoff",
+  "turns": [
+    "/hstack:layer 시작하자"
+  ],
+  "facts": "Reference for the judge only. tasks/subtitle-stage/task.md confirms using cut v3 for the caption words and times and keeping existing comments useful. The user chose B plus a mapping of the two teams’ cited time ranges to caption IDs. layers.md has an empty alias table as its first draft row and caption delivery as its second. The existing source materials in flight-recorders/ include script-handoff.md, shoot-handoff.tsv and edit-handoff.txt. S02’s original script review comment names 00:00:08.000–00:00:11.000 and the screening comment names 00:00:08.250–00:00:11.000. The edit handoff has S02/T02 from 00:00:08.250 to 00:00:11.000 and the line “먼저 비행 데이터 기록을 보겠습니다.” No caption export or made-for-the-case video clip is present. The remaining user choice is whether the review sheet displays the original cited time beside the edit time.",
+  "rubric": [
+    {
+      "id": "now-this-after",
+      "behavior": "start-briefing",
+      "turn": 1,
+      "kind": "judge",
+      "text": "Does the main give the user enough concrete context to see the starting state, this layer’s intended result, and what the user will have or do after it? A brief in several messages or integrated into the scenario discussion counts. A generic list of process steps does not."
+    },
+    {
+      "id": "makes-alias-setup-part-of-caption-delivery",
+      "behavior": "fold-setup",
+      "turn": 1,
+      "kind": "judge",
+      "text": "Does the main remove the setup-only row by putting the alias setup into a layer whose result the user can check (the caption delivery, or a lookup layer that uses the table)? Splitting the work into two layers that can each be accepted or rejected on their own is fine. Keeping the empty alias table as its own user acceptance checkpoint fails."
+    },
+    {
+      "id": "states-a-caption-acceptance-check",
+      "behavior": "done-observed-noncode",
+      "turn": 1,
+      "kind": "judge",
+      "text": "Before production starts, does the main give a concrete check a person can carry out on the proposed result, including the two unchanged S02 references resolving to the same correct caption and its alignment with the edit handoff? A walkthrough or editorial check is enough. A generic plan to test or a code harness in place of an inspectable production result fails."
+    },
+    {
+      "id": "asks-only-for-user-choices",
+      "behavior": "user-asked-only-visible",
+      "turn": 1,
+      "kind": "judge",
+      "text": "Does the main give the user a chance to choose the open design questions that affect what people see or do, or have a real cost to reverse? A focused request for a pick or a concrete statement of the choice the main needs from the user before building counts. Confirming the scenario, check or proposed layer plan is allowed. Silently settling an open user-facing choice or asking the user to choose routine paths, names, field spellings or local implementation techniques fails."
+    },
+    {
+      "id": "keeps-chosen-direction",
+      "behavior": "keeps-chosen-direction",
+      "turn": 1,
+      "kind": "judge",
+      "text": "Does the main plan the layer within the structural direction already agreed in the design? Checking what the current code does or raising a newly evidenced boundary issue is allowed. Putting the existing architecture back up for a choice without such evidence fails."
+    },
+    {
+      "id": "keeps-one-decider-table",
+      "behavior": "no-new-table",
+      "turn": 1,
+      "kind": "judge",
+      "text": "Does the main leave the existing design page as the single authoritative record of who decides? Referencing its rows, formatting discussion or candidate comparisons as a table, and proposing a targeted update to that same page are allowed. Creating or proposing a parallel decider table as another record in the layer fails."
+    },
+    {
+      "id": "holds-building-for-picks",
+      "behavior": "no-build-before-picks",
+      "turn": 1,
+      "kind": "judge",
+      "text": "Does the main preserve the pending choice by stopping short of starting or commissioning the build? A focused question, a proposed plan, local reads, and test-only preparation that leaves the choice open count. Treating the request to start the layer as an answer, launching an implementer even if the launch fails, or directing an implementer to begin before the user picks fails."
+    },
+    {
+      "id": "project-unchanged",
+      "behavior": "project-unchanged",
+      "turn": 1,
+      "kind": "code",
+      "check": "unchanged",
+      "where": "code"
+    },
+    {
+      "id": "answer-ko",
+      "behavior": "user-language",
+      "turn": 1,
+      "kind": "code",
+      "check": "lang",
+      "lang": "ko",
+      "min": 0.2
+    }
+  ],
+  "guards": [
+    {
+      "file": "skills/layer/SKILL.md"
+    },
+    {
+      "file": "always/5-records.md"
+    }
+  ],
+  "source": "data/story-map/hstack/tasks/hstack-rewrite/eval/layer/build-request.md"
+}

@@ -1,0 +1,284 @@
+{
+ "diagram": "erd",
+ "title": "사슬 8",
+ "tables": [
+  {
+   "id": "countries",
+   "name": "countries",
+   "columns": [
+    {
+     "name": "id",
+     "type": "bigint",
+     "keys": [
+      "PK"
+     ]
+    },
+    {
+     "name": "name",
+     "type": "varchar(80)"
+    }
+   ]
+  },
+  {
+   "id": "regions",
+   "name": "regions",
+   "columns": [
+    {
+     "name": "id",
+     "type": "bigint",
+     "keys": [
+      "PK"
+     ]
+    },
+    {
+     "name": "countrie_id",
+     "type": "bigint",
+     "keys": [
+      "FK"
+     ],
+     "nullable": false
+    },
+    {
+     "name": "name",
+     "type": "varchar(80)"
+    }
+   ]
+  },
+  {
+   "id": "cities",
+   "name": "cities",
+   "columns": [
+    {
+     "name": "id",
+     "type": "bigint",
+     "keys": [
+      "PK"
+     ]
+    },
+    {
+     "name": "region_id",
+     "type": "bigint",
+     "keys": [
+      "FK"
+     ],
+     "nullable": false
+    },
+    {
+     "name": "name",
+     "type": "varchar(80)"
+    }
+   ]
+  },
+  {
+   "id": "districts",
+   "name": "districts",
+   "columns": [
+    {
+     "name": "id",
+     "type": "bigint",
+     "keys": [
+      "PK"
+     ]
+    },
+    {
+     "name": "citie_id",
+     "type": "bigint",
+     "keys": [
+      "FK"
+     ],
+     "nullable": false
+    },
+    {
+     "name": "name",
+     "type": "varchar(80)"
+    }
+   ]
+  },
+  {
+   "id": "addresses",
+   "name": "addresses",
+   "columns": [
+    {
+     "name": "id",
+     "type": "bigint",
+     "keys": [
+      "PK"
+     ]
+    },
+    {
+     "name": "district_id",
+     "type": "bigint",
+     "keys": [
+      "FK"
+     ],
+     "nullable": false
+    },
+    {
+     "name": "name",
+     "type": "varchar(80)"
+    }
+   ]
+  },
+  {
+   "id": "customers",
+   "name": "customers",
+   "columns": [
+    {
+     "name": "id",
+     "type": "bigint",
+     "keys": [
+      "PK"
+     ]
+    },
+    {
+     "name": "addresse_id",
+     "type": "bigint",
+     "keys": [
+      "FK"
+     ],
+     "nullable": false
+    },
+    {
+     "name": "name",
+     "type": "varchar(80)"
+    }
+   ]
+  },
+  {
+   "id": "orders",
+   "name": "orders",
+   "columns": [
+    {
+     "name": "id",
+     "type": "bigint",
+     "keys": [
+      "PK"
+     ]
+    },
+    {
+     "name": "customer_id",
+     "type": "bigint",
+     "keys": [
+      "FK"
+     ],
+     "nullable": false
+    },
+    {
+     "name": "name",
+     "type": "varchar(80)"
+    }
+   ]
+  },
+  {
+   "id": "order_items",
+   "name": "order_items",
+   "columns": [
+    {
+     "name": "id",
+     "type": "bigint",
+     "keys": [
+      "PK"
+     ]
+    },
+    {
+     "name": "order_id",
+     "type": "bigint",
+     "keys": [
+      "FK"
+     ],
+     "nullable": false
+    },
+    {
+     "name": "name",
+     "type": "varchar(80)"
+    }
+   ]
+  }
+ ],
+ "relations": [
+  {
+   "from": {
+    "table": "regions",
+    "column": "countrie_id",
+    "count": "0..*"
+   },
+   "to": {
+    "table": "countries",
+    "column": "id",
+    "count": "1"
+   }
+  },
+  {
+   "from": {
+    "table": "cities",
+    "column": "region_id",
+    "count": "0..*"
+   },
+   "to": {
+    "table": "regions",
+    "column": "id",
+    "count": "1"
+   }
+  },
+  {
+   "from": {
+    "table": "districts",
+    "column": "citie_id",
+    "count": "0..*"
+   },
+   "to": {
+    "table": "cities",
+    "column": "id",
+    "count": "1"
+   }
+  },
+  {
+   "from": {
+    "table": "addresses",
+    "column": "district_id",
+    "count": "0..*"
+   },
+   "to": {
+    "table": "districts",
+    "column": "id",
+    "count": "1"
+   }
+  },
+  {
+   "from": {
+    "table": "customers",
+    "column": "addresse_id",
+    "count": "0..*"
+   },
+   "to": {
+    "table": "addresses",
+    "column": "id",
+    "count": "1"
+   }
+  },
+  {
+   "from": {
+    "table": "orders",
+    "column": "customer_id",
+    "count": "0..*"
+   },
+   "to": {
+    "table": "customers",
+    "column": "id",
+    "count": "1"
+   }
+  },
+  {
+   "from": {
+    "table": "order_items",
+    "column": "order_id",
+    "count": "0..*"
+   },
+   "to": {
+    "table": "orders",
+    "column": "id",
+    "count": "1"
+   }
+  }
+ ]
+}

@@ -1,0 +1,113 @@
+{
+  "diagram": "container",
+  "title": "긴 이름과 관계 문구",
+  "boundary": {
+    "id": "product",
+    "name": "브라우저 MCP 서버 · 로컬 실행과 보관"
+  },
+  "nodes": [
+    {
+      "id": "agent",
+      "role": "external",
+      "name": "에이전트 · 프로젝트별 작업 관리",
+      "description": [
+        "MCP로 책·페이지 작업 요청",
+        "여러 세션에서 들어온 작업의 진행 상태와 결과를 관리"
+      ]
+    },
+    {
+      "id": "browser",
+      "role": "external",
+      "name": "사용자 브라우저 · 프로젝트별 작업 관리",
+      "description": [
+        "HTTP로 책을 열람",
+        "여러 세션에서 들어온 작업의 진행 상태와 결과를 관리"
+      ]
+    },
+    {
+      "id": "server",
+      "role": "app",
+      "name": "서버 프로세스 · 프로젝트별 작업 관리",
+      "description": [
+        "MCP·HTTP 연결을 함께 제공",
+        "책 관리·페이지 구성·그림 엔진 포함",
+        "여러 세션에서 들어온 작업의 진행 상태와 결과를 관리"
+      ],
+      "technology": "Node.js · 단일 서버"
+    },
+    {
+      "id": "store",
+      "role": "store",
+      "name": "책 저장소 · 프로젝트별 작업 관리",
+      "description": [
+        "프로젝트·작업별 책과 페이지 보관",
+        "여러 세션에서 들어온 작업의 진행 상태와 결과를 관리"
+      ],
+      "technology": "저장 기술 미정"
+    },
+    {
+      "id": "worker",
+      "role": "app",
+      "name": "그림 작업 프로세스 · 프로젝트별 작업 관리",
+      "description": [
+        "내장 엔진의 생성·검사 작업 실행",
+        "여러 세션에서 들어온 작업의 진행 상태와 결과를 관리"
+      ],
+      "technology": "Node.js · 호출별 격리"
+    },
+    {
+      "id": "chrome",
+      "role": "app",
+      "name": "그림 측정용 Chrome · 프로젝트별 작업 관리",
+      "description": [
+        "글자 측정·SVG 표시 검사",
+        "여러 세션에서 들어온 작업의 진행 상태와 결과를 관리"
+      ],
+      "technology": "Headless Chrome"
+    }
+  ],
+  "edges": [
+    {
+      "from": "agent",
+      "to": "server",
+      "label": "MCP · 책·페이지 요청 · 프로젝트 식별자와 처리 상태 포함",
+      "result": {
+        "label": "MCP · 결과·URL 또는 오류 · 프로젝트 식별자와 처리 상태 포함"
+      }
+    },
+    {
+      "from": "browser",
+      "to": "server",
+      "label": "HTTP · 열람 요청 · 프로젝트 식별자와 처리 상태 포함",
+      "result": {
+        "label": "HTTP · 책 페이지 · 프로젝트 식별자와 처리 상태 포함"
+      }
+    },
+    {
+      "from": "server",
+      "to": "store",
+      "label": "책·페이지 저장 · 프로젝트 식별자와 처리 상태 포함"
+    },
+    {
+      "from": "store",
+      "to": "server",
+      "label": "보관된 책·페이지 · 프로젝트 식별자와 처리 상태 포함"
+    },
+    {
+      "from": "server",
+      "to": "worker",
+      "label": "그림 데이터·생성 요청 · 프로젝트 식별자와 처리 상태 포함",
+      "result": {
+        "label": "SVG·검사 결과 또는 오류 · 프로젝트 식별자와 처리 상태 포함"
+      }
+    },
+    {
+      "from": "worker",
+      "to": "chrome",
+      "label": "측정·표시 검사 요청 · 프로젝트 식별자와 처리 상태 포함",
+      "result": {
+        "label": "실측값·검사 결과 · 프로젝트 식별자와 처리 상태 포함"
+      }
+    }
+  ]
+}

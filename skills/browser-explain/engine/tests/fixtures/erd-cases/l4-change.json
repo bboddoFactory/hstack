@@ -1,0 +1,35 @@
+{
+  "diagram": "erd",
+  "title": "쿠폰 도입과 적립금 정리",
+  "tables": [
+    { "id": "users", "name": "users", "columns": [
+      { "name": "id", "type": "bigint", "keys": ["PK"] },
+      { "name": "name", "type": "varchar(200)", "change": "changed" },
+      { "name": "phone", "type": "varchar(20)", "nullable": true, "change": "new" },
+      { "name": "legacy_code", "type": "varchar(10)", "change": "removed" }
+    ] },
+    { "id": "orders", "name": "orders", "columns": [
+      { "name": "id", "type": "bigint", "keys": ["PK"] },
+      { "name": "user_id", "type": "bigint", "keys": ["FK"] },
+      { "name": "coupon_id", "type": "bigint", "keys": ["FK"], "nullable": true, "change": "new" }
+    ] },
+    { "id": "coupons", "name": "coupons", "change": "new", "columns": [
+      { "name": "id", "type": "bigint", "keys": ["PK"] },
+      { "name": "code", "type": "varchar(20)" }
+    ] },
+    { "id": "legacy_points", "name": "legacy_points", "change": "removed", "columns": [
+      { "name": "id", "type": "bigint", "keys": ["PK"] },
+      { "name": "user_id", "type": "bigint", "keys": ["FK"] }
+    ] },
+    { "id": "carts", "name": "carts", "change": "changed", "columns": [
+      { "name": "id", "type": "bigint", "keys": ["PK"] },
+      { "name": "user_id", "type": "bigint", "keys": ["FK"] }
+    ] }
+  ],
+  "relations": [
+    { "from": { "table": "orders", "column": "user_id", "count": "0..*" }, "to": { "table": "users", "column": "id", "count": "1" }, "label": "주문한다", "change": "changed" },
+    { "from": { "table": "orders", "column": "coupon_id", "count": "0..*" }, "to": { "table": "coupons", "column": "id", "count": "0..1" }, "change": "new" },
+    { "from": { "table": "legacy_points", "column": "user_id", "count": "0..*" }, "to": { "table": "users", "column": "id", "count": "1" } },
+    { "from": { "table": "carts", "column": "user_id", "count": "0..*" }, "to": { "table": "users", "column": "id", "count": "1" }, "change": "removed" }
+  ]
+}

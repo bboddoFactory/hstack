@@ -1,0 +1,438 @@
+{
+  "diagram": "erd",
+  "title": "쇼핑몰",
+  "tables": [
+    {
+      "id": "reviews",
+      "name": "reviews",
+      "columns": [
+        {
+          "name": "product_id",
+          "type": "bigint",
+          "keys": [
+            "FK"
+          ]
+        },
+        {
+          "name": "id",
+          "type": "bigint",
+          "keys": [
+            "PK"
+          ]
+        },
+        {
+          "name": "author_id",
+          "type": "bigint",
+          "keys": [
+            "FK"
+          ]
+        },
+        {
+          "name": "name",
+          "type": "varchar(100)"
+        }
+      ]
+    },
+    {
+      "id": "order_items",
+      "name": "order_items",
+      "columns": [
+        {
+          "name": "id",
+          "type": "bigint",
+          "keys": [
+            "PK"
+          ]
+        },
+        {
+          "name": "order_id",
+          "type": "bigint",
+          "keys": [
+            "FK"
+          ]
+        },
+        {
+          "name": "product_id",
+          "type": "bigint",
+          "keys": [
+            "FK"
+          ]
+        },
+        {
+          "name": "name",
+          "type": "varchar(100)"
+        }
+      ]
+    },
+    {
+      "id": "refunds",
+      "name": "refunds",
+      "columns": [
+        {
+          "name": "id",
+          "type": "bigint",
+          "keys": [
+            "PK"
+          ]
+        },
+        {
+          "name": "name",
+          "type": "varchar(100)"
+        },
+        {
+          "name": "payment_id",
+          "type": "bigint",
+          "keys": [
+            "FK"
+          ]
+        },
+        {
+          "name": "item_id",
+          "type": "bigint",
+          "keys": [
+            "FK"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "addresses",
+      "name": "addresses",
+      "columns": [
+        {
+          "name": "name",
+          "type": "varchar(100)"
+        },
+        {
+          "name": "id",
+          "type": "bigint",
+          "keys": [
+            "PK"
+          ]
+        },
+        {
+          "name": "user_id",
+          "type": "bigint",
+          "keys": [
+            "FK"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "users",
+      "name": "users",
+      "columns": [
+        {
+          "name": "name",
+          "type": "varchar(100)"
+        },
+        {
+          "name": "id",
+          "type": "bigint",
+          "keys": [
+            "PK"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "shipments",
+      "name": "shipments",
+      "columns": [
+        {
+          "name": "name",
+          "type": "varchar(100)"
+        },
+        {
+          "name": "id",
+          "type": "bigint",
+          "keys": [
+            "PK"
+          ]
+        },
+        {
+          "name": "order_id",
+          "type": "bigint",
+          "keys": [
+            "FK"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "payments",
+      "name": "payments",
+      "columns": [
+        {
+          "name": "id",
+          "type": "bigint",
+          "keys": [
+            "PK"
+          ]
+        },
+        {
+          "name": "order_id",
+          "type": "bigint",
+          "keys": [
+            "FK"
+          ]
+        },
+        {
+          "name": "name",
+          "type": "varchar(100)"
+        }
+      ]
+    },
+    {
+      "id": "products",
+      "name": "products",
+      "columns": [
+        {
+          "name": "seller_id",
+          "type": "bigint",
+          "keys": [
+            "FK"
+          ]
+        },
+        {
+          "name": "id",
+          "type": "bigint",
+          "keys": [
+            "PK"
+          ]
+        },
+        {
+          "name": "name",
+          "type": "varchar(100)"
+        },
+        {
+          "name": "category_id",
+          "type": "bigint",
+          "keys": [
+            "FK"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "orders",
+      "name": "orders",
+      "columns": [
+        {
+          "name": "address_id",
+          "type": "bigint",
+          "keys": [
+            "FK"
+          ]
+        },
+        {
+          "name": "name",
+          "type": "varchar(100)"
+        },
+        {
+          "name": "buyer_id",
+          "type": "bigint",
+          "keys": [
+            "FK"
+          ]
+        },
+        {
+          "name": "id",
+          "type": "bigint",
+          "keys": [
+            "PK"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "categories",
+      "name": "categories",
+      "columns": [
+        {
+          "name": "name",
+          "type": "varchar(100)"
+        },
+        {
+          "name": "id",
+          "type": "bigint",
+          "keys": [
+            "PK"
+          ]
+        }
+      ]
+    }
+  ],
+  "relations": [
+    {
+      "from": {
+        "table": "orders",
+        "column": "buyer_id",
+        "count": "0..*"
+      },
+      "to": {
+        "table": "users",
+        "column": "id",
+        "count": "1"
+      },
+      "label": "구매자"
+    },
+    {
+      "from": {
+        "table": "reviews",
+        "column": "product_id",
+        "count": "0..*"
+      },
+      "to": {
+        "table": "products",
+        "column": "id",
+        "count": "1"
+      },
+      "label": "평가할 상품"
+    },
+    {
+      "from": {
+        "table": "products",
+        "column": "seller_id",
+        "count": "0..*"
+      },
+      "to": {
+        "table": "users",
+        "column": "id",
+        "count": "1"
+      },
+      "label": "판매자"
+    },
+    {
+      "from": {
+        "table": "order_items",
+        "column": "order_id",
+        "count": "0..*"
+      },
+      "to": {
+        "table": "orders",
+        "column": "id",
+        "count": "1"
+      },
+      "label": "주문"
+    },
+    {
+      "from": {
+        "table": "order_items",
+        "column": "product_id",
+        "count": "0..*"
+      },
+      "to": {
+        "table": "products",
+        "column": "id",
+        "count": "1"
+      },
+      "label": "상품"
+    },
+    {
+      "from": {
+        "table": "reviews",
+        "column": "author_id",
+        "count": "0..*"
+      },
+      "to": {
+        "table": "users",
+        "column": "id",
+        "count": "1"
+      },
+      "label": "작성자"
+    },
+    {
+      "from": {
+        "table": "shipments",
+        "column": "order_id",
+        "count": "0..*"
+      },
+      "to": {
+        "table": "orders",
+        "column": "id",
+        "count": "1"
+      },
+      "label": "배송 주문"
+    },
+    {
+      "from": {
+        "table": "orders",
+        "column": "address_id",
+        "count": "0..*"
+      },
+      "to": {
+        "table": "addresses",
+        "column": "id",
+        "count": "1"
+      },
+      "label": "배송 주소"
+    },
+    {
+      "from": {
+        "table": "products",
+        "column": "category_id",
+        "count": "0..*"
+      },
+      "to": {
+        "table": "categories",
+        "column": "id",
+        "count": "1"
+      },
+      "label": "분류"
+    },
+    {
+      "from": {
+        "table": "payments",
+        "column": "order_id",
+        "count": "0..*"
+      },
+      "to": {
+        "table": "orders",
+        "column": "id",
+        "count": "1"
+      },
+      "label": "결제 주문"
+    },
+    {
+      "from": {
+        "table": "refunds",
+        "column": "item_id",
+        "count": "0..*"
+      },
+      "to": {
+        "table": "order_items",
+        "column": "id",
+        "count": "1"
+      },
+      "label": "환불 항목"
+    },
+    {
+      "from": {
+        "table": "addresses",
+        "column": "user_id",
+        "count": "0..*"
+      },
+      "to": {
+        "table": "users",
+        "column": "id",
+        "count": "1"
+      },
+      "label": "주소 소유자"
+    },
+    {
+      "from": {
+        "table": "refunds",
+        "column": "payment_id",
+        "count": "0..*"
+      },
+      "to": {
+        "table": "payments",
+        "column": "id",
+        "count": "1"
+      },
+      "label": "환불할 결제"
+    }
+  ]
+}

@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Shop</title>
+</head>
+<body>
+  <header><a href="#">Shop</a> <a href="#cart" id="cart-link">Cart</a></header>
+  <main>
+    <section id="catalog">
+      <h1>Coffee and gifts</h1>
+      <details><summary>Coffee mug</summary><p>A ceramic mug. $14.50</p><button data-add="mug">Add mug</button></details>
+      <details><summary>Canvas bag</summary><p>A reusable bag. $28.00</p><button data-add="bag">Add bag</button></details>
+    </section>
+    <section id="cart" hidden>
+      <h1>Cart</h1>
+      <ul id="cart-items"></ul>
+      <p id="total"></p>
+      <div id="transfer">
+        <button id="export-cart">Download cart</button>
+        <label>Import cart <input id="import-cart" type="file" accept=".json,application/json"></label>
+      </div>
+      <button id="checkout-button">Checkout</button>
+      <form id="checkout" hidden>
+        <p>Pay on pickup.</p>
+        <label id="email-label">Sign in with your email <input id="email" type="email" required></label>
+        <button type="submit">Place order</button>
+      </form>
+    </section>
+    <p id="status" role="status"></p>
+  </main>
+  <script type="module" src="./shop.mjs"></script>
+</body>
+</html>

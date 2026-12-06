@@ -1,79 +1,85 @@
 ---
 name: browser-explain
-description: 사용자가 흐름도, 시퀀스, 구조도, ERD, 비교판 같은 그림을 브라우저 페이지로 보여 달라고 요청할 때만 쓴다. 대화의 설명에 더할 그림 정보를 HTML 페이지로 제대로 제공한다. 대화 안의 설명이나 아스키아트에는 쓰지 않는다. 제품 화면 구현이나 일반 브라우저 조작을 위한 스킬은 아니다.
+description: "hstack's know-how for showing a picture (flow, sequence, structure, ERD, comparison board) as an HTML page beside the conversation, so the user can see a relation or compare candidates. Not for explanations inside the conversation, product screens, or general browser use. When to use it: always/work-frame.md."
 ---
 
-# 브라우저로 설명하기
+# Browser explanation
 
-설명 페이지는 사용자가 요청했을 때 대화의 설명에 더하는 그림이다. **설명과 판단은 대화에서 계속하고, 페이지에는 그림과 그림을 읽는 데 필요한 글만 둔다.**
+**Purpose:** add a picture to the explanation in the conversation. Keep the explanation and judgments in the conversation. Put only the picture and the words needed to read it on the page.
 
-## 질문에서 시작한다
+## Start from the question
 
-사용자가 알고 싶은 관계, 흐름, 차이를 한 문장의 질문으로 잡는다. 이 질문은 페이지를 짜는 기준이고 페이지에 "질문:"으로 적는 문장이 아니다. 이미 알 수 있는 목적을 다시 묻지 않는다. 사용자는 그림 이름을 몰라도 요청할 수 있어야 한다. 특정 형식을 명확히 요구했으면 그 제약을 따른다.
+State in one question the relation, flow, or difference the user wants to understand. Use it to plan the page without printing a “Question” label on the page. Do not ask again for a purpose you can already tell. The user can ask for a picture without knowing its name. Keep any format they explicitly asked for.
 
-"발표하듯", "PPT처럼", "한눈에"를 슬라이드 넘김 요청으로 자동 해석하지 않는다. 사용자가 무엇을 어떻게 이해하려는지에서 확인한다.
+Do not take “like a presentation”, “like PowerPoint”, or “at a glance” to mean that the user wants to advance through slides. Look at what they want to understand and how they want to see it.
 
-## 그림 중심으로 둔다
+## Put the picture first
 
-위에서부터 이 순서다. 각 자리의 마크업은 [페이지 뼈대](references/page-skeleton.md)에 있다.
+Use this order from top to bottom. The markup for each place is in the [page skeleton](references/page-skeleton.md).
 
-1. **제목.** 무엇의 그림인지. 제목 아래에 배경, 경위, 페이지 소개 문단을 두지 않는다.
-2. **그림 절.** 그림마다 제목, 부제, 그림. 그림 제목은 그 그림에서 읽어야 할 주장 한 문장이다(예: "주문이 저장되면 알림 서버가 한 번만 보낸다"). 부제는 그림 이름과 짧은 뜻, 이 질문에 그 그림을 고른 이유 한 문장이다. 사용자가 그림 이름과 고르는 기준을 익히게 하려는 자리다. 비교 표, 막대 같은 부품은 그림 옆에 꼭 필요할 때 쓴다.
+1. **Page title.** Name what the page depicts. Leave background, history, and introductory paragraphs out of the space below the title.
+2. **Figure section.** Give each figure a heading, a subtitle, and the figure itself. The heading states the claim to read from the figure in one sentence (e.g. “Once the order is saved, the notification server sends only once”). The subtitle names and briefly defines the diagram type and gives one sentence on why it fits the question. This teaches the user the name and how to choose it. Add parts such as comparison tables or bars next to the diagram only when necessary.
 
-요약, 정할 것, 접은 상세, 확인하지 못한 것은 대화와 작업 기록이 맡고 페이지에 두지 않는다.
+Keep summaries, decisions to make, folded details, and unverified points in the conversation and work records. Leave them off the explanation page.
 
-"읽는 법" 같은 별도 절을 두지 않는다. 그림 속 참여자나 상자의 뜻은 그림 안에 짧게 붙인다(예: 상자 이름 아래 작은 부제).
+Put short explanations of participants and boxes inside the figure (e.g. a small subtitle below a box name). Leave out a separate “How to read this” section.
 
-장면이 여러 개면 각각이 다른 질문이나 조건에 답하는지 본다. 한 장면의 연속 흐름을 읽으려고 다음 버튼을 반복해서 누르게 만들지 않는다.
+If there are several scenes, check that each answers a different question or covers a different condition. Keep a continuous flow readable without repeatedly pressing Next.
 
-## 쓰기 전에 원칙을 고른다
+## Choose writing principles before writing
 
-표현과 구성은 [설명 글의 원칙](references/writing-principles.md)에서 이 페이지에 맞는 것을 골라 정한다. 표를 열어 "꺼낼 상황"이 지금 페이지에 해당하는 원칙을 고르고, 그 원칙의 "이 스킬에서는"과 예를 읽는다. 고른 원칙은 작업 기록에 한 줄로 남기고 페이지에는 쓰지 않는다.
+Pick what fits the page from the [writing principles](references/writing-principles.md). Find the rows whose “When” fits and read their “On this page” guidance and examples. Record the principles you chose in one line in the work records and leave them off the page.
 
-어느 페이지에나 지키는 것:
+On every page:
 
-- **표현은 내용의 모양으로 고른다.** 흐름과 순서는 그림, 여러 항목의 비교는 표, 값의 크기 비교는 막대처럼. 고른 것 하나를 강조할 때는 강조색 하나만 쓰고 나머지는 중립색으로 둔다.
-- **같은 속성을 반복하는 카드 더미를 만들지 않는다.** 항목마다 "지금, 바꿀 안, 위험"처럼 같은 칸을 문단으로 채운 카드가 이어지면, 내용의 모양(무엇이 어디로 옮겨 가나, 무엇으로 이루어졌나, 무엇이 무엇보다 큰가)에 맞는 그림이나 표로 바꾼다.
-- **그림을 글로 다시 풀지 않는다.** 그림이 보여 주는 순서나 관계를 문단으로 반복하지 않는다.
-- **페이지의 질문에 답하지 않는 절은 넣지 않는다.**
-- **짧아도 뜻이 완결된 구절로 쓴다.** 명사를 가운뎃점(·)이나 화살표로 이어 문장을 대신하지 않는다.
-- **대화에서 쓴 이름을 그림에도 그대로 쓴다.** 대화에서 "조율부"라고 불렀으면 그림의 상자도 "조율부"다. 원본 없이 뜻이 없는 줄 번호와 정의 없는 내부 줄임말은 쓰지 않는다. 페이지 안에서도 앞의 항목은 번호보다 이름으로 가리킨다.
-- **페이지가 만든 표시는 그 자리 가까이에서 뜻을 준다.** 같은 표시에 두 가지 뜻을 맡기지 않는다.
-- **개념은 전문 용어에 짧은 뜻을 붙여 쓴다.** 비유나 새로 지은 말로 바꾸지 않는다.
+- **Choose the form that fits the content.** Use diagrams for flows and sequences, tables to compare several items, and bars to compare magnitudes. To highlight one item, give it one accent colour and keep the others neutral.
+- **Avoid stacks of cards with repeated fields.** When paragraphs fill the same fields on each card, such as “Now”, “Proposal”, and “Risk”, use a diagram or table that shows what moves where, what something consists of, or what is larger.
+- **Let the picture show the sequence or relation.** Leave out paragraphs that repeat what it already shows.
+- **Keep only sections that answer the page’s question.**
+- **Use short phrases that carry their full meaning.** Avoid strings of nouns joined by middle dots or arrows in place of sentences.
+- **Use the same names in the figure and the conversation.** If the conversation says “Coordinator”, label the box “Coordinator”. Leave out line numbers that require the source and internal abbreviations that have no definition. Refer back to items by name where possible.
+- **Explain any notation the page introduces close to where it appears.** Give each mark one meaning.
+- **Give technical terms a short meaning on the page.**
 
-## 메인이 만든다
+## Draw the relationships
 
-설명 페이지는 대화의 맥락을 가진 메인이 직접 만들고 다른 에이전트에게 맡기지 않는다.
+For diagram types, participants, arrows, and branches, read the relevant part of the [diagram guide](references/diagram-guide.md).
 
-## 관계를 실제로 그린다
+The diagram engine ships inside browser-explain; use it for the types it supports (sequence, flowchart, state transition, ERD, C4 context and container, data flow, and others). Call it through the [skill CLI](scripts/explain.mjs) with `node <hstack-root>/skills/browser-explain/scripts/explain.mjs <command>`. You do not need to set paths or environment variables. Use `describe <type>` for the inputs, constraints, and examples. It is their source. Write the input JSON, then run `draw <input.json>` to create a same-named SVG next to it. Follow [Embedding a diagram from the engine](references/page-skeleton.md#embedding-a-diagram-from-the-engine) to put it on the page.
 
-그림 종류, 주체, 화살표, 분기 표현을 고를 때 [그림 선택과 의미 점검](references/diagram-guide.md)의 해당 부분을 읽는다. hstack-diagram 엔진을 쓸 수 있으면 엔진이 그리는 종류(시퀀스, 흐름도, 상태 전이도, ERD, C4 컨텍스트와 컨테이너, 데이터 흐름 등)는 엔진으로 그린다. 엔진은 [스킬 CLI](scripts/explain.mjs)로 부른다(`node ~/workspace/hstack/skills/browser-explain/scripts/explain.mjs <명령>`, 경로나 환경 변수를 맞추지 않는다). `describe <종류>`로 그 종류의 입력과 예시를 보고(입력과 제약의 원본이다), 입력 JSON을 쓴 뒤 `draw <입력.json>`으로 옆에 같은 이름의 SVG를 만든다. 그림을 페이지에 넣는 법은 [페이지 뼈대](references/page-skeleton.md)의 「엔진이 그린 그림 넣기」를 따른다. 아직 정하지 않은 것은 `undecided`(이유 한 줄), 상자의 짧은 설명은 `description`, 새로 생기거나 바뀌거나 없어지는 것은 `change`로 엔진에 옮긴다. 엔진이 그 종류를 그리지 못하거나 그림의 뜻을 엔진 입력으로 옮길 수 없으면 그 그림만 직접 그리고 무엇을 옮기지 못했는지 작업 기록에 남긴다(엔진에 더할 거리다). 직접 그릴 때는 그 그림의 공식 표기법(UML 시퀀스와 상태 기계, 흐름도 기호, crow's foot ERD, C4 같은 것)을 지킨다. 종류를 채우려고 여러 그림을 만들지 않는다.
+Use `undecided` for an open point with a one-line reason, `description` for a short description of a box, and `change` for what is added, changed, or removed. If the engine cannot draw the type or express the meaning, draw that figure by hand. Follow the type’s formal notation when drawing by hand, such as UML sequence and state machines, flowchart symbols, crow’s foot ERD, or C4. Draw only the diagrams the question needs.
 
-- 주체, 화살표, 조건을 먼저 정하고 꾸민다. 확인한 동작, 적용할 제안, 모르는 부분을 섞어 하나의 확정된 흐름으로 그리지 않는다. 제안이면 제안 표시를 붙인다.
-- 미정인 정책을 완성된 흐름으로 메우지 않는다. 정하지 않은 지점만 미정으로 표시한다.
-- 흐름도의 분기, 합류, 반복은 선으로 연결한다. "3번으로 돌아감" 같은 문장으로 연결을 대신하지 않는다.
-- 주석을 잇는 선과 다음 실행으로 넘어가는 화살표를 구분한다.
-- 시퀀스의 화살표는 실제로 메시지를 주고받는 주체에 잇는다. 중간 주체를 생략하면 그 추상화가 무엇인지 알아볼 수 있게 한다.
-- 질문에 중요한 실패, 재시도, 늦은 응답은 그 조건을 보여 준다. 가능한 모든 예외를 처음부터 붙이지 않는다.
-- 화살표, 선 모양, 색의 뜻을 그림 안에서 일관되게 쓴다. 요청과 응답, 확정과 제안처럼 서로 다른 구분을 한 기호에 동시에 맡기지 않는다.
-- 그림의 의미를 바꾸는 조건은 남긴다. "실패 표시 뒤에도 저장한 결제는 남는다" 같은 결과, 실제 동작과 제안의 구분, 단위는 부연이라는 이유로 지우지 않는다.
+- Set participants, arrows, and conditions before styling. Distinguish verified behaviour, proposed changes, and unknowns. Label proposals.
+- Keep undecided policies open in the flow. Mark only the point that is still undecided.
+- Draw the branches, joins, and loops of a flowchart as connected lines. A line of text such as “Return to step 3” does not make that connection.
+- Distinguish lines that link annotations from arrows that advance execution.
+- Connect sequence arrows to the participants that actually exchange the message. If you omit an intermediary, make the abstraction clear.
+- Show the conditions for failures, retries, and late responses that matter to the question. Leave out exceptions that the question does not need.
+- Use arrows, line styles, and colours consistently in the figure. Give distinctions such as request versus response and confirmed versus proposed different marks.
+- Keep conditions that change the meaning of the figure, including outcomes like “The saved payment remains after the failure message”, the difference between actual and proposed behaviour, and units.
 
-## 화면으로 만든다
+## Make the page
 
-`new page <작업 폴더> <이름>`(이해하는 설명 페이지)이나 `new board <작업 폴더> <이름>`(사용자가 후보를 골라야 할 때의 비교판)이 만든 `<작업 폴더>/자료/<이름>/원본.html`에 쓴다(빈 뼈대는 [page-blank.html](assets/page-blank.html)과 [board-blank.html](assets/board-blank.html), 부품 예시는 [page.html](assets/page.html)). 자리와 부품은 [페이지 뼈대](references/page-skeleton.md)의 요소와 class를 쓴다. 모양은 [공통 CSS](assets/explain.css) 한 벌이 정한다.
+The main agent makes the page itself because it has the conversation’s context. Do not delegate it.
 
-그림에 닿기 전에 큰 표어, 배지 줄, 기호 사전을 지나게 하지 않는다. 장식보다 관계와 읽는 순서에 강조를 쓴다. 상자 안에 상자를 겹쳐 넣지 않는다. 글자를 줄여 한 화면에 억지로 넣지 않는다. 의미가 다른 장면으로 나누거나 세부를 별도 그림으로 확대한다.
+Use `new page <work-item-folder> <name>` for an explanation page or `new board <work-item-folder> <name>` for a comparison board the user will choose from. Both create `<work-item-folder>/pages/<name>/page.html` in the project's [work item folder](../../records/task.md) under the [records root](../../records/project.md). The blank templates are [page-blank.html](assets/page-blank.html) and [board-blank.html](assets/board-blank.html). [page.html](assets/page.html) shows example parts. Use the elements and classes in the [page skeleton](references/page-skeleton.md). The [shared CSS](assets/explain.css) sets the look.
 
-버튼, 탭을 넣을 때는 사용자가 무엇을 비교하거나 확인하려고 누르는지 정한다. 핵심 경로를 숨기지 않는다. 검색, 필터, 재생, 테마 설정 같은 컴포넌트를 기본으로 넣지 않는다. 임시 설명 자료의 모양을 제품 앱의 디자인 규칙으로 등록하지 않는다.
+Keep large slogans, rows of badges, and symbol glossaries out of the path to the picture. Use emphasis to show relations and reading order. Avoid nested boxes. Keep text readable. Split scenes that mean different things, or enlarge details in a separate figure.
 
-## 의미와 화면을 확인한다
+For each button or tab, decide what the user will press it to compare or check. Keep the main path visible. Leave out search, filters, playback, and theme settings by default. Keep the look of temporary explanation material out of the product’s design rules.
 
-저장 위치, HTTP 제공, 서버 유지와 주소 전달은 [브라우저 설명 자료 절차](../../how-we-work.md#브라우저로-이해설계-자료를-보여-주는-방법)를 따른다.
+## Check the meaning and the page
 
-- 질문을 놓고 그림을 처음부터 끝까지 따라간다. 주체 이름, 요청과 응답의 상대, 조건별 경로와 끝이 맞는지 본다. 글과 그림이 같은 것을 다르게 말하지 않는지 본다(예: 본문은 "3번까지 다시 시도", 그림은 "3번째 실패에서 멈춤").
-- 스킬 CLI의 `build <자료 폴더>`가 check를 돌리고 통과해야만 판(올린 시각 이름의 HTML)을 놓는다. 따로 볼 때는 `check <페이지>`다. 넓은 화면과 폰 폭(390px)에서 틀 덮어쓰기, 고정 자리 순서, 작은 글자, 명암비, 폰 넘침, 채우지 않은 그림 자리, 상자 안 글자 잘림, 단어 중간 줄바꿈을 센다. 엔진 그림 안의 겹침과 잘림은 엔진이 그릴 때 검사한다.
-- 스크린샷을 찍어 읽지 않는다. 셀 수 있는 화면 문제는 `check`가 잡고, 눈으로 보는 판단은 사용자가 페이지를 열어 한다.
+- Follow the whole figure with the question in mind. Check participant names, who sends each request or response, and the path and end for each condition. Check that the text and figure agree (e.g. the text says “Retry up to three times” and the figure says “Stop after the third failure”).
+- The skill CLI’s `build <page-folder>` runs the checks and writes a version (an HTML file named for its publication time) only if they pass. To check separately, run `check <page>`. At wide and phone widths (390 px), the check looks for template overrides, fixed section order, small text, contrast, phone overflow, empty figure slots, clipped box text, and breaks inside words. The engine checks overlaps and clipping inside its diagrams when it draws them.
+- Do not take screenshots to review. The check catches screen problems it can count. The user judges the appearance by opening the page.
 
-## 대화에서 그림을 짚으며 이어 간다
+## Serve the page
 
-대화에서 그림의 주체, 단계, 조건을 짚으며 설명과 판단을 이어 간다. 지금 알아야 할 빈틈과 결정할 지점부터 이야기하고 모든 미정을 한꺼번에 묻지 않는다. 사용자가 결정하면 작업 명세를 고치고, 그림이 결정과 달라졌으면 그림도 고친다. 그림이 생겼다는 이유로 설계가 확정됐거나 구현이 승인됐다고 해석하지 않는다.
+1. Use the [hub](scripts/hub.mjs) to serve pages from the records root. [serve.sh](scripts/serve.sh) prints the work board address if the hub is already running and starts the hub if it is down. The main agent provides the page. The user does not have to open a local file or run the server.
+2. Keep the server running during the discussion and follow the project’s established access and publishing settings. Check the HTTP response at the actual served page address yourself. A successful response alone does not show that the figure is visible.
+3. Give one hub URL per page in the conversation, in the form `<hub-url>/#<project>/<work-item>/<page-name>`. Leave out the versioned file URL and let the user open the page.
+
+## Continue the conversation with the picture
+
+Point to the participants, steps, and conditions as you explain and decide. Start with the gaps and decisions that matter now. Avoid asking about all open points at once. When the user decides, apply any change to the confirmed spec only by the [confirmed spec procedure](../define/SKILL.md#change-a-confirmed-spec). Update the figure if it no longer matches the decision. Making a figure does not settle the design or approve implementation.

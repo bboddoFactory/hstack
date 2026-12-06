@@ -1,0 +1,11 @@
+{
+  "project": "otterwiki",
+  "code": {
+    "repo": "https://github.com/redimp/otterwiki",
+    "commit": "e5263912311058b13122bc35529eb4f928a67d13"
+  },
+  "setup": [
+    "ln -s /usr/bin/python3 /usr/local/bin/python",
+    "python -m pip install --break-system-packages . pytest"
+  ]
+}

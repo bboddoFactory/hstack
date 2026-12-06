@@ -1,0 +1,43 @@
+{
+  "diagram": "component",
+  "layout": "coordinator",
+  "title": "구성도: 해석 순서가 일곱 구성요소를 차례로 부르고, 세 곳이 바깥과 닿는다",
+  "boundary": {"id": "app", "name": "해석 명령"},
+  "nodes": [
+    {"id": "term", "name": "사용자의 터미널", "inside": null, "kind": "바깥", "description": "해석 명령을 실행한다", "implementation": ["npm run interpret"]},
+    {"id": "cli", "name": "CLI 입구", "role": "interface", "inside": "app", "kind": "구성요소", "description": "id와 폴더를 받고 운영 보호", "implementation": ["interpret-main"], "change": "new"},
+    {"id": "ord", "name": "해석 순서", "role": "coordinator", "inside": "app", "kind": "구성요소", "description": "구성요소를 차례로 부른다", "implementation": ["interpret"], "change": "new"},
+    {"id": "prep", "name": "자료 준비", "role": "executor", "inside": "app", "kind": "경계", "description": ["영상의 대본과 장면 설명,", "링크의 본문을 만든다"], "implementation": ["자료 준비"], "change": "new"},
+    {"id": "img", "name": "이미지 받기", "role": "executor", "inside": "app", "kind": "경계", "description": ["큰 크기로 받아 크기를 검사하고", "base64로 바꿔 메모리에만 둔다"], "implementation": ["이미지 받기"], "change": "new"},
+    {"id": "pa", "name": "지시문 조립", "role": "executor", "inside": "app", "kind": "구성요소", "description": ["prompts/ 조각을 합쳐", "전문과 해시를 만든다"], "implementation": ["지시문 조립"], "change": "new"},
+    {"id": "in", "name": "입력 조립", "role": "executor", "inside": "app", "kind": "순수 함수", "description": ["XML 태그로 글, 자료, 한계를 묶는다", "작성자는 항상 넣는다"], "implementation": ["입력 조립"], "change": "new"},
+    {"id": "hk", "name": "Haiku 호출", "role": "executor", "inside": "app", "kind": "경계", "description": ["도구 없이, 세션을 저장하지 않고", "출력 schema를 준다"], "implementation": ["askHaiku"], "change": "new"},
+    {"id": "chk", "name": "출력 검사", "role": "executor", "inside": "app", "kind": "순수 함수", "description": ["schema로 못 막는 규칙을 본다", "예: write면 본문이 있어야 한다"], "implementation": ["출력 검사"], "change": "new"},
+    {"id": "sv", "name": "저장과 내보내기", "role": "executor", "inside": "app", "kind": "구성요소", "description": ["DB에 한 행을 더하고", "exports/에 md 파일을 쓴다"], "implementation": ["저장과 내보내기"], "change": "new"},
+    {"id": "stt", "name": "STT 서버", "inside": null, "kind": "바깥", "description": "영상의 대본을 돌려준다", "implementation": ["로컬 127.0.0.1:61103"]},
+    {"id": "or", "name": "OpenRouter", "inside": null, "kind": "바깥", "description": "영상의 장면 설명을 돌려준다", "implementation": ["qwen3.8-flash"]},
+    {"id": "ls", "name": "링크 사이트", "inside": null, "kind": "바깥", "description": "링크의 본문을 돌려준다", "implementation": ["Node fetch, x.com 제외"]},
+    {"id": "cdn", "name": "X CDN", "inside": null, "kind": "바깥", "description": "이미지를 돌려준다", "implementation": ["pbs.twimg.com", "video.twimg.com"]},
+    {"id": "cl", "name": "Claude", "inside": null, "kind": "바깥", "description": "구조화된 결과를 돌려준다", "implementation": ["Agent SDK, 구독 로그인"]},
+    {"id": "db", "name": "SQLite DB", "inside": null, "kind": "바깥", "description": "글, 미디어, 준비 결과, 해석 결과를 보관한다", "implementation": ["HBRIEF_DATA_DIR 안"]},
+    {"id": "fd", "name": "데이터 폴더", "inside": null, "kind": "바깥", "description": "내보낸 md 파일을 받는다", "implementation": ["exports/ 아래에 md"]}
+  ],
+  "edges": [
+    {"from": "term", "to": "cli", "label": "npm run interpret -- <글 id>", "direction": "forward"},
+    {"from": "cli", "to": "ord", "label": "호출", "direction": "forward"},
+    {"from": "ord", "to": "prep", "label": "호출", "direction": "forward"},
+    {"from": "ord", "to": "img", "label": "호출", "direction": "forward"},
+    {"from": "ord", "to": "pa", "label": "호출", "direction": "forward"},
+    {"from": "ord", "to": "in", "label": "호출", "direction": "forward"},
+    {"from": "ord", "to": "hk", "label": "호출", "direction": "forward"},
+    {"from": "ord", "to": "chk", "label": "호출", "direction": "forward"},
+    {"from": "ord", "to": "sv", "label": "호출", "direction": "forward"},
+    {"from": "prep", "to": "stt", "label": "대본 요청", "direction": "forward"},
+    {"from": "prep", "to": "or", "label": "장면 설명 요청", "direction": "forward"},
+    {"from": "prep", "to": "ls", "label": "본문 요청", "direction": "forward"},
+    {"from": "img", "to": "cdn", "label": "이미지 요청", "direction": "forward"},
+    {"from": "hk", "to": "cl", "label": "지시문, 입력, 출력 schema", "direction": "forward"},
+    {"from": "ord", "to": "db", "label": "글, 미디어 읽기", "direction": "forward"},
+    {"from": "sv", "to": "fd", "label": "md 파일 쓰기", "direction": "forward"}
+  ]
+}

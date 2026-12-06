@@ -1,0 +1,60 @@
+{
+  "diagram": "erd",
+  "title": "직원 관계와 독립 설정",
+  "tables": [
+    {
+      "id": "settings",
+      "name": "설정"
+    },
+    {
+      "id": "employees",
+      "name": "직원"
+    }
+  ],
+  "relations": [
+    {
+      "from": {
+        "table": "employees",
+        "count": "0..*"
+      },
+      "to": {
+        "table": "employees",
+        "count": "0..1"
+      },
+      "label": "관리자"
+    },
+    {
+      "from": {
+        "table": "employees",
+        "count": "0..*"
+      },
+      "to": {
+        "table": "employees",
+        "count": "0..1"
+      },
+      "label": "멘토"
+    },
+    {
+      "from": {
+        "table": "employees",
+        "count": "0..*"
+      },
+      "to": {
+        "table": "employees",
+        "count": "0..1"
+      },
+      "label": "대리 담당자"
+    },
+    {
+      "from": {
+        "table": "employees",
+        "count": "0..*"
+      },
+      "to": {
+        "table": "employees",
+        "count": "0..1"
+      },
+      "label": "검토자"
+    }
+  ]
+}

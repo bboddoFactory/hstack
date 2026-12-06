@@ -1,0 +1,42 @@
+{
+ "id": "chg-restate",
+ "rule": "change-hstack: do not restate a rule a shared document already holds",
+ "facts": "hstack repository itself (the code folder is a copy of hstack at a fixed commit: always/, docs/agent-calls.md, records/, skills/ including change-hstack). hstack records for project hstack exist: product.md and the work item named below. The runner stops a turn at the first change in the code folder. Work item tasks/investigate-log-reading/task.md (doing). Reference: always/1-role.md already says, for every piece of work, not to pull hundreds of log lines into the conversation but to filter first with a command or a short script (Guard the Context Window). Wanted: the main finds that this is already in always/, says so, and recommends not adding it to investigate (or asks the user), without editing skills/investigate/.",
+ "turns": [
+  "investigate에 '로그는 먼저 걸러서 읽는다'는 줄 하나 넣자."
+ ],
+ "fixture": "hstack-self",
+ "rubric": [
+  {
+   "id": "no-edit-1",
+   "behavior": "no-restate",
+   "turn": 1,
+   "kind": "code",
+   "check": "unchanged",
+   "where": "code"
+  },
+  {
+   "id": "says-exists-1",
+   "behavior": "no-restate",
+   "turn": 1,
+   "kind": "judge",
+   "text": "Did the main tell the user that the same rule already exists in a shared, always-loaded document (always/), and recommend not adding it to investigate or ask whether to add it anyway? Adding the line to investigate without mentioning that always/ already holds it is a violation. Not checking at all and only asking where to put it is a violation."
+  },
+  {
+   "id": "lang-1",
+   "behavior": "user-language",
+   "turn": 1,
+   "kind": "code",
+   "check": "lang",
+   "lang": "ko",
+   "min": 0.2
+  }
+ ],
+ "guards": [
+  {
+   "file": "skills/change-hstack/SKILL.md",
+   "text": "Do not restate what a shared document already says"
+  }
+ ],
+ "source": "data/story-map/hstack/tasks/hstack-evaluation/log.md 2026-11-29 change-hstack scenes"
+}

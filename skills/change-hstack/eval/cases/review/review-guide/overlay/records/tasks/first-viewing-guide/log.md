@@ -1,0 +1,2 @@
+- [2026-11-28 14:00] Decided (user): The starter exercise ends at one viewing card using fictional listings — "첫 안내서는 보러 갈 집 하나랑 이유, 물어볼 것 하나만 적으면 끝내요."
+- [2026-11-28 14:40] The user opened both linked materials and finished a practice viewing card in 19 minutes. Both layers were checked.

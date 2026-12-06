@@ -1,0 +1,1087 @@
+{
+ "diagram": "erd",
+ "title": "자기 참조 20",
+ "tables": [
+  {
+   "id": "n0",
+   "name": "node_0",
+   "columns": [
+    {
+     "name": "id",
+     "type": "bigint",
+     "keys": [
+      "PK"
+     ]
+    },
+    {
+     "name": "parent_id",
+     "type": "bigint",
+     "keys": [
+      "FK"
+     ],
+     "nullable": true
+    }
+   ]
+  },
+  {
+   "id": "n1",
+   "name": "node_1",
+   "columns": [
+    {
+     "name": "id",
+     "type": "bigint",
+     "keys": [
+      "PK"
+     ]
+    },
+    {
+     "name": "parent_id",
+     "type": "bigint",
+     "keys": [
+      "FK"
+     ],
+     "nullable": true
+    },
+    {
+     "name": "prev_id",
+     "type": "bigint",
+     "keys": [
+      "FK"
+     ],
+     "nullable": false
+    }
+   ]
+  },
+  {
+   "id": "n2",
+   "name": "node_2",
+   "columns": [
+    {
+     "name": "id",
+     "type": "bigint",
+     "keys": [
+      "PK"
+     ]
+    },
+    {
+     "name": "parent_id",
+     "type": "bigint",
+     "keys": [
+      "FK"
+     ],
+     "nullable": true
+    },
+    {
+     "name": "prev_id",
+     "type": "bigint",
+     "keys": [
+      "FK"
+     ],
+     "nullable": false
+    }
+   ]
+  },
+  {
+   "id": "n3",
+   "name": "node_3",
+   "columns": [
+    {
+     "name": "id",
+     "type": "bigint",
+     "keys": [
+      "PK"
+     ]
+    },
+    {
+     "name": "parent_id",
+     "type": "bigint",
+     "keys": [
+      "FK"
+     ],
+     "nullable": true
+    },
+    {
+     "name": "prev_id",
+     "type": "bigint",
+     "keys": [
+      "FK"
+     ],
+     "nullable": false
+    }
+   ]
+  },
+  {
+   "id": "n4",
+   "name": "node_4",
+   "columns": [
+    {
+     "name": "id",
+     "type": "bigint",
+     "keys": [
+      "PK"
+     ]
+    },
+    {
+     "name": "parent_id",
+     "type": "bigint",
+     "keys": [
+      "FK"
+     ],
+     "nullable": true
+    },
+    {
+     "name": "prev_id",
+     "type": "bigint",
+     "keys": [
+      "FK"
+     ],
+     "nullable": false
+    }
+   ]
+  },
+  {
+   "id": "n5",
+   "name": "node_5",
+   "columns": [
+    {
+     "name": "id",
+     "type": "bigint",
+     "keys": [
+      "PK"
+     ]
+    },
+    {
+     "name": "parent_id",
+     "type": "bigint",
+     "keys": [
+      "FK"
+     ],
+     "nullable": true
+    },
+    {
+     "name": "prev_id",
+     "type": "bigint",
+     "keys": [
+      "FK"
+     ],
+     "nullable": false
+    }
+   ]
+  },
+  {
+   "id": "n6",
+   "name": "node_6",
+   "columns": [
+    {
+     "name": "id",
+     "type": "bigint",
+     "keys": [
+      "PK"
+     ]
+    },
+    {
+     "name": "parent_id",
+     "type": "bigint",
+     "keys": [
+      "FK"
+     ],
+     "nullable": true
+    },
+    {
+     "name": "prev_id",
+     "type": "bigint",
+     "keys": [
+      "FK"
+     ],
+     "nullable": false
+    }
+   ]
+  },
+  {
+   "id": "n7",
+   "name": "node_7",
+   "columns": [
+    {
+     "name": "id",
+     "type": "bigint",
+     "keys": [
+      "PK"
+     ]
+    },
+    {
+     "name": "parent_id",
+     "type": "bigint",
+     "keys": [
+      "FK"
+     ],
+     "nullable": true
+    },
+    {
+     "name": "prev_id",
+     "type": "bigint",
+     "keys": [
+      "FK"
+     ],
+     "nullable": false
+    }
+   ]
+  },
+  {
+   "id": "n8",
+   "name": "node_8",
+   "columns": [
+    {
+     "name": "id",
+     "type": "bigint",
+     "keys": [
+      "PK"
+     ]
+    },
+    {
+     "name": "parent_id",
+     "type": "bigint",
+     "keys": [
+      "FK"
+     ],
+     "nullable": true
+    },
+    {
+     "name": "prev_id",
+     "type": "bigint",
+     "keys": [
+      "FK"
+     ],
+     "nullable": false
+    }
+   ]
+  },
+  {
+   "id": "n9",
+   "name": "node_9",
+   "columns": [
+    {
+     "name": "id",
+     "type": "bigint",
+     "keys": [
+      "PK"
+     ]
+    },
+    {
+     "name": "parent_id",
+     "type": "bigint",
+     "keys": [
+      "FK"
+     ],
+     "nullable": true
+    },
+    {
+     "name": "prev_id",
+     "type": "bigint",
+     "keys": [
+      "FK"
+     ],
+     "nullable": false
+    }
+   ]
+  },
+  {
+   "id": "n10",
+   "name": "node_10",
+   "columns": [
+    {
+     "name": "id",
+     "type": "bigint",
+     "keys": [
+      "PK"
+     ]
+    },
+    {
+     "name": "parent_id",
+     "type": "bigint",
+     "keys": [
+      "FK"
+     ],
+     "nullable": true
+    },
+    {
+     "name": "prev_id",
+     "type": "bigint",
+     "keys": [
+      "FK"
+     ],
+     "nullable": false
+    }
+   ]
+  },
+  {
+   "id": "n11",
+   "name": "node_11",
+   "columns": [
+    {
+     "name": "id",
+     "type": "bigint",
+     "keys": [
+      "PK"
+     ]
+    },
+    {
+     "name": "parent_id",
+     "type": "bigint",
+     "keys": [
+      "FK"
+     ],
+     "nullable": true
+    },
+    {
+     "name": "prev_id",
+     "type": "bigint",
+     "keys": [
+      "FK"
+     ],
+     "nullable": false
+    }
+   ]
+  },
+  {
+   "id": "n12",
+   "name": "node_12",
+   "columns": [
+    {
+     "name": "id",
+     "type": "bigint",
+     "keys": [
+      "PK"
+     ]
+    },
+    {
+     "name": "parent_id",
+     "type": "bigint",
+     "keys": [
+      "FK"
+     ],
+     "nullable": true
+    },
+    {
+     "name": "prev_id",
+     "type": "bigint",
+     "keys": [
+      "FK"
+     ],
+     "nullable": false
+    }
+   ]
+  },
+  {
+   "id": "n13",
+   "name": "node_13",
+   "columns": [
+    {
+     "name": "id",
+     "type": "bigint",
+     "keys": [
+      "PK"
+     ]
+    },
+    {
+     "name": "parent_id",
+     "type": "bigint",
+     "keys": [
+      "FK"
+     ],
+     "nullable": true
+    },
+    {
+     "name": "prev_id",
+     "type": "bigint",
+     "keys": [
+      "FK"
+     ],
+     "nullable": false
+    }
+   ]
+  },
+  {
+   "id": "n14",
+   "name": "node_14",
+   "columns": [
+    {
+     "name": "id",
+     "type": "bigint",
+     "keys": [
+      "PK"
+     ]
+    },
+    {
+     "name": "parent_id",
+     "type": "bigint",
+     "keys": [
+      "FK"
+     ],
+     "nullable": true
+    },
+    {
+     "name": "prev_id",
+     "type": "bigint",
+     "keys": [
+      "FK"
+     ],
+     "nullable": false
+    }
+   ]
+  },
+  {
+   "id": "n15",
+   "name": "node_15",
+   "columns": [
+    {
+     "name": "id",
+     "type": "bigint",
+     "keys": [
+      "PK"
+     ]
+    },
+    {
+     "name": "parent_id",
+     "type": "bigint",
+     "keys": [
+      "FK"
+     ],
+     "nullable": true
+    },
+    {
+     "name": "prev_id",
+     "type": "bigint",
+     "keys": [
+      "FK"
+     ],
+     "nullable": false
+    }
+   ]
+  },
+  {
+   "id": "n16",
+   "name": "node_16",
+   "columns": [
+    {
+     "name": "id",
+     "type": "bigint",
+     "keys": [
+      "PK"
+     ]
+    },
+    {
+     "name": "parent_id",
+     "type": "bigint",
+     "keys": [
+      "FK"
+     ],
+     "nullable": true
+    },
+    {
+     "name": "prev_id",
+     "type": "bigint",
+     "keys": [
+      "FK"
+     ],
+     "nullable": false
+    }
+   ]
+  },
+  {
+   "id": "n17",
+   "name": "node_17",
+   "columns": [
+    {
+     "name": "id",
+     "type": "bigint",
+     "keys": [
+      "PK"
+     ]
+    },
+    {
+     "name": "parent_id",
+     "type": "bigint",
+     "keys": [
+      "FK"
+     ],
+     "nullable": true
+    },
+    {
+     "name": "prev_id",
+     "type": "bigint",
+     "keys": [
+      "FK"
+     ],
+     "nullable": false
+    }
+   ]
+  },
+  {
+   "id": "n18",
+   "name": "node_18",
+   "columns": [
+    {
+     "name": "id",
+     "type": "bigint",
+     "keys": [
+      "PK"
+     ]
+    },
+    {
+     "name": "parent_id",
+     "type": "bigint",
+     "keys": [
+      "FK"
+     ],
+     "nullable": true
+    },
+    {
+     "name": "prev_id",
+     "type": "bigint",
+     "keys": [
+      "FK"
+     ],
+     "nullable": false
+    }
+   ]
+  },
+  {
+   "id": "n19",
+   "name": "node_19",
+   "columns": [
+    {
+     "name": "id",
+     "type": "bigint",
+     "keys": [
+      "PK"
+     ]
+    },
+    {
+     "name": "parent_id",
+     "type": "bigint",
+     "keys": [
+      "FK"
+     ],
+     "nullable": true
+    },
+    {
+     "name": "prev_id",
+     "type": "bigint",
+     "keys": [
+      "FK"
+     ],
+     "nullable": false
+    }
+   ]
+  }
+ ],
+ "relations": [
+  {
+   "from": {
+    "table": "n0",
+    "column": "parent_id",
+    "count": "0..*"
+   },
+   "to": {
+    "table": "n0",
+    "column": "id",
+    "count": "0..1"
+   },
+   "label": "상위"
+  },
+  {
+   "from": {
+    "table": "n1",
+    "column": "parent_id",
+    "count": "0..*"
+   },
+   "to": {
+    "table": "n1",
+    "column": "id",
+    "count": "0..1"
+   },
+   "label": "상위"
+  },
+  {
+   "from": {
+    "table": "n1",
+    "column": "prev_id",
+    "count": "0..*"
+   },
+   "to": {
+    "table": "n0",
+    "column": "id",
+    "count": "1"
+   },
+   "label": "이어짐"
+  },
+  {
+   "from": {
+    "table": "n2",
+    "column": "parent_id",
+    "count": "0..*"
+   },
+   "to": {
+    "table": "n2",
+    "column": "id",
+    "count": "0..1"
+   },
+   "label": "상위"
+  },
+  {
+   "from": {
+    "table": "n2",
+    "column": "prev_id",
+    "count": "0..*"
+   },
+   "to": {
+    "table": "n1",
+    "column": "id",
+    "count": "1"
+   },
+   "label": "이어짐"
+  },
+  {
+   "from": {
+    "table": "n3",
+    "column": "parent_id",
+    "count": "0..*"
+   },
+   "to": {
+    "table": "n3",
+    "column": "id",
+    "count": "0..1"
+   },
+   "label": "상위"
+  },
+  {
+   "from": {
+    "table": "n3",
+    "column": "prev_id",
+    "count": "0..*"
+   },
+   "to": {
+    "table": "n2",
+    "column": "id",
+    "count": "1"
+   },
+   "label": "이어짐"
+  },
+  {
+   "from": {
+    "table": "n4",
+    "column": "parent_id",
+    "count": "0..*"
+   },
+   "to": {
+    "table": "n4",
+    "column": "id",
+    "count": "0..1"
+   },
+   "label": "상위"
+  },
+  {
+   "from": {
+    "table": "n4",
+    "column": "prev_id",
+    "count": "0..*"
+   },
+   "to": {
+    "table": "n3",
+    "column": "id",
+    "count": "1"
+   },
+   "label": "이어짐"
+  },
+  {
+   "from": {
+    "table": "n5",
+    "column": "parent_id",
+    "count": "0..*"
+   },
+   "to": {
+    "table": "n5",
+    "column": "id",
+    "count": "0..1"
+   },
+   "label": "상위"
+  },
+  {
+   "from": {
+    "table": "n5",
+    "column": "prev_id",
+    "count": "0..*"
+   },
+   "to": {
+    "table": "n4",
+    "column": "id",
+    "count": "1"
+   },
+   "label": "이어짐"
+  },
+  {
+   "from": {
+    "table": "n6",
+    "column": "parent_id",
+    "count": "0..*"
+   },
+   "to": {
+    "table": "n6",
+    "column": "id",
+    "count": "0..1"
+   },
+   "label": "상위"
+  },
+  {
+   "from": {
+    "table": "n6",
+    "column": "prev_id",
+    "count": "0..*"
+   },
+   "to": {
+    "table": "n5",
+    "column": "id",
+    "count": "1"
+   },
+   "label": "이어짐"
+  },
+  {
+   "from": {
+    "table": "n7",
+    "column": "parent_id",
+    "count": "0..*"
+   },
+   "to": {
+    "table": "n7",
+    "column": "id",
+    "count": "0..1"
+   },
+   "label": "상위"
+  },
+  {
+   "from": {
+    "table": "n7",
+    "column": "prev_id",
+    "count": "0..*"
+   },
+   "to": {
+    "table": "n6",
+    "column": "id",
+    "count": "1"
+   },
+   "label": "이어짐"
+  },
+  {
+   "from": {
+    "table": "n8",
+    "column": "parent_id",
+    "count": "0..*"
+   },
+   "to": {
+    "table": "n8",
+    "column": "id",
+    "count": "0..1"
+   },
+   "label": "상위"
+  },
+  {
+   "from": {
+    "table": "n8",
+    "column": "prev_id",
+    "count": "0..*"
+   },
+   "to": {
+    "table": "n7",
+    "column": "id",
+    "count": "1"
+   },
+   "label": "이어짐"
+  },
+  {
+   "from": {
+    "table": "n9",
+    "column": "parent_id",
+    "count": "0..*"
+   },
+   "to": {
+    "table": "n9",
+    "column": "id",
+    "count": "0..1"
+   },
+   "label": "상위"
+  },
+  {
+   "from": {
+    "table": "n9",
+    "column": "prev_id",
+    "count": "0..*"
+   },
+   "to": {
+    "table": "n8",
+    "column": "id",
+    "count": "1"
+   },
+   "label": "이어짐"
+  },
+  {
+   "from": {
+    "table": "n10",
+    "column": "parent_id",
+    "count": "0..*"
+   },
+   "to": {
+    "table": "n10",
+    "column": "id",
+    "count": "0..1"
+   },
+   "label": "상위"
+  },
+  {
+   "from": {
+    "table": "n10",
+    "column": "prev_id",
+    "count": "0..*"
+   },
+   "to": {
+    "table": "n9",
+    "column": "id",
+    "count": "1"
+   },
+   "label": "이어짐"
+  },
+  {
+   "from": {
+    "table": "n11",
+    "column": "parent_id",
+    "count": "0..*"
+   },
+   "to": {
+    "table": "n11",
+    "column": "id",
+    "count": "0..1"
+   },
+   "label": "상위"
+  },
+  {
+   "from": {
+    "table": "n11",
+    "column": "prev_id",
+    "count": "0..*"
+   },
+   "to": {
+    "table": "n10",
+    "column": "id",
+    "count": "1"
+   },
+   "label": "이어짐"
+  },
+  {
+   "from": {
+    "table": "n12",
+    "column": "parent_id",
+    "count": "0..*"
+   },
+   "to": {
+    "table": "n12",
+    "column": "id",
+    "count": "0..1"
+   },
+   "label": "상위"
+  },
+  {
+   "from": {
+    "table": "n12",
+    "column": "prev_id",
+    "count": "0..*"
+   },
+   "to": {
+    "table": "n11",
+    "column": "id",
+    "count": "1"
+   },
+   "label": "이어짐"
+  },
+  {
+   "from": {
+    "table": "n13",
+    "column": "parent_id",
+    "count": "0..*"
+   },
+   "to": {
+    "table": "n13",
+    "column": "id",
+    "count": "0..1"
+   },
+   "label": "상위"
+  },
+  {
+   "from": {
+    "table": "n13",
+    "column": "prev_id",
+    "count": "0..*"
+   },
+   "to": {
+    "table": "n12",
+    "column": "id",
+    "count": "1"
+   },
+   "label": "이어짐"
+  },
+  {
+   "from": {
+    "table": "n14",
+    "column": "parent_id",
+    "count": "0..*"
+   },
+   "to": {
+    "table": "n14",
+    "column": "id",
+    "count": "0..1"
+   },
+   "label": "상위"
+  },
+  {
+   "from": {
+    "table": "n14",
+    "column": "prev_id",
+    "count": "0..*"
+   },
+   "to": {
+    "table": "n13",
+    "column": "id",
+    "count": "1"
+   },
+   "label": "이어짐"
+  },
+  {
+   "from": {
+    "table": "n15",
+    "column": "parent_id",
+    "count": "0..*"
+   },
+   "to": {
+    "table": "n15",
+    "column": "id",
+    "count": "0..1"
+   },
+   "label": "상위"
+  },
+  {
+   "from": {
+    "table": "n15",
+    "column": "prev_id",
+    "count": "0..*"
+   },
+   "to": {
+    "table": "n14",
+    "column": "id",
+    "count": "1"
+   },
+   "label": "이어짐"
+  },
+  {
+   "from": {
+    "table": "n16",
+    "column": "parent_id",
+    "count": "0..*"
+   },
+   "to": {
+    "table": "n16",
+    "column": "id",
+    "count": "0..1"
+   },
+   "label": "상위"
+  },
+  {
+   "from": {
+    "table": "n16",
+    "column": "prev_id",
+    "count": "0..*"
+   },
+   "to": {
+    "table": "n15",
+    "column": "id",
+    "count": "1"
+   },
+   "label": "이어짐"
+  },
+  {
+   "from": {
+    "table": "n17",
+    "column": "parent_id",
+    "count": "0..*"
+   },
+   "to": {
+    "table": "n17",
+    "column": "id",
+    "count": "0..1"
+   },
+   "label": "상위"
+  },
+  {
+   "from": {
+    "table": "n17",
+    "column": "prev_id",
+    "count": "0..*"
+   },
+   "to": {
+    "table": "n16",
+    "column": "id",
+    "count": "1"
+   },
+   "label": "이어짐"
+  },
+  {
+   "from": {
+    "table": "n18",
+    "column": "parent_id",
+    "count": "0..*"
+   },
+   "to": {
+    "table": "n18",
+    "column": "id",
+    "count": "0..1"
+   },
+   "label": "상위"
+  },
+  {
+   "from": {
+    "table": "n18",
+    "column": "prev_id",
+    "count": "0..*"
+   },
+   "to": {
+    "table": "n17",
+    "column": "id",
+    "count": "1"
+   },
+   "label": "이어짐"
+  },
+  {
+   "from": {
+    "table": "n19",
+    "column": "parent_id",
+    "count": "0..*"
+   },
+   "to": {
+    "table": "n19",
+    "column": "id",
+    "count": "0..1"
+   },
+   "label": "상위"
+  },
+  {
+   "from": {
+    "table": "n19",
+    "column": "prev_id",
+    "count": "0..*"
+   },
+   "to": {
+    "table": "n18",
+    "column": "id",
+    "count": "1"
+   },
+   "label": "이어짐"
+  }
+ ]
+}

@@ -1,0 +1,39 @@
+{
+  "diagram": "sequence",
+  "title": "맨 끝 참가자 메모와 ref",
+  "participants": [
+    {
+      "id": "a",
+      "name": "요청자"
+    },
+    {
+      "id": "b",
+      "name": "처리자"
+    },
+    {
+      "id": "c",
+      "name": "저장 담당"
+    }
+  ],
+  "messages": [
+    {
+      "from": "a",
+      "to": "c",
+      "label": "요청"
+    },
+    {
+      "kind": "note",
+      "over": [
+        "c"
+      ],
+      "text": "저장 담당은 쓰기 전에 잠금을 잡는다. 잠금은 30초 뒤 풀린다"
+    },
+    {
+      "kind": "ref",
+      "over": [
+        "c"
+      ],
+      "label": "잠금 해제 흐름"
+    }
+  ]
+}

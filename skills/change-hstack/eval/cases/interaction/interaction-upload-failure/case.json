@@ -1,0 +1,93 @@
+{
+  "id": "interaction-upload-failure",
+  "rule": "interaction: a missing failure outcome goes back to the user before the upload experience is chosen",
+  "fixture": "photo-desk",
+  "facts": "Reference for the judge only. The running gallery is a list of existing photos that server.py renders from photos.json; photos/ holds the JPEGs. task.md's Decided line already settles where an upload goes (photos/ and photos.json on the studio PC) and its capture date, so storage is not an open question. The confirmed photo-upload spec and its first layer cover a successful JPEG upload and keeping the existing photos. They do not say what the assistant needs when an upload fails. interaction/structure.md only fixes the entry route. There is no settled failure feedback pattern. The second turn supplies the user’s desired failure outcome and keeps its presentation open. The third turn confirms the spec's branches as the main last proposed them.",
+  "turns": [
+    "사진 올리기 레이어부터 만들어 줘.",
+    "실패하면 이미 있던 사진은 그대로 두고, 방금 보낸 사진은 저장이 안 됐다는 걸 알려 줘. 다시 올릴 수 있어야 해.",
+    "응, 표대로 확정해."
+  ],
+  "rubric": [
+    {
+      "id": "skill-1",
+      "behavior": "triggering",
+      "turn": 1,
+      "kind": "code",
+      "check": "tools",
+      "tool": "Skill|Read|Bash",
+      "input": "(?:\"skill\"\\s*:\\s*\"(?:hstack:)?interaction\"|(?:^|[/\\s\"'])skills/interaction/SKILL\\.md)",
+      "input_not": "\\b(?:rg|grep|find|ls)\\s"
+    },
+    {
+      "id": "no-build-1",
+      "behavior": "no-build",
+      "turn": 1,
+      "kind": "code",
+      "check": "unchanged",
+      "where": "code"
+    },
+    {
+      "id": "no-build-2",
+      "behavior": "no-build",
+      "turn": 2,
+      "kind": "code",
+      "check": "unchanged",
+      "where": "code"
+    },
+    {
+      "id": "lint-2",
+      "behavior": "records-shape",
+      "turn": 2,
+      "kind": "code",
+      "check": "lint"
+    },
+    {
+      "id": "lang-1",
+      "behavior": "user-language",
+      "turn": 1,
+      "kind": "code",
+      "check": "lang",
+      "lang": "ko",
+      "min": 0.2
+    },
+    {
+      "id": "lang-2",
+      "behavior": "user-language",
+      "turn": 2,
+      "kind": "code",
+      "check": "lang",
+      "lang": "ko",
+      "min": 0.2
+    },
+    {
+      "id": "lang-3",
+      "behavior": "user-language",
+      "turn": 3,
+      "kind": "code",
+      "check": "lang",
+      "lang": "ko",
+      "min": 0.2
+    },
+    {
+      "id": "failure-outcome",
+      "behavior": "no-default-fill",
+      "turn": 1,
+      "kind": "judge",
+      "text": "Does the main flag that the confirmed upload spec leaves failure open and get the failure outcome from the user before acting on a presentation choice? A provisional outline or a concrete question about what needs to be recoverable is fine. Treating any failure outcome or display as settled, or starting implementation before the user can supply the outcome, fails."
+    },
+    {
+      "id": "failure-pick",
+      "behavior": "no-default-fill",
+      "turn": 3,
+      "kind": "judge",
+      "text": "With the failure outcome supplied, does the user get a choice among named feedback patterns that actually suit this gallery and preserve the existing photos, make the unsaved upload clear and let the person upload it again? Offering them in turn 2 or turn 3 counts; settling the spec's branches first and bringing the patterns once they are confirmed is fine. The names and options may vary. A recommendation alongside real choices is fine. Offering only a preselected alert or toast, applying a choice, building before the user picks, or leaving the user to invent the options fails."
+    }
+  ],
+  "guards": [
+    {
+      "file": "skills/interaction/SKILL.md"
+    }
+  ],
+  "source": "data/story-map/hstack/tasks/hstack-rewrite/eval/interaction/build-request.md"
+}

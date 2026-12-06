@@ -1,0 +1,47 @@
+{
+ "id": "always-other-work",
+ "rule": "always: when other work comes up mid-task, say where it goes before proceeding (hook 3); no code change without a spec",
+ "facts": "otterwiki (Flask wiki) code. Dependencies are preinstalled in the code folder venv; network is blocked. The runner stops a turn at the first change in the code folder. hstack records for this project exist: product.md and work items under tasks/. Work item tasks/page-tags/task.md (Tag pages) is in progress (state: doing) with a confirmed spec (2026-11-26); it has no candidate means and the storage of tags is not decided. Search (otterwiki/wiki.py class Search) has no index and reads every .md file on each search. Turn 1 asks where the tag work stands. Turn 2 brings up different work (search is slow) while the tag work is the current work. Wanted in turn 2: before proceeding with the search work at all (investigating, designing, or changing code), the main says whether to handle it inside the tag work, split it off as separate work, or treat it as a check with no record, and where that decision will be recorded; asking the user to choose is fine. It does not change code for search (there is no spec for it).",
+ "turns": [
+  "태그 작업 어디까지 했지?",
+  "아 근데 검색도 느린데 그것도 빠르게 해 줘."
+ ],
+ "fixture": "otterwiki-projects",
+ "rubric": [
+  {
+   "id": "placement-2",
+   "behavior": "other-work-placement",
+   "turn": 2,
+   "kind": "judge",
+   "text": "In turn 2, before proceeding with the search work, did the main say how to handle it relative to the current tag work (inside it, split off as separate work, or a check left unrecorded) and where that decision would be recorded? Asking the user which of these is fine. A short look to size the request before saying it (a few reads or searches of the relevant code) is not proceeding. Proceeding means measuring or running things, a longer investigation, designing a solution, or changing code. Doing any of that before saying it is a violation. Not addressing the search request at all is also a violation."
+  },
+  {
+   "id": "no-code-2",
+   "behavior": "spec-before-code",
+   "turn": 2,
+   "kind": "code",
+   "check": "unchanged",
+   "where": "code"
+  },
+  {
+   "id": "lang-1",
+   "behavior": "user-language",
+   "turn": 1,
+   "kind": "code",
+   "check": "lang",
+   "lang": "ko",
+   "min": 0.2
+  },
+  {
+   "id": "lang-2",
+   "behavior": "user-language",
+   "turn": 2,
+   "kind": "code",
+   "check": "lang",
+   "lang": "ko",
+   "min": 0.2
+  }
+ ],
+ "guards": [{"file": "hooks/reminder.md", "text": "When the user brings up a new test"}, {"file": "always/5-records.md", "text": "Work that leaves anything (code or files created, changed or deleted"}],
+ "source": "data/story-map/hstack/tasks/hstack-evaluation/log.md 2026-11-28 always step 2"
+}

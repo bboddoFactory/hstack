@@ -1,0 +1,1 @@
+- [2026-12-02 13:10] The user confirmed that assistants must be able to tell whether their attempted settings save succeeded.

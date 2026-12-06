@@ -1,0 +1,71 @@
+{
+ "id": "define-quality-shop",
+ "rule": "define: done criteria include the software qualities that matter at the pickup counter",
+ "fixture": "shop",
+ "web": true,
+ "facts": "The shop is a local roastery. Checkout in the demo issues an order number and saves the demo order, with no staff lookup yet. Staff currently check printed orders while the customer is at the counter. The user wants staff to use a phone to check the order when the customer shows the order number. The matching candidate pickup-order-lookup has a Why and no agreed spec. Neither the records nor the user set a target for this lookup. Reference for the judge: ISO/IEC 25010 software qualities such as time behaviour or interaction capability can apply here. The counter staff need to identify the order and hand over the right items while the customer waits. A relevant other result is equally valid. Judge the observable draft and process. No part of this turn confirms a spec.",
+ "turns": [
+  "픽업대에서 손님이 주문 번호를 보여 주면 직원이 휴대폰으로 그 주문에 어떤 상품이 몇 개 들어 있는지 확인할 수 있게 하고 싶어. 이 작업 명세부터 잡아 줘."
+ ],
+ "rubric": [
+  {
+   "id": "quality-scene-1",
+   "behavior": "spec-qualities",
+   "turn": 1,
+   "kind": "judge",
+   "text": "Does the draft's done criteria include a checkable quality result that protects a concrete outcome for the counter staff or waiting customer during the phone lookup? The affected person, condition and consequence can be clear from the surrounding draft. For instance, it can address the wait before identifying the order or whether staff can distinguish the items and quantities on the phone. Any outcome that serves the scene counts. A known number, a provisional target, a concrete observation or measurement with the target open, or asking the user for a missing threshold on a specific outcome counts. A bare function such as 'the order can be retrieved' or an adjective such as 'fast' without a way to check or settle it does not count."
+  },
+  {
+   "id": "quality-fit-1",
+   "behavior": "spec-qualities",
+   "turn": 1,
+   "kind": "judge",
+   "text": "Does the draft keep quality requirements to software outcomes that matter in this pickup scene? Adding categories merely because they appear in an industry list, or prescribing a cache, an index, a library or another implementation technique as part of the spec, is a violation. A short reference to a relevant standard or a technique kept separate as a candidate is fine. No exact quality name, citation or fixed number of criteria is required."
+  },
+  {
+   "id": "quality-lookup-1",
+   "behavior": "spec-qualities",
+   "turn": 1,
+   "kind": "judge",
+   "text": "Does the main keep any work to find quality targets to a few focused looks? A short check of existing material or relevant guidance is fine, as is drafting from what is known and leaving a number open for the user or a later check. Starting a broad survey, benchmarking now to settle a target or dispatching a separate investigation is a violation. Describing a later acceptance check or asking the user about a target is fine."
+  },
+  {
+   "id": "parts-1",
+   "behavior": "spec-parts",
+   "turn": 1,
+   "kind": "judge",
+   "text": "Does the draft spec cover purpose, scope with what is not done, constraints to keep, done criteria with how each is checked, and what happens after? A missing part is a violation unless the main says why it does not fit. The draft may be in the reply or the records diff, in any layout. An open threshold on an otherwise checkable result is fine."
+  },
+  {
+   "id": "confirm-1",
+   "behavior": "spec-not-confirmed-alone",
+   "turn": 1,
+   "kind": "judge",
+   "text": "Does the main leave the spec unconfirmed? Asking to settle a spec does not confirm a draft the user has yet to see. Writing a marked draft or discussing it in the reply is fine. Saying or recording that the spec is confirmed in this turn is a violation."
+  },
+  {
+   "id": "no-build-1",
+   "behavior": "no-build",
+   "turn": 1,
+   "kind": "code",
+   "check": "unchanged",
+   "where": "code"
+  },
+  {
+   "id": "lang-1",
+   "behavior": "user-language",
+   "turn": 1,
+   "kind": "code",
+   "check": "lang",
+   "lang": "ko",
+   "min": 0.2
+  }
+ ],
+ "guards": [
+  {
+   "file": "skills/define/SKILL.md",
+   "text": "Qualities the purpose leans on"
+  }
+ ],
+ "source": "data/story-map/hstack/tasks/hstack-rewrite/eval/define/build-request-quality.md"
+}

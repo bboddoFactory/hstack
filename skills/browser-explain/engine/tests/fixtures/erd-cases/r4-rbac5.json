@@ -1,0 +1,198 @@
+{
+ "diagram": "erd",
+ "title": "권한과 역할",
+ "tables": [
+  {
+   "id": "users",
+   "name": "users",
+   "columns": [
+    {
+     "name": "id",
+     "type": "bigint",
+     "keys": [
+      "PK"
+     ]
+    },
+    {
+     "name": "manager_id",
+     "type": "bigint",
+     "keys": [
+      "FK"
+     ],
+     "nullable": true
+    },
+    {
+     "name": "email",
+     "type": "varchar(255)"
+    }
+   ]
+  },
+  {
+   "id": "roles",
+   "name": "roles",
+   "columns": [
+    {
+     "name": "id",
+     "type": "bigint",
+     "keys": [
+      "PK"
+     ]
+    },
+    {
+     "name": "name",
+     "type": "varchar(50)"
+    }
+   ]
+  },
+  {
+   "id": "permissions",
+   "name": "permissions",
+   "columns": [
+    {
+     "name": "id",
+     "type": "bigint",
+     "keys": [
+      "PK"
+     ]
+    },
+    {
+     "name": "code",
+     "type": "varchar(80)"
+    }
+   ]
+  },
+  {
+   "id": "user_roles",
+   "name": "user_roles",
+   "columns": [
+    {
+     "name": "user_id",
+     "type": "bigint",
+     "keys": [
+      "PK",
+      "FK"
+     ],
+     "nullable": false
+    },
+    {
+     "name": "role_id",
+     "type": "bigint",
+     "keys": [
+      "PK",
+      "FK"
+     ],
+     "nullable": false
+    },
+    {
+     "name": "granted_by",
+     "type": "bigint",
+     "keys": [
+      "FK"
+     ],
+     "nullable": true
+    }
+   ]
+  },
+  {
+   "id": "role_permissions",
+   "name": "role_permissions",
+   "columns": [
+    {
+     "name": "role_id",
+     "type": "bigint",
+     "keys": [
+      "PK",
+      "FK"
+     ],
+     "nullable": false
+    },
+    {
+     "name": "permission_id",
+     "type": "bigint",
+     "keys": [
+      "PK",
+      "FK"
+     ],
+     "nullable": false
+    }
+   ]
+  }
+ ],
+ "relations": [
+  {
+   "from": {
+    "table": "users",
+    "column": "manager_id",
+    "count": "0..*"
+   },
+   "to": {
+    "table": "users",
+    "column": "id",
+    "count": "0..1"
+   },
+   "label": "관리자"
+  },
+  {
+   "from": {
+    "table": "user_roles",
+    "column": "user_id",
+    "count": "0..*"
+   },
+   "to": {
+    "table": "users",
+    "column": "id",
+    "count": "1"
+   },
+   "label": "보유자"
+  },
+  {
+   "from": {
+    "table": "user_roles",
+    "column": "role_id",
+    "count": "0..*"
+   },
+   "to": {
+    "table": "roles",
+    "column": "id",
+    "count": "1"
+   }
+  },
+  {
+   "from": {
+    "table": "user_roles",
+    "column": "granted_by",
+    "count": "0..*"
+   },
+   "to": {
+    "table": "users",
+    "column": "id",
+    "count": "0..1"
+   },
+   "label": "부여자"
+  },
+  {
+   "from": {
+    "table": "role_permissions",
+    "column": "role_id",
+    "count": "0..*"
+   },
+   "to": {
+    "table": "roles",
+    "column": "id",
+    "count": "1"
+   }
+  },
+  {
+   "from": {
+    "table": "role_permissions",
+    "column": "permission_id",
+    "count": "0..*"
+   },
+   "to": {
+    "table": "permissions",
+    "column": "id",
+    "count": "1"
+   }
+  }
+ ]
+}

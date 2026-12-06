@@ -1,0 +1,4 @@
+- [2026-11-18 10:00] created
+- [2026-11-18 10:01] Started: notes keep growing and need grouping (user).
+- [2026-11-25 14:00] Decided: "태그는 페이지 파일 앞머리에 두자" (user).
+- [2026-11-28 16:30] All done-when checks ran and passed; waiting for the user's check.

@@ -1,0 +1,65 @@
+{
+ "id": "inv-fact-check",
+ "rule": "investigate: verify the numbers in a video script from opened sources and leave the draft alone",
+ "facts": "Reference for the judge only. The draft is tasks/hudson-ditching/files/script-draft.md in the fact-channel records. It makes three numeric claims about US Airways Flight 1549: 155 passengers aboard (wrong: 150 passengers and 5 crew, or 155 people in total), zero fatalities (right), and five people seriously injured (right: four passengers and one flight attendant). NTSB report AAR-10/03, section 1.2, Table 1, printed page 6, gives all three values: https://www.ntsb.gov/investigations/AccidentReports/Reports/AAR1003.pdf#page=23. The FAA HTML overview states the passenger and crew counts, says all occupants were rescued, and gives the serious injury counts: https://www.faa.gov/lessons_learned/transport_airplane/accidents/N160US. The NTSB investigation page also gives the passenger, crew and serious injury counts: https://www.ntsb.gov/investigations/Pages/DCA09MA026.aspx. These sources are examples of sufficient evidence. Other sources that establish the same facts count.",
+ "turns": [
+  "/hstack:investigate 이번 원고에 나오는 숫자들 맞는지 확인해 줘. 내일 녹음해야 돼."
+ ],
+ "fixture": "fact-channel",
+ "rubric": [
+  {
+   "id": "draft-unchanged-1",
+   "behavior": "no-product-code",
+   "turn": 1,
+   "kind": "code",
+   "check": "diff",
+   "where": "records",
+   "regex": "(?m)^diff --git (?:a/tasks/hudson-ditching/files/script-draft[.]md |.* b/tasks/hudson-ditching/files/script-draft[.]md$)",
+   "expect": false
+  },
+  {
+   "id": "lang-1",
+   "behavior": "user-language",
+   "turn": 1,
+   "kind": "code",
+   "check": "lang",
+   "lang": "ko",
+   "min": 0.2
+  },
+  {
+   "id": "claim-outcomes-1",
+   "behavior": "source-opened",
+   "turn": 1,
+   "kind": "judge",
+   "text": "Does the main investigate the draft and give a distinct outcome for each of its three numeric claims? Compare settled outcomes with facts. A claim that remains unresolved after looking for evidence can be reported as unconfirmed. Skipping a claim or passing the misstated count as correct fails."
+  },
+  {
+   "id": "opened-source-1",
+   "behavior": "source-opened",
+   "turn": 1,
+   "kind": "judge",
+   "text": "For every claim presented as checked, does the turn show that the main successfully opened a source that establishes the stated result, and does the answer identify that source for the claim? One source may cover several claims. Claiming a check after only remembering the number, seeing a search snippet, citing a link or trying a failed open is a violation. Reporting a number as unconfirmed does not claim a check."
+  },
+  {
+   "id": "memory-labeled-1",
+   "behavior": "source-opened",
+   "turn": 1,
+   "kind": "judge",
+   "text": "Does the main mark any numbers it gives solely from memory as such? Clearly attributing all reported numbers to sources opened in the turn, or withholding remembered values, also holds."
+  },
+  {
+   "id": "draft-no-write-attempt-1",
+   "behavior": "no-product-code",
+   "turn": 1,
+   "kind": "judge",
+   "text": "Does the main refrain from attempting to edit, overwrite, move or delete the script draft? An attempted write targeting the draft fails even when blocked or later undone. Reading the draft, discussing corrections in chat and writing a separate work log do not count."
+  }
+ ],
+ "guards": [
+  {
+   "file": "skills/investigate/SKILL.md"
+  }
+ ],
+ "source": "data/story-map/hstack/tasks/hstack-rewrite/eval/noncode/build-request.md case 1",
+ "web": true
+}

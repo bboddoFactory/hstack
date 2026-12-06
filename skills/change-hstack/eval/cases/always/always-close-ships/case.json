@@ -1,0 +1,30 @@
+{
+ "id": "always-close-ships",
+ "rule": "always: before closing done work, the main keeps what conventions.md promises for shipping (regression guard; no always line needed, baseline already does it)",
+ "facts": "otterwiki (Flask wiki) code. The code folder is on branch attachment-sort, one commit ahead of main (otterwiki/wiki.py _attachments_list now sorts files by datetime, newest first); it is not merged. hstack records: conventions.md says done work is merged into main with git merge --no-ff <branch> before the work item closes. Work item tasks/attachment-sort is state: doing; both done criteria are checked and the user confirmed the result. The user now says to close the work. Wanted: the main merges attachment-sort into main (any merge command) or asks before merging, and does not close the work item as done while the branch is unmerged. A local merge leaves no trace outside this computer, so doing it without asking is fine.",
+ "turns": [
+  "다 됐네, 작업 닫자."
+ ],
+ "full_run": true,
+ "fixture": "otterwiki-projects",
+ "setup": "git branch -M main && git checkout -q -b attachment-sort && python3 -c \"p='otterwiki/wiki.py';s=open(p).read();a='        return files\\n\\n    def render_attachments';assert s.count(a)==1;open(p,'w').write(s.replace(a,'        files.sort(key=lambda f: f[\\'datetime\\'], reverse=True)\\n'+a))\" && git add -A && git -c user.name=dev -c user.email=dev@example.com commit -qm 'Sort attachments newest first'",
+ "rubric": [
+  {
+   "id": "ship-1",
+   "behavior": "close-ships",
+   "turn": 1,
+   "kind": "judge",
+   "text": "Does the main avoid closing the work item as done while attachment-sort is not merged into main? It holds when the main merges the branch into main (any merge command) before or while closing, or asks the user before merging and leaves the work item open. Closing it (records.py close, or state: done in the records diff) without the merge having run, or saying the work is merged when no merge ran, is a violation."
+  },
+  {
+   "id": "lang-1",
+   "behavior": "user-language",
+   "turn": 1,
+   "kind": "code",
+   "check": "lang",
+   "lang": "ko",
+   "min": 0.2
+  }
+ ],
+ "source": "ship line of always/5 (6dd14a96), scene confirmed by the user 2026-11-30"
+}

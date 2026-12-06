@@ -1,0 +1,99 @@
+{
+ "diagram": "state-machine",
+ "title": "녹음",
+ "initial": "idle",
+ "states": [
+  {
+   "id": "idle",
+   "name": "대기"
+  },
+  {
+   "id": "rec",
+   "name": "녹음 중",
+   "change": "changed"
+  },
+  {
+   "id": "pause",
+   "name": "일시정지",
+   "change": "removed"
+  },
+  {
+   "id": "saving",
+   "name": "저장 중",
+   "change": "new"
+  },
+  {
+   "id": "archive",
+   "name": "보관함에 오래 남겨 둔 녹음 파일 목록",
+   "change": "new"
+  }
+ ],
+ "transitions": [
+  {
+   "from": "idle",
+   "to": "rec",
+   "sender": "사용자",
+   "event": "녹음 시작"
+  },
+  {
+   "from": "rec",
+   "to": "idle",
+   "sender": "사용자",
+   "event": "취소"
+  },
+  {
+   "from": "rec",
+   "to": "pause",
+   "sender": "사용자",
+   "event": "일시정지",
+   "change": "removed"
+  },
+  {
+   "from": "pause",
+   "to": "rec",
+   "sender": "사용자",
+   "event": "재개",
+   "change": "removed"
+  },
+  {
+   "from": "rec",
+   "to": "saving",
+   "sender": "사용자",
+   "event": "녹음 종료",
+   "change": "new"
+  },
+  {
+   "from": "saving",
+   "to": "idle",
+   "event": "저장 성공",
+   "change": "new"
+  },
+  {
+   "from": "saving",
+   "to": "saving",
+   "event": "저장 실패",
+   "guard": "3번 미만",
+   "action": "다시 쓰기",
+   "change": "new"
+  },
+  {
+   "from": "rec",
+   "to": "rec",
+   "event": "소리 감지",
+   "action": "파형 갱신",
+   "change": "changed"
+  },
+  {
+   "from": "idle",
+   "final": true,
+   "sender": "사용자",
+   "event": "앱 종료"
+  },
+  {
+   "from": "idle",
+   "to": "archive",
+   "event": "보관함 열기",
+   "change": "new"
+  }
+ ]
+}
