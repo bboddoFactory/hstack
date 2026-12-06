@@ -79,6 +79,8 @@ codex plugin list --json
 
 Codex runs the plugin's hooks as Claude Code does: [`always/`](always/) at session start, the per-turn reminder, and the Stop hook that checks record changes. Open Codex interactively once and trust the hstack hooks. Until then they are skipped silently. To check, ask in a fresh session whether `always/1-role.md` and `[hstack reminder]` are in the context. If an older setup put hstack rules into `~/.codex/AGENTS.md` or registered `hooks/remind.sh` in `~/.codex/hooks.json`, remove them to avoid loading twice.
 
+Turn off Codex memories too (`memories = false` under `[features]` in `~/.codex/config.toml`), for the same reason as Claude Code's auto memory.
+
 After changing the source, rerun `codex plugin add hstack@hstack --json` and check the installed version. In a fresh session, check that the skills are listed and the hooks run.
 
 #### CLIs for delegated work
@@ -87,7 +89,12 @@ On a new computer, complete the normal CLI sign-in for each product you use and 
 
 ### Upgrading from an earlier hstack
 
-Project records now live outside the hstack repository, in a records root (see below). After updating the plugin, run `/hstack:migrate` for each project: it backs up the project's records, brings them to the current format in one pass, and checks the result. Records are kept per computer, so run it on each computer that has them.
+Project records now live outside the hstack repository, in a records root (see below).
+
+1. If an earlier clone is at `~/workspace/hstack`, move it to another name and clone again as in install step 1. The earlier records (`data/story-map/`) stay in the moved clone.
+2. If Claude Code still has the earlier marketplace, run `claude plugin marketplace remove hstack` first, then follow install steps 2 to 5.
+3. For Codex, follow the Codex section below.
+4. Run `/hstack:migrate` for each project and say that the earlier records are in the moved clone's `data/story-map/`. It backs up the project's records, brings them to the current format in one pass, and checks the result. Records are kept per computer, so run it on each computer that has them.
 
 ## Work items and the board
 
