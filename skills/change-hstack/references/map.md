@@ -10,7 +10,7 @@
 | `hooks/` | `hooks/hooks.json` (plugin hooks), `hooks/remind.sh` and `hooks/reminder.md` (per-turn reminder and the "picking up" line), `hooks/records-check.py` (Stop hook that lints the records a session changed) |
 | `docs/agent-calls.md` | Common means of delegation: seat notation, CLI calls, family to model, checking what ran, a product unavailable, confirm before delegating, request/report/status rules, where delegates write |
 | `records/` | Definitions and templates of every record (`records/project.md` is the entry), `records/records.py` (where, new-project, new-task, log, close, decide, list, lint, migrate), `project-id.sh`, and their tests |
-| `scripts/` | `sync-codex-basics.py` (puts always/ and the hooks into Codex's global settings and checks them), `codex-model.sh <family>` (the newest Codex model of a family) |
+| `scripts/` | `codex-model.sh <family>` (the newest Codex model of a family) |
 | `skills/<name>/` | One skill each: `SKILL.md`, and `references/`, `scripts/`, `assets/` as needed |
 | `skills/change-hstack/eval/` | The eval system: tools (run, judge, env, select), their tests, fixtures, cases, per-target gates (`cases/<target>/gates.md`), how to make cases |
 | `README.md` | Introduction, installing on a new PC, the skill list |

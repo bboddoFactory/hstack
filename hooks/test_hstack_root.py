@@ -1,7 +1,7 @@
-"""hstack's own folder is not a fixed path. The SessionStart hook prints where the plugin is, the Codex copy
-of always/ names the folder it was rendered from, and the texts write <hstack-root> instead of a path.
+"""hstack's own folder is not a fixed path. The SessionStart hook prints where the plugin is (Claude Code and
+Codex both run it), and the texts write <hstack-root> instead of a path.
 Run: python3 -m unittest hooks/test_hstack_root.py"""
-import importlib.util, json, os, re, subprocess, tempfile, unittest
+import json, os, re, subprocess, tempfile, unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -55,12 +55,6 @@ class HstackRoot(unittest.TestCase):
 
     def test_always_says_what_hstack_root_is(self):
         self.assertIn('`<hstack-root>`', (ROOT / 'always' / '5-records.md').read_text())
-
-    def test_codex_copy_names_the_folder_it_was_rendered_from(self):
-        spec = importlib.util.spec_from_file_location('sync', ROOT / 'scripts' / 'sync-codex-basics.py')
-        sync = importlib.util.module_from_spec(spec)
-        spec.loader.exec_module(sync)
-        self.assertIn(f'hstack root: {ROOT}', sync.render(ROOT))
 
 
 if __name__ == '__main__':

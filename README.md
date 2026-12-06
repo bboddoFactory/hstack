@@ -77,16 +77,9 @@ codex plugin add hstack@hstack --json
 codex plugin list --json
 ```
 
-From the repository root, copy the shared rules into Codex's global instructions and register the per-turn reminder. The script uses the Python 3 standard library.
+Codex runs the plugin's hooks as Claude Code does: [`always/`](always/) at session start, the per-turn reminder, and the Stop hook that checks record changes. Open Codex interactively once and trust the hstack hooks. Until then they are skipped silently. To check, ask in a fresh session whether `always/1-role.md` and `[hstack reminder]` are in the context. If an older setup put hstack rules into `~/.codex/AGENTS.md` or registered `hooks/remind.sh` in `~/.codex/hooks.json`, remove them to avoid loading twice.
 
-```sh
-python3 scripts/sync-codex-basics.py
-python3 scripts/sync-codex-basics.py --check
-```
-
-The sync can be rerun safely. `--check` leaves files alone and exits with code 1 if the rules or hook settings differ. Open Codex interactively once and trust the reminder hook. Until then it is skipped silently. To check it, ask in a fresh session whether `[hstack reminder]` is in the context.
-
-After changing the source, rerun `codex plugin add hstack@hstack --json`, check the installed version, and resync the shared rules and hook settings. In a fresh session, check that the skills are listed. Check skill recognition, rule sync, and actual execution separately.
+After changing the source, rerun `codex plugin add hstack@hstack --json` and check the installed version. In a fresh session, check that the skills are listed and the hooks run.
 
 #### CLIs for delegated work
 

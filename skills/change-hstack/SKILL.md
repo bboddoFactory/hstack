@@ -28,7 +28,7 @@ Steps without a condition always happen. Steps with a condition happen only when
 9. **Read for conflicts** [when a rule was set in or lifted to a shared document]. Read always/, work-frame, agent-calls and records/ against it and against the principle list, and fix what disagrees in the same change. When two texts collide, decide the principle first and add it to the list (**Principle first**). Find lines in other skills that contradict or restate it and note each, with its file, for that skill's turn. A rule that stays inside one skill needs no check of other skills.
 10. **Follow-up** [when the floor changed]. Code that must now agree (lint, scripts, tests): the main writes the tests, the implementer writes the code (Delegation).
 11. **Evaluate.** By [making eval cases](eval/making-cases.md): the gates taken from the step 5 scenes, with the skill called. Running an eval (the executor and the judge) is a measuring tool, not a delegation: say in one line what runs, then run; cost is not discussed. If the wanted behaviour did not change, say so; the user decides whether to skip.
-12. **Finish.** By [finishing](references/finishing.md): the map and README agree, version and migrations entry when behaviour changed, checks, commit, installed copies, Codex sync.
+12. **Finish.** By [finishing](references/finishing.md): the map and README agree, version and migrations entry when behaviour changed, checks, commit, installed copies.
 
 ## Delegation
 
