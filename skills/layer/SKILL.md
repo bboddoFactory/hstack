@@ -18,7 +18,7 @@ Needs a confirmed spec and, when the work leans on anything several parts share,
 Take the order from the recorded path from today's code to the chosen shape, and cut it so that each layer ends in a result the user can see or run on its own.
 
 - A row with nothing of its own to check is not a layer: setup, settings, migrations and docs go into the layer whose result needs them.
-- Layers build on the ones before. Put first what could shake the direction (the riskiest unknown) and the foundation later layers lean on (Foundational Thinking). Work that starts from nothing begins with the thinnest flow that runs end to end (walking skeleton): it is that foundation, and it checks first that the parts fit at all. Reuse what already works.
+- Layers build on the ones before. Put first what could shake the direction (the riskiest unknown) and the foundation later layers lean on (Foundational Thinking). Work that starts from nothing begins with the thinnest flow that runs end to end (walking skeleton): it is that foundation, and it checks first that the parts fit at all. Reuse what already works. That first layer also lays a top-level error handler that catches otherwise unhandled errors and logs them (without one, failures vanish silently), and the project's way to check: what to start, how to operate it, where to see the result, and how to stay clear of the app and data in real use; settle it with the user and write it under Run and check in conventions.md. If real data will soon pile up, it also lays, as thin as can be, separate environments, settings, where data lives, and database schema migrations.
 - A layer that leans on no earlier layer is not tied to the order. After each layer's name, write the layers it leans on, e.g. "(on 1)"; layers that lean on none, or share only a settled contract, are built at the same time (§2).
 - Each layer ends in a working state; inside a layer the middle may break. Callers move and old paths are removed in the same layer. When callers cannot change at the same moment, old and new stay side by side and a later layer removes the old once they have moved (Migrate Callers Then Delete Legacy APIs).
 - New behaviour and clean-up are separate layers: one is checked by what now works, the other by the same behaviour and the same tests passing.
@@ -78,6 +78,7 @@ Read the status line first.
 
 ## 6. Check the result
 
+- Check by the way written under Run and check in conventions.md; if none is written, settle it with the user before the first check and write it there. Prefer a way that leaves the user's keyboard and pointer alone. If the live screen must be used, get the user's agreement once for the project, write it down, and say so before each use.
 - Run the tests yourself and see that the main's tests were not changed or weakened.
 - Check the layer's row in layers.md (Done when) and the spec's done criteria this layer covers, each against what is seen or run.
 - Look at the real output: the screen, the response, the data read back, the rendered document.

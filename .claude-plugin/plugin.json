@@ -1,6 +1,6 @@
 {
   "name": "hstack",
-  "version": "0.19.1",
+  "version": "0.20.0",
   "description": "hstack: one main agent and its skills for work with people: investigate, define, interaction, architecture, red team, layer, review, change-hstack, browser pages, brief, herdr, migrate",
   "author": { "name": "bboddoFactory", "url": "https://github.com/bboddoFactory" },
   "repository": "https://github.com/bboddoFactory/hstack",

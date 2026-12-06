@@ -2,6 +2,6 @@
   "name": "hstack",
   "owner": { "name": "bboddoFactory", "url": "https://github.com/bboddoFactory" },
   "plugins": [
-    { "name": "hstack", "source": "./", "description": "hstack: one main agent and its skills for work with people: investigate, define, interaction, architecture, red team, layer, review, change-hstack, browser pages, brief, herdr, migrate", "version": "0.19.1" }
+    { "name": "hstack", "source": "./", "description": "hstack: one main agent and its skills for work with people: investigate, define, interaction, architecture, red team, layer, review, change-hstack, browser pages, brief, herdr, migrate", "version": "0.20.0" }
   ]
 }
