@@ -81,7 +81,7 @@ Codex runs the plugin's hooks as Claude Code does: [`always/`](always/) at sessi
 
 Turn off Codex memories too (`memories = false` under `[features]` in `~/.codex/config.toml`), for the same reason as Claude Code's auto memory.
 
-After changing the source, rerun `codex plugin add hstack@hstack --json` and check the installed version. In a fresh session, check that the skills are listed and the hooks run.
+After changing the source, rerun `codex plugin add hstack@hstack --json` and check the installed version. In a fresh session, check that the skills are listed and the hooks run. When the version changes, Codex treats the hstack hooks as changed and asks to trust them again; until then they do not run, so open Codex interactively once and trust them again.
 
 #### CLIs for delegated work
 
