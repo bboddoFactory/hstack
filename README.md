@@ -141,6 +141,7 @@ See the [work frame](always/work-frame.md#skills) for when to use each skill.
 | [`/hstack:brief`](skills/brief/SKILL.md) | Gives a returning user a read-only account of where work stands, what is open, and the next step. |
 | [`/hstack:herdr`](skills/herdr/SKILL.md) | Finds other HERDR panes by screen position and reads or operates them through the HERDR CLI. |
 | [`/hstack:migrate`](skills/migrate/SKILL.md) | Backs up the selected project records, brings them to the current format in one pass, and checks the result. |
+| [`/hstack:report-issue`](skills/report-issue/SKILL.md) | Files a problem in hstack itself as a public GitHub issue, with real names replaced and only after you confirm the text. |
 
 ## Getting help
 

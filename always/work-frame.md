@@ -60,6 +60,7 @@ Before using one, say in one line which and why.
 | Before closing, the user chooses to have the finished work tried by others (always/5's **Review before closing**) | review |
 | A picture or a comparison board is shown as a page | browser-explain |
 | Changing hstack itself | change-hstack |
+| A problem in hstack itself turns up while working | report-issue |
 | Only when the user calls it | understand, brief, herdr, migrate, red-team |
 
 ## Two sides of work a person uses

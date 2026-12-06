@@ -4,6 +4,10 @@ A summary for people: what each version changed in project records. Migrate does
 
 ---
 
+## 0.21.0 (2026-12-06)
+
+- No effect on records. New skill report-issue files a problem in hstack itself as a public issue with pseudonyms, after the user confirms the text; its alias map lives in `~/.local/share/hstack/issue-aliases.json`, outside the records.
+
 ## 0.20.0 (2026-12-06)
 
 - No effect on records. The layer skill again has a new project's first layer lay a top-level error handler and the project's way to check (written under Run and check in conventions.md), plus thin data foundations when real data will soon pile up; checking prefers ways that leave the user's keyboard and pointer alone.
