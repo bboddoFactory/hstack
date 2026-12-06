@@ -4,6 +4,10 @@ A summary for people: what each version changed in project records. Migrate does
 
 ---
 
+## 0.19.1 (2026-12-06)
+
+- No effect on records. Linting single files (the Stop hook does this) now judges a file inside a work item's folders the way the project check does, so requests and reports under `impl/`, `research/` and the other question folders no longer block a stop.
+
 ## 0.19.0 (2026-12-06)
 
 - Records leave the hstack repository: `data/story-map/<project>/` moves to the records root (`records.py where`; `HSTACK_RECORDS`, else `$XDG_DATA_HOME/hstack/projects`, else `~/.local/share/hstack/projects`), its own git repository with no remote. There is no board; a work item's state is in its task.md.

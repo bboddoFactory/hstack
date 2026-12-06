@@ -154,6 +154,7 @@ TASK_STATES = ('todo', 'doing', 'done', 'cancelled')
 TASK_MAX = 10000
 DATE_IN_HEADING = re.compile(r'\d{4}-\d{2}-\d{2}|\b\d{2}-\d{2}\b')
 TASK_FOLDER_NAMES = {'task.md', 'log.md', 'layers.md', 'pages', 'files'}
+WORK_TOP_PROBLEM = 'not an allowed name at the top of a work item; put it in files/ (or pages/ for browser pages)'
 # breaktest: folders written before the red team got its name; kept readable until each project migrates.
 QUESTION_KINDS = {'research', 'design', 'redteam', 'breaktest', 'impl', 'review', 'eval'}
 TOPIC_NAME = re.compile(r'[a-z0-9]+(?:-[a-z0-9]+)*')
@@ -244,7 +245,7 @@ def check_tasks(project):
             if name in QUESTION_KINDS:
                 check_question_kind(os.path.join(folder, name))
                 continue
-            problem(os.path.join(folder, name), 'not an allowed name at the top of a work item; put it in files/ (or pages/ for browser pages)')
+            problem(os.path.join(folder, name), WORK_TOP_PROBLEM)
 
 
 INTERACTION_PLANES = {'structure.md': 'Structure', 'skeleton.md': 'Skeleton', 'surface.md': 'Surface'}
@@ -378,6 +379,12 @@ def interaction_folder(path):
     return folder
 
 
+def work_item_folder(path):
+    for folder in path.parents:
+        if folder.parent.name == 'tasks' and (folder.parent.parent / 'product.md').is_file():
+            return folder
+
+
 PROJECT_NAMES = {'product.md', 'hstack-version', 'history.md', 'conventions.md', 'interaction', 'tasks'}
 
 
@@ -397,6 +404,7 @@ CHECKS = [check_project_top, check_product, check_hstack_version, check_history,
 
 def lint(targets):
     interaction_indexes = set()
+    question_folders = set()
     for target in targets:
         if os.path.isdir(target):
             for check in CHECKS:
@@ -404,15 +412,26 @@ def lint(targets):
             continue
         path = Path(os.path.abspath(target))
         folder = interaction_folder(path)
+        work = work_item_folder(path)
         if folder is not None:
             index = folder / 'README.md'
             interaction_indexes.add(index)
             if path != index:
                 check_interaction_file(path, folder)
+        elif work is not None and path.parent != work:  # inside a folder of a work item: judge that folder as check_tasks does
+            top = work / path.relative_to(work).parts[0]
+            if top.name in QUESTION_KINDS:
+                question_folders.add(top)
+            elif top.name not in TASK_FOLDER_NAMES and not top.name.startswith('.'):
+                problem(str(top), WORK_TOP_PROBLEM)
+        elif work is not None and path.name not in FILE_CHECKS:
+            problem(target, WORK_TOP_PROBLEM)
         elif path.name in FILE_CHECKS:
             FILE_CHECKS[path.name](target)
         else:
             problem(target, 'not a project folder or a known record file')
+    for kind in sorted(question_folders):
+        check_question_kind(str(kind))
     for index in sorted(interaction_indexes):
         if index.exists():
             check_interaction_file(index, index.parent)

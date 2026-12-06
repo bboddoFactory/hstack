@@ -63,6 +63,20 @@ class StopHook(unittest.TestCase):
             open(self.path('tasks', 'reserve-cancel', sub, 'anything.txt'), 'w').write('x')
         self.assertIsNone(self.hook())
 
+    def test_requests_and_reports_in_question_folders_pass(self):
+        for kind in ['impl', 'research']:
+            os.makedirs(self.path('tasks', 'reserve-cancel', kind, 'layer-one'))
+            for name in ['request.md', 'sol.md', 'sol-2.md']:
+                open(self.path('tasks', 'reserve-cancel', kind, 'layer-one', name), 'w').write('x')
+        self.assertIsNone(self.hook())
+
+    def test_a_badly_named_file_in_a_question_folder_blocks(self):
+        os.makedirs(self.path('tasks', 'reserve-cancel', 'impl', 'layer-one'))
+        open(self.path('tasks', 'reserve-cancel', 'impl', 'layer-one', 'Notes.txt'), 'w').write('x')
+        out = self.hook()
+        self.assertEqual(out['decision'], 'block')
+        self.assertIn('Notes.txt', out['reason'])
+
     def test_a_broken_interaction_file_blocks(self):  # interaction/ is a checked record, not a free folder
         os.makedirs(self.path('interaction'))
         open(self.path('interaction', 'structure.md'), 'w').write('# Flows\n')
