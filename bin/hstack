@@ -41,6 +41,10 @@ COMMANDS = {
                     '      JSON requires lead_session and scenarios, each with reader_session, question, '
                     'evidence and unresolved lists, and a pass or fail result.'),
     },
+    'agent': {
+        'run': ('run', 0, None, '', 'Start a fresh delegate with the selected model family and effort.'),
+        'accept': ('accept', 0, None, '', 'Accept a reviewed report and end the owned managed worker.'),
+    },
     'records': {
         'where': ('where', 0, 0, '', 'Print the records root.'),
         'lint': ('lint', 1, None, '<project folder or record file> [...]', 'Print one line per problem; exit 2 if there is any.'),
@@ -85,6 +89,10 @@ def main(argv):
     action, args = words[1], words[2:]
     if action not in COMMANDS[group]:
         return refuse(f'unknown action "{group} {action}"', group)
+    if group == 'agent':
+        import agents
+
+        return agents.main(action, ['--help'] if asks_help else args)
     if asks_help:
         print(usage(group, action))
         return 0
