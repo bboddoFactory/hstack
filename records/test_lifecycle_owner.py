@@ -205,7 +205,9 @@ class ManagedLifecycle(unittest.TestCase):
         self.assertEqual(result['outcome'], 'uncertain')
         self.assertEqual(result['lead'], data['lead'])
         self.assertEqual(result['location']['worktree'], 'Renamed worktree')
-        self.assertEqual({call['op'] for call in self.owner.calls}, {'tree', 'occupancy', 'claim'})
+        resume = self.owner.calls[-1]
+        self.assertEqual((resume['op'], resume['checkout'], resume['grant']),
+                         ('task_resume', 'primary', data['checkouts'][0]['grant']))
 
     def test_malformed_workspace_blocks_before_contacting_owner(self):
         self.start('--here')

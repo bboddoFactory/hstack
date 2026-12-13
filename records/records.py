@@ -938,6 +938,8 @@ def task_lifecycle(cmd, args):
         with lifecycle.task_records(store, project, task) as folder:
             if lifecycle.read_task(folder)[2][1] in ('done', 'cancelled'):
                 raise Refuse('task is closed')
+            if cmd in ('start', 'attach'):
+                closure.refuse_admission(folder)
             metadata = lifecycle.project_metadata(store, project)
             owner = metadata.get('id')
             workspace = lifecycle.load_workspace(folder, owner)
