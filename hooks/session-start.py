@@ -1,0 +1,75 @@
+"""Report fresh local context and, for an identified lead, a read-only offer."""
+import json
+import os
+import socket
+import sys
+from pathlib import Path
+
+sys.dont_write_bytecode = True
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'records'))
+import identity
+import maps
+import onboarding
+import records
+
+
+def session_role(event):
+    if event.get('agent_id') or event.get('agent_type'):
+        return 'delegate'
+    signals = {signal for signal in (event.get('role'), os.environ.get('HSTACK_ROLE'))
+               if isinstance(signal, str) and signal}
+    if len(signals) == 1 and signals <= {'lead', 'delegate'}:
+        return signals.pop()
+    return 'unknown'
+
+
+def context(event):
+    if not isinstance(event, dict) or event.get('hook_event_name') != 'SessionStart':
+        return None
+    source = event.get('source')
+    if source not in ('startup', 'clear', 'resume', 'compact'):
+        return None
+    raw_cwd = event.get('cwd')
+    if not isinstance(raw_cwd, str) or '\0' in raw_cwd or not Path(raw_cwd).is_absolute():
+        return None
+    session_id = event.get('session_id')
+    role = session_role(event)
+    store = Path(records.root())
+    cwd = Path(raw_cwd).resolve(strict=True)
+    project = worktree = None
+    try:
+        project = identity.resolve(store, cwd, registered=True)
+    except (identity.IdentityError, OSError):
+        pass
+    try:
+        git_root = identity.git(cwd, 'rev-parse', '--show-toplevel')
+        if git_root.returncode == 0:
+            worktree = git_root.stdout.removesuffix('\n')
+    except OSError:
+        pass
+    runtime = ('claude' if os.environ.get('CLAUDE_PLUGIN_ROOT') else
+               'codex' if os.environ.get('CODEX_PLUGIN_ROOT') else 'unknown')
+    context = {'runtime': runtime, 'host': socket.gethostname(), 'project': project,
+               'worktree': worktree, 'task': None, 'role': role}
+    message = 'Current hstack session context: ' + json.dumps(context, ensure_ascii=False)
+    if (source == 'startup' and role == 'lead' and isinstance(session_id, str) and session_id.strip()):
+        try:
+            result = onboarding.status(store, cwd)
+        except (identity.IdentityError, maps.MapError, onboarding.OnboardingError, OSError):
+            return message
+        if result['onboarding'] in ('start', 'resume'):
+            message += ('\nOnboarding eligibility: ' + json.dumps(result, ensure_ascii=False)
+                        + '\nWhen the request concerns this project, offer to start or resume onboarding, '
+                          'skip this session, or stop automatic offers for this project. Wait for acceptance '
+                          'before opening a task or inspecting project material. Keep a session skip in '
+                          'conversation context. Permanent opt-out requires the user to choose it explicitly.')
+    return message
+
+
+if __name__ == '__main__':
+    try:
+        message = context(json.load(sys.stdin))
+    except (ValueError, OSError, RuntimeError):
+        message = None
+    if message:
+        print(json.dumps({'hookSpecificOutput': {'hookEventName': 'SessionStart', 'additionalContext': message}}))

@@ -22,6 +22,15 @@ COMMANDS = {
         'log': ('log', 3, 3, '<project> <work-name> "<text>"', 'Add a timestamped line to log.md.'),
         'close': ('close', 4, 4, '<project> <work-name> done|cancelled "<result>"', 'Close a work item and add it to history.md.'),
     },
+    'onboarding': {
+        'status': ('onboarding-status', 0, 1, '[--manual | --skipped]', 'Read local onboarding eligibility.'),
+        'skip': ('onboarding-skip', 0, 0, '', 'Skip the offer in this conversation without saving a preference.'),
+        'begin': ('onboarding-begin', 0, 0, '', 'Open or resume an onboarding task for the current project.'),
+        'handoff': ('onboarding-handoff', 2, 3, '<project> <task> [--check]',
+                    'Save reviewed handoff evidence from JSON stdin, or check readiness for closure.\n'
+                    '      JSON requires lead_session and scenarios, each with reader_session, question, '
+                    'evidence and unresolved lists, and a pass or fail result.'),
+    },
     'records': {
         'where': ('where', 0, 0, '', 'Print the records root.'),
         'lint': ('lint', 1, None, '<project folder or record file> [...]', 'Print one line per problem; exit 2 if there is any.'),
@@ -32,7 +41,7 @@ COMMANDS = {
         'migrate': ('migrate', 1, 2, '<project> [--dry-run]', 'Move one project from the old records layout.'),
     },
 }
-READ_ONLY = {'resolve', 'list', 'where', 'lint', 'read'}
+READ_ONLY = {'resolve', 'list', 'where', 'lint', 'read', 'onboarding-status', 'onboarding-skip'}
 
 
 def usage(group=None, action=None):
@@ -81,7 +90,7 @@ def main(argv):
             frame = [f for f in traceback.extract_tb(e.__traceback__) if f.filename in ours][-1]
             detail = f'{type(e).__name__} at {os.path.basename(frame.filename)}:{frame.lineno}'
         print(f'hstack {group} {action} failed: {detail}', file=sys.stderr)
-        if command not in READ_ONLY:
+        if command not in READ_ONLY and not (command == 'onboarding-handoff' and args[-1] == '--check'):
             print('Some records may already be written. Check them before running it again.', file=sys.stderr)
         return 1
 

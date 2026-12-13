@@ -26,13 +26,14 @@ import shutil
 import subprocess
 import sys
 import tempfile
+from contextlib import nullcontext
 from datetime import datetime
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
 sys.dont_write_bytecode = True
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-import identity, maps
+import identity, maps, onboarding
 
 PROBLEMS = []
 
@@ -80,6 +81,10 @@ def check_product_text(path, text, report=problem):
     head, body = front_matter(text)
     if head is None or not re.search(r'^summary:\s*\S', head, re.M):
         report(path, 'front matter needs a summary line')
+    if onboarding.uses_current_product(body):
+        if issue := onboarding.product_structure_issue(body):
+            report(path, issue)
+        return
     found = sections(body)
     for name in found:
         if name not in PRODUCT_SECTIONS:
@@ -730,11 +735,11 @@ def new_project(project, summary, *options):
     print(f'created {path}')
 
 
-def write_project_files(path, summary):
+def write_project_files(path, summary, *, template=PRODUCT_TEMPLATE):
     plugin = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '.claude-plugin', 'plugin.json')
     with open(plugin, encoding='utf-8') as metadata:
         version = json.load(metadata)['version']
-    product = PRODUCT_TEMPLATE.format(
+    product = template.format(
         summary_line=f'summary: {json.dumps(summary, ensure_ascii=False)}', title='Product', goal='')
     for name, content in [('hstack-version', version + '\n'), ('product.md', product)]:
         target = path / name
@@ -792,17 +797,63 @@ def close(project, work, outcome, result):
     if outcome not in ('done', 'cancelled'):
         raise Refuse('outcome must be done or cancelled')
     result = one_line(result)
-    folder = task_dir(project, work)
-    path = os.path.join(folder, 'task.md')
-    text = open(path, encoding='utf-8').read()
-    m = re.search(r'^state: (todo|doing)$', text, re.M)
-    if not m:
-        raise Refuse(f'work item "{work}" is already closed or has no open state')
-    open(path, 'w', encoding='utf-8').write(text[:m.start()] + f'state: {outcome}' + text[m.end():])
-    stamp = now()
-    append(os.path.join(project_dir(project), 'history.md'),
-           f'- [{stamp}] {outcome}: {work} \u2014 {result} [task](tasks/{work}/task.md)')
-    append(os.path.join(folder, 'log.md'), f'- [{stamp}] {outcome}: {result}')
+    folder = Path(task_dir(project, work))
+    project_path = folder.parent.parent
+    path = folder / 'task.md'
+    candidate = onboarding.task_key(folder.name)
+    with maps.records_lock(Path(root())) if candidate else nullcontext():
+        onboarding_state = onboarding.task_info(folder) if candidate else None
+        text = path.read_text(encoding='utf-8')
+        header, _ = front_matter(text)
+        m = re.search(r'^state: (todo|doing)$', text, re.M)
+        if not m:
+            raise Refuse(f'work item "{work}" is already closed or has no open state')
+        if onboarding_state is not None:
+            if onboarding_state not in ('todo', 'doing') or m.end() > 4 + len(header or ''):
+                raise Refuse(f'work item "{work}" is already closed or has no open state')
+            if outcome == 'done':
+                onboarding.validate_handoff(project_path, folder)
+        stamp = now()
+        updated = text[:m.start()] + f'state: {outcome}' + text[m.end():]
+        if onboarding_state is not None:
+            identity.write_text(path, updated)
+        else:
+            path.write_text(updated, encoding='utf-8')
+        append(project_path / 'history.md',
+               f'- [{stamp}] {outcome}: {folder.name} \u2014 {result} [task](tasks/{folder.name}/task.md)')
+        append(folder / 'log.md', f'- [{stamp}] {outcome}: {result}')
+
+
+def onboarding_status(*options):
+    if options not in ((), ('--manual',), ('--skipped',)):
+        raise Refuse('onboarding status accepts --manual or --skipped')
+    print(json.dumps(onboarding.status(Path(root()), Path.cwd(), manual='--manual' in options,
+                                       skipped='--skipped' in options), ensure_ascii=False))
+
+
+def onboarding_skip():
+    print('Skip onboarding for the rest of this session. Use onboarding status --skipped for later checks in this session.')
+
+
+def onboarding_begin():
+    def initialize(project):
+        write_project_files(project, '', template=onboarding.PRODUCT_TEMPLATE)
+
+    print(json.dumps(onboarding.begin(Path(root()), Path.cwd(), now(), initialize), ensure_ascii=False))
+
+
+def onboarding_handoff(project, work, *options):
+    if options not in ((), ('--check',)):
+        raise Refuse('onboarding handoff accepts an optional --check')
+    store = Path(root())
+    if options:
+        onboarding.handoff(store, project, work, check=True)
+        print('Onboarding handoff is ready for closure.')
+    else:
+        text = sys.stdin.read()
+        with maps.records_lock(store):
+            onboarding.handoff(store, project, work, text=text)
+        print('Recorded onboarding handoff evidence.')
 
 
 def decide(project, decision):
@@ -1072,7 +1123,9 @@ def main(argv):
             list_items(args[0] if args else None, state)
             return 0
         commands = {'opt-out': opt_out, 'new-project': new_project, 'new-task': new_task, 'log': log, 'close': close,
-                    'decide': decide, 'migrate': migrate, 'read': read_record, 'write': write_record}
+                    'decide': decide, 'migrate': migrate, 'read': read_record, 'write': write_record,
+                    'onboarding-status': onboarding_status, 'onboarding-skip': onboarding_skip,
+                    'onboarding-begin': onboarding_begin, 'onboarding-handoff': onboarding_handoff}
         if cmd not in commands:
             raise Refuse(f'unknown command "{cmd}"')
         try:
@@ -1083,7 +1136,7 @@ def main(argv):
         print(json.dumps(e.current))
         print(f'refused: {e}', file=sys.stderr)
         return 1
-    except (Refuse, identity.IdentityError, maps.MapError) as e:
+    except (Refuse, identity.IdentityError, maps.MapError, onboarding.OnboardingError) as e:
         print(f'refused: {e}', file=sys.stderr)
         return 1
     except OSError as e:

@@ -12,8 +12,12 @@
     ],
     "SessionStart": [
       {
-        "matcher": "startup|clear|compact",
+        "matcher": "startup|clear|resume|compact",
         "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"${CLAUDE_PLUGIN_ROOT:-${CODEX_PLUGIN_ROOT}}/hooks/session-start.py\""
+          },
           {
             "type": "command",
             "command": "printf 'hstack root: %s\\n' \"${CLAUDE_PLUGIN_ROOT}\""
