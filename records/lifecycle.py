@@ -16,6 +16,7 @@ WORKSPACE = 'workspace.json'
 ROLES = ('lead', 'attached')
 PROVIDERS = ('claude', 'codex')
 RECEIPT = re.compile(r'[0-9a-f]{32}')
+TERMINAL = re.compile(r't[0-9a-z]+')
 START_LOG = 'started by hstack'
 HEADER = re.compile(r'\A---\r?\n(?P<header>.*?)\r?\n---(?:\r?\n|$)', re.S)
 STATE = re.compile(r'^state:[ \t]*(todo|doing|done|cancelled)[ \t]*(?=\r?$)', re.M)
@@ -46,6 +47,26 @@ def absolute_path(value):
 
 def uuid_string(value):
     return isinstance(value, str) and str(uuid.UUID(value)) == value
+
+
+def current_lead():
+    if os.environ.get('HSTACK_ROLE') not in (None, 'lead'):
+        return None
+    codex = os.environ.get('CODEX_THREAD_ID')
+    claude = {os.environ[key] for key in ('CLAUDE_CODE_SESSION_ID', 'CLAUDE_SESSION_ID')
+              if key in os.environ}
+    has_claude = bool(claude or os.environ.get('CLAUDECODE'))
+    if len(claude) > 1 or (codex is not None and has_claude):
+        raise uncertain('the current lead session identity is ambiguous')
+    provider, session = ('claude', next(iter(claude), None)) if has_claude else ('codex', codex)
+    if session is None:
+        return dict(provider=provider, session=None) if has_claude else None
+    try:
+        if uuid_string(session):
+            return dict(provider=provider, session=session)
+    except ValueError:
+        pass
+    raise uncertain('the current lead session ID could not be verified')
 
 
 def validate_checkout(row, pending):
@@ -270,7 +291,7 @@ def worktree(path):
             raise OSError
         checkout, git_dir = [Path(line).resolve(strict=True) for line in root.stdout.splitlines()]
         return str(checkout), True, git_dir != repository.path
-    except (OSError, IdentityError) as error:
+    except (OSError, identity.IdentityError) as error:
         raise LifecycleError('could not verify the local checkout directory') from error
 
 
@@ -334,7 +355,7 @@ def reconcile(folder, workspace, owner, task):
     result = request_grant(owner, 'claim', intent, task, intent['request'])
     if result.get('state') == 'conflict' and result['ok'] is False:
         del workspace['pending']
-        if workspace['checkouts'] or any(workspace['lead'].values()):
+        if workspace['checkouts']:
             save_workspace(folder, workspace)
         else:
             os.unlink(WORKSPACE, dir_fd=folder)
@@ -353,7 +374,7 @@ def reconcile(folder, workspace, owner, task):
     return row
 
 
-def claim(folder, workspace, owner, task, role, project, path):
+def claim(folder, workspace, owner, task, role, project, path, *, initiating_lead=None):
     if project is None:
         raise LifecycleError('register the local project identity before claiming a checkout', 'needs_choice')
     if 'pending' in workspace:
@@ -377,11 +398,17 @@ def claim(folder, workspace, owner, task, role, project, path):
     if current['ok'] is not True or current.get('state') != 'free':
         raise uncertain('Herdr could not verify that the checkout is available')
     workspace['pending'] = intent
+    if initiating_lead is not None and not any(workspace['lead'].values()):
+        # Keep the initiating identity with the pending claim so replay cannot
+        # substitute a caller's session after a lost reply.
+        workspace['lead'] = initiating_lead
     save_workspace(folder, workspace)
     return reconcile(folder, workspace, owner, task), True
 
 
-def outcome(message, *, changed=False, **data):
+def outcome(message, *, changed=False, checkout=None, **data):
+    if checkout is not None:
+        data['checkout'] = {key: value for key, value in checkout.items() if key != 'grant'}
     return dict(outcome='completed' if changed else 'already_satisfied', message=message, **data)
 
 
@@ -391,7 +418,10 @@ def start(folder, project, task, stamp, workspace, path=None):
     if lead:
         owner = Owner()
         verify_grant(owner, lead, task)
-        if path is not None and worktree(path)[0] != owner.checkout(checkout=lead['checkout'])['path']:
+        location = owner.checkout(checkout=lead['checkout'])
+        if location['path'] != lead['path']:
+            raise uncertain('the recorded lead checkout path has changed')
+        if path is not None and worktree(path)[0] != lead['path']:
             raise LifecycleError('task already has a different lead checkout')
         changed = mark_started(folder, stamp)
         return outcome('Task has a verified lead checkout.', changed=changed, checkout=lead)
@@ -403,7 +433,9 @@ def start(folder, project, task, stamp, workspace, path=None):
         checkout, git, linked = worktree(path if path is not None else Path.cwd())
         owner = Owner() if (path is not None or linked) and owner_root() is not None else None
         if owner is not None and git:
-            lead, _ = claim(folder, workspace, owner, task, 'lead', project, checkout)
+            same_checkout = path is None or worktree(Path.cwd())[0] == checkout
+            lead, _ = claim(folder, workspace, owner, task, 'lead', project, checkout,
+                            initiating_lead=current_lead() if same_checkout else None)
         elif owner is not None:
             owner.catalog()
     changed = mark_started(folder, stamp)
@@ -437,10 +469,27 @@ def resume(folder, task, stamp, workspace):
     if 'pending' in workspace:
         reconcile(folder, workspace, owner, task)
         lead = binding(workspace, 'lead')
-    verify_grant(owner, lead, task)
+    if owner.target != lead['target']:
+        raise uncertain('the configured Herdr Owner is on a different target')
     location = owner.checkout(checkout=lead['checkout'])
-    mark_started(folder, stamp)
-    # The current Owner protocol verifies occupancy but supplies no task-keyed
-    # lead-run receipt. Even a tabless row cannot prove that a lead has exited.
-    return dict(outcome='uncertain', message='Herdr has not verified whether the lead is active or exited.',
-                target=lead['target'], location=location, lead=workspace['lead'])
+    if location['path'] != lead['path']:
+        raise uncertain('the recorded lead checkout path has changed')
+    if read_task(folder)[2][1] == 'todo':
+        verify_grant(owner, lead, task)
+        mark_started(folder, stamp)
+
+    # The launch service verifies the grant and handles in-flight receipts.
+    # A separate occupancy lookup would reject an in-flight launch before it
+    # could be reconciled.
+    data = dict(target=owner.target, location=location, lead=workspace['lead'])
+    try:
+        result = request_grant(owner, 'task_resume', lead, task)
+    except LifecycleError as error:
+        return dict(outcome=error.outcome, message=str(error), **data)
+    terminal = result.get('terminal')
+    if (result['ok'] is True and result.get('fresh') is True
+            and token(result.get('space')) and token(result.get('tab'))
+            and token(terminal) and TERMINAL.fullmatch(terminal)):
+        location.update(space=result['space'], tab=result['tab'], terminal=terminal)
+        return outcome('Herdr verified a live lead terminal.', **data)
+    return dict(outcome='uncertain', message='Herdr could not verify a live lead terminal.', **data)
