@@ -970,6 +970,7 @@ def onboarding_skip():
 
 def onboarding_begin():
     def initialize(project):
+        ensure_root()
         write_project_files(project, '')
 
     print(json.dumps(onboarding.begin(Path(root()), Path.cwd(), now(), initialize), ensure_ascii=False))
