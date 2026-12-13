@@ -18,6 +18,11 @@ COMMANDS = {
     },
     'task': {
         'create': ('new-task', 3, 3, '<project> <work-name> "<title>"', 'Create a work item. Starts nothing.'),
+        'start': ('start', 2, 4, '<project> <work-name> [--here | --checkout <path>]',
+                  'Start a task and verify a Herdr claim when selecting a managed checkout.'),
+        'resume': ('resume', 2, 2, '<project> <work-name>', 'Reconcile the task and check its lead checkout.'),
+        'attach': ('attach', 3, 3, '<project> <work-name> <path | --here>',
+                   'Claim another checkout for the task.'),
         'list': ('list', 0, 3, '[<project>] [--state todo|doing|done|cancelled]', 'List work items with state and title.'),
         'log': ('log', 3, 3, '<project> <work-name> "<text>"', 'Add a timestamped line to log.md.'),
         'close': ('close', 4, 4, '<project> <work-name> done|cancelled "<result>"', 'Close a work item and add it to history.md.'),
