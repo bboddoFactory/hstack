@@ -31,17 +31,17 @@ def current_project(data):
     try:
         result = subprocess.run([sys.executable, CLI, 'project', 'resolve', '--registered'],
                                 cwd=cwd, capture_output=True, text=True)
-    except (OSError, ValueError):
-        return None
-    name = result.stdout.removesuffix('\n')
-    if result.returncode or not name or name.startswith('.') or os.path.basename(name) != name or '\n' in name:
-        return None
-    root = subprocess.run([sys.executable, CLI, 'records', 'where'], cwd=cwd, capture_output=True, text=True)
-    if root.returncode or not root.stdout:
-        return None
-    project = (Path(cwd) / root.stdout.removesuffix('\n')).resolve() / name
-    if not project.is_symlink() and project.is_dir():
-        return project
+        name = result.stdout.removesuffix('\n')
+        if result.returncode or not name or name.startswith('.') or os.path.basename(name) != name or '\n' in name:
+            return None
+        root = subprocess.run([sys.executable, CLI, 'records', 'where'], cwd=cwd, capture_output=True, text=True)
+        if root.returncode or not root.stdout:
+            return None
+        project = (Path(cwd) / root.stdout.removesuffix('\n')).resolve() / name
+        if not project.is_symlink() and project.is_dir():
+            return project
+    except (OSError, ValueError, RuntimeError):
+        pass
     return None
 
 
@@ -167,14 +167,14 @@ def main():
                 problems = [line for line in result.stdout.splitlines() if line.strip()]
             if result.returncode and not problems:
                 problems.append('Hstack could not lint the changed project records.')
-    except (OSError, ValueError):
+    except (OSError, ValueError, RuntimeError):
         problems.append('Hstack could not check the changed project records.')
     if state:
         if problems:
             save_checkpoint(state, since, previous)
         else:
             save_checkpoint(state, now, present)
-    if problems and not data.get('stop_hook_active'):
+    if problems and data.get('stop_hook_active') is not True:
         reason = '\n'.join(problems + [
             f'These hstack records do not match their definitions in {DEFINITIONS}/<kind>.md. '
             f'Fix them ({CLI} writes log, history, and new items in the right shape), then finish.'])
