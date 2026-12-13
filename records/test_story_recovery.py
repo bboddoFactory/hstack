@@ -81,6 +81,12 @@ class StoryRecords(unittest.TestCase):
         self.call('project', 'register', 'bakery', 'Reserve bread.')
 
     def call(self, *args, status=0, body=None):
+        if args[:2] == ('task', 'close'):
+            findings = json.dumps({k: {'reason': 'The fixture exercises task linking only.'}
+                                   for k in ('product', 'story-map', 'project-map', 'interaction', 'conventions')})
+            preview = subprocess.run([str(CLI), *args, '--preview', '--findings', findings],
+                                     env=self.env, capture_output=True, text=True, check=True)
+            args = (*args, '--confirm', json.loads(preview.stdout)['confirmation'], '--findings', findings)
         result = subprocess.run([str(CLI), *args], env=self.env, text=True, capture_output=True,
                                 input=body, timeout=10)
         self.assertEqual(result.returncode, status, result.stdout + result.stderr)

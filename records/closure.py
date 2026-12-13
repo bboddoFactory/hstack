@@ -1,4 +1,5 @@
 """Prepare, commit and recover a task close in the local records store."""
+from __future__ import annotations
 
 import hashlib
 import importlib
