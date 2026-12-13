@@ -194,7 +194,7 @@ def require_grants(bindings, project_id):
             raise CloseError('unverified task checkout ownership')
     if (len({binding['grant'] for binding in bindings}) != len(bindings)
             or len({(binding['target'], binding['checkout']) for binding in bindings}) != len(bindings)
-            or sum(binding['role'] == 'lead' for binding in bindings) > 1):
+            or (bindings and sum(binding['role'] == 'lead' for binding in bindings) != 1)):
         raise CloseError('ambiguous task checkout ownership')
 
 
@@ -353,12 +353,13 @@ class CloseRecords:
             if journal['outcome'] == 'cancelled':
                 stop_workers(journal)
             with self.locked() as (project, folder):
-                text, header, current, _ = self.current(folder)
+                text, header, current, project_id = self.current(folder)
                 if current is None or any(current[key] != val for key, val in journal.items() if key != 'released'):
                     raise CloseError('prepared close changed; retry with current agreement')
                 if header.state not in OUTCOMES:
                     revision, grants, pending = self.review(project, folder, header, request)
-                    if revision != confirmation or grants != journal['grants'] or pending:
+                    if (revision != confirmation or grants != journal['grants'] or pending
+                            or project_id != journal['projectId']):
                         raise CloseError('close evidence changed; preview again and get fresh agreement')
                     write_record(folder, 'task.md', header.commit(text, journal['operation'], journal['outcome']))
                 self.repair_entries(project, folder, journal)
