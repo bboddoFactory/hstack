@@ -11,8 +11,9 @@ import records  # noqa: E402
 # group -> action -> (records.py command, fewest and most arguments, arguments, what it does)
 COMMANDS = {
     'project': {
-        'resolve': ('resolve', 0, 0, '', 'Print the project name for the current folder.'),
-        'register': ('new-project', 2, 2, '<project> "<summary>"', 'Create the records of a new project.'),
+        'resolve': ('resolve', 0, 1, '[--registered]', 'Print the project key for the current folder.'),
+        'register': ('new-project', 2, 3, '<project> "<summary>" [--here]', 'Create project records and optionally bind this folder.'),
+        'opt-out': ('opt-out', 1, 1, '<project>', 'Disable automatic onboarding for this project.'),
         'decide': ('decide', 2, 2, '<project> "<decision>"', 'Add a project decision to history.md.'),
     },
     'task': {
