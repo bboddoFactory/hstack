@@ -55,12 +55,12 @@ class HookUsesTheSameRoot(unittest.TestCase):
         subprocess.run([sys.executable, CLI, 'new-task', 'bakery', 'reserve-cancel', 'Cancel'], capture_output=True, text=True, env=clean_env(home), check=True)
         state = os.path.join(home, 'state')
         os.makedirs(state)
-        with open(os.path.join(state, 's1'), 'w') as f:
-            f.write('0')  # last check long ago: everything counts as changed
+        cwd = os.path.join(home, 'bakery')
+        os.mkdir(cwd)
         with open(os.path.join(root, 'bakery', 'tasks', 'reserve-cancel', 'log.md'), 'a') as f:
             f.write('free text\n')
         out = subprocess.run([sys.executable, HOOK], input=json.dumps({'session_id': 's1'}), capture_output=True, text=True,
-                             env=clean_env(home, HSTACK_CHECK_STATE=state))
+                             cwd=cwd, env=clean_env(home, HSTACK_CHECK_STATE=state))
         self.assertEqual(json.loads(out.stdout)['decision'], 'block', out.stdout + out.stderr)
 
 

@@ -7,7 +7,7 @@
 | Path | What it holds |
 |---|---|
 | `always/` | Loaded every session by the plugin's SessionStart hook, one file per hook entry: the main's role, explaining and deciding, the principle table (two files), records, and `always/work-frame.md` (stages, one main and one record, records live only in a work item, two sides of work a person uses). Each file stays under 9,500 characters (hook output limit) |
-| `hooks/` | `hooks/hooks.json` (plugin hooks), `hooks/remind.sh` and `hooks/reminder.md` (per-turn reminder and the "picking up" line), `hooks/records-check.py` (Stop hook that lints the records a session changed) |
+| `hooks/` | `hooks/hooks.json` (plugin hooks), `hooks/remind.sh` and `hooks/reminder.md` (per-turn reminder and the "picking up" line), `hooks/records-check.py` (Stop hook for recent changes under the project resolved by records/project-id.sh) |
 | `docs/agent-calls.md` | Common means of delegation: seat notation, CLI calls, family to model, checking what ran, a product unavailable, confirm before delegating, request/report/status rules, where delegates write |
 | `records/` | Definitions and templates of every record (`records/project.md` is the entry), `records/records.py` (where, new-project, new-task, log, close, decide, list, lint, migrate), `project-id.sh`, and their tests |
 | `scripts/` | `codex-model.sh <family>` (the newest Codex model of a family) |

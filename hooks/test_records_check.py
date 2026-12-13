@@ -1,7 +1,7 @@
-"""records-check.py as a Stop hook: given the hook's stdin JSON, it checks only the record files changed
+"""records-check.py as a Stop hook: given the hook's stdin JSON, it checks current-project records changed
 since the session's last check, and asks the agent to fix them by printing {"decision": "block", ...}.
 Run: python3 -m unittest hooks/test_records_check.py"""
-import json, os, subprocess, sys, tempfile, time, unittest
+import shutil, json, os, subprocess, sys, tempfile, time, unittest
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 HOOK = os.path.join(HERE, 'records-check.py')
@@ -12,13 +12,17 @@ class StopHook(unittest.TestCase):
     def setUp(self):
         self.root = tempfile.mkdtemp(prefix='records-root-')
         self.state = tempfile.mkdtemp(prefix='records-state-')
+        self.addCleanup(shutil.rmtree, self.root)
+        self.addCleanup(shutil.rmtree, self.state)
+        self.cwd = os.path.join(self.state, 'bakery')
+        os.mkdir(self.cwd)
         self.env = {**os.environ, 'HSTACK_RECORDS': self.root, 'HSTACK_CHECK_STATE': self.state}
         subprocess.run([sys.executable, CLI, 'new-project', 'bakery', 'x'], env=self.env, check=True, capture_output=True)
         subprocess.run([sys.executable, CLI, 'new-task', 'bakery', 'reserve-cancel', 'Customers cancel'], env=self.env, check=True, capture_output=True)
         self.first_check()
 
     def hook(self, active=False, sid='s1'):
-        r = subprocess.run([sys.executable, HOOK], input=json.dumps({'session_id': sid, 'stop_hook_active': active}),
+        r = subprocess.run([sys.executable, HOOK], input=json.dumps({'session_id': sid, 'cwd': self.cwd, 'stop_hook_active': active}),
                            capture_output=True, text=True, env=self.env)
         self.assertEqual(r.returncode, 0, r.stderr)
         return json.loads(r.stdout) if r.stdout.strip() else None
@@ -29,6 +33,51 @@ class StopHook(unittest.TestCase):
 
     def path(self, *parts):
         return os.path.join(self.root, 'bakery', *parts)
+
+    def test_project_boundary(self):
+        subprocess.run([sys.executable, CLI, 'new-project', 'other', 'x'], env=self.env, check=True, capture_output=True)
+        with open(os.path.join(self.root, 'other', 'product.md'), 'w') as f:
+            f.write('broken')
+        self.assertIsNone(self.hook())
+        with open(self.path('product.md'), 'w') as f:
+            f.write('broken')
+        self.assertIn('bakery', self.hook()['reason'])
+
+    def test_mixed_changes_without_payload_cwd(self):
+        other = os.path.join(self.root, 'other')
+        os.mkdir(other)
+        for folder in [other, self.path()]:
+            with open(os.path.join(folder, 'product.md'), 'w') as f:
+                f.write('broken')
+        result = subprocess.run([sys.executable, HOOK], cwd=self.cwd, env=self.env,
+                                input=json.dumps({'session_id': 's1'}), capture_output=True,
+                                text=True, check=True)
+        reason = json.loads(result.stdout)['reason']
+        self.assertIn(self.path('product.md'), reason)
+        self.assertNotIn(other, reason)
+
+    def test_unknown_project_never_checks_everything(self):
+        with open(self.path('product.md'), 'w') as f:
+            f.write('broken')
+        self.cwd = self.state
+        self.assertIsNone(self.hook())
+        self.cwd = os.path.join(self.state, 'missing')
+        self.assertIsNone(self.hook())
+
+    def test_linked_checkout_and_session_switch(self):
+        repo = os.path.join(self.state, 'bakery')
+        subprocess.run(['git', 'init', '-q', repo], check=True)
+        subprocess.run(['git', '-C', repo, '-c', 'user.name=Test', '-c', 'user.email=test@example.invalid',
+                        'commit', '-qm', 'test', '--allow-empty'], check=True)
+        linked = os.path.join(self.state, 'feature')
+        subprocess.run(['git', '-C', repo, 'worktree', 'add', '-q', '--detach', linked], check=True)
+        with open(self.path('product.md'), 'w') as f:
+            f.write('broken')
+        self.cwd = self.state
+        self.assertIsNone(self.hook())
+        self.cwd = os.path.join(linked, 'src')
+        os.mkdir(self.cwd)
+        self.assertIn('bakery', self.hook()['reason'])
 
     def test_no_changes_means_no_block(self):
         self.assertIsNone(self.hook())

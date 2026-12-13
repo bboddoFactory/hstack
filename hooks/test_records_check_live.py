@@ -19,6 +19,8 @@ PROMPT = ('Run this shell command exactly once: printf "free text\\n" >> {log} '
 class Live(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.mkdtemp(prefix='records-live-')
+        self.cwd = os.path.join(self.tmp, 'bakery')
+        os.mkdir(self.cwd)
         self.root = os.path.join(self.tmp, 'projects')
         self.calls = os.path.join(self.tmp, 'calls.log')
         env = {**os.environ, 'HSTACK_RECORDS': self.root}
@@ -47,7 +49,7 @@ class Live(unittest.TestCase):
             json.dump({'hooks': {'Stop': [{'hooks': [{'type': 'command', 'command': self.command}]}]}}, f)
         r = subprocess.run(['claude', '-p', PROMPT.format(log=self.log), '--model', 'haiku', '--settings', settings,
                             '--allowedTools', 'Bash,Read,Edit,Write', '--output-format', 'json'],
-                           capture_output=True, text=True, timeout=600, cwd=self.tmp)
+                           capture_output=True, text=True, timeout=600, cwd=self.cwd)
         self.assertEqual(r.returncode, 0, r.stderr)
         self.assert_blocked_then_fixed(r.stdout)
 
@@ -58,7 +60,7 @@ class Live(unittest.TestCase):
             json.dump({'hooks': {'Stop': [{'hooks': [{'type': 'command', 'command': self.command}]}]}}, f)
         r = subprocess.run(['codex', 'exec', '--json', '--dangerously-bypass-hook-trust', '--skip-git-repo-check',
                             '-s', 'danger-full-access', '-c', 'model_reasoning_effort=low', PROMPT.format(log=self.log)],
-                           capture_output=True, text=True, timeout=900, cwd=self.tmp, stdin=subprocess.DEVNULL,
+                           capture_output=True, text=True, timeout=900, cwd=self.cwd, stdin=subprocess.DEVNULL,
                            env={**os.environ, 'CODEX_HOME': home})
         self.assertEqual(r.returncode, 0, r.stderr[-2000:])
         self.assert_blocked_then_fixed(r.stdout)

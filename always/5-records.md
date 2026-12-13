@@ -13,7 +13,7 @@ Work items exist for the log: when who did what and why stays findable. Records 
 
 **Where and with what**
 - Records live outside the code repository: `HSTACK_RECORDS` if set, otherwise `$XDG_DATA_HOME/hstack/projects` if set, otherwise `~/.local/share/hstack/projects`. Run `python3 <hstack-root>/records/records.py where` to find the root; each project is a folder there.
-- Write them with `python3 <hstack-root>/records/records.py` (`new-task`, `log`, `close`, `decide`, `list`). Before writing a file by hand (task.md, product.md, conventions.md), read its definition. A Stop hook checks the records you changed.
+- Write them with `python3 <hstack-root>/records/records.py` (`new-task`, `log`, `close`, `decide`, `list`). Before writing a file by hand (task.md, product.md, conventions.md), read its definition. The Stop hook checks recent changes in the current project. If you change another project's records, run records.py lint on those records too.
 - The main writes records. A delegate writes only its own report and the files its request puts in scope (docs/agent-calls.md, **What a delegate keeps**).
 - Write records in English (task.md, log.md, requests, reports); quote the user's words in the user's language.
 

@@ -4,6 +4,10 @@ A summary for people: what each version changed in project records. Migrate does
 
 ---
 
+## 0.21.1 (2026-12-13)
+
+- No effect on records. Stop checks now stay within the current project, including in linked Git worktrees.
+
 ## 0.21.0 (2026-12-06)
 
 - No effect on records. New skill report-issue files a problem in hstack itself as a public issue with pseudonyms, after the user confirms the text; its alias map lives in `~/.local/share/hstack/issue-aliases.json`, outside the records.
