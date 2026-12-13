@@ -153,6 +153,14 @@ class ManagedLifecycle(unittest.TestCase):
         self.assertEqual([(row['role'], row['path']) for row in rows], [('lead', str(linked))])
         self.assertEqual((self.task / 'log.md').read_text().count('started by hstack'), 1)
 
+    def test_unrelated_linked_checkout_needs_explicit_selection(self):
+        linked = self.base / 'stock-feature'
+        self.git(self.attached, 'worktree', 'add', '-qb', 'feature', str(linked))
+        self.owner.row(linked, 'stock-linked')
+        self.assertEqual(self.start(cwd=linked, returncode=1)['outcome'], 'needs_choice')
+        self.assertFalse(self.workspace.exists())
+        self.assertFalse(self.owner.calls)
+
     def test_lost_claim_reply_and_lost_attach_reply_are_replayed(self):
         self.owner.drop_claim = True
         self.assertEqual(self.start('--here', returncode=1)['outcome'], 'uncertain')
@@ -160,6 +168,7 @@ class ManagedLifecycle(unittest.TestCase):
         request = data['pending']['request']
         self.assertEqual(data['checkouts'], [])
         self.assertIn('state: todo', (self.task / 'task.md').read_text())
+        self.assertNotIn('started by hstack', (self.task / 'log.md').read_text())
         self.assertEqual(self.start()['outcome'], 'completed')
         self.assertEqual([call['id'] for call in self.owner.calls if call['op'] == 'claim'], [request, request])
         self.owner.drop_claim = True
@@ -217,20 +226,34 @@ import os
 import sys
 sys.path.insert(0, sys.argv[1])
 import lifecycle
+import maps
 store = os.environ['HSTACK_RECORDS']
 with lifecycle.task_records(store, 'shop', 'bread') as folder:
     workspace = lifecycle.load_workspace(folder, lifecycle.project_id(store, 'shop'))
-    lifecycle.verify_claims(workspace, 'bread')
-    lifecycle.release_claims(workspace, 'bread')
+    if sys.argv[2] == 'close':
+        lifecycle.verify_claims(workspace, 'bread')
+        text, mode, state = lifecycle.read_task(folder)
+        closed = text[:state.start(1)] + 'done' + text[state.end(1):]
+        maps.atomic_write(folder, 'task.md', closed.encode(), mode)
     lifecycle.release_claims(workspace, 'bread')
 """
-        proc = subprocess.run([sys.executable, '-c', script, str(REPO / 'records')],
-                              cwd=self.cwd, env=self.env, capture_output=True, text=True, timeout=12)
-        self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
+
+        def release(mode):
+            proc = subprocess.run([sys.executable, '-c', script, str(REPO / 'records'), mode],
+                                  cwd=self.cwd, env=self.env, capture_output=True, text=True, timeout=12)
+            self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
+
+        release('close')
+        self.assertFalse(self.owner.claims)
+        self.call('task', 'create', 'shop', 'roll', 'Reserve rolls')
+        self.call('task', 'start', 'shop', 'roll', '--here')
+        current = self.owner.claims['primary']
+        release('retry')
         releases = [call for call in self.owner.calls if call['op'] == 'release']
         self.assertEqual(len(releases), 2)
         self.assertEqual(releases[0], releases[1])
-        self.assertFalse(self.owner.claims)
+        self.assertEqual(self.owner.claims['primary'], current)
+        self.assertEqual(current[0]['task'], 'roll')
 
 
 if __name__ == '__main__':

@@ -815,11 +815,15 @@ def close(project, work, outcome, result):
             data = lifecycle.parse_workspace(workspace)
             if data['checkouts'] or 'pending' in data:
                 raise Refuse('managed tasks require verified closure and grant release')
-        text, mode, state = lifecycle.read_task(fd)
-        if state[1] not in ('todo', 'doing'):
+        path = os.path.join(folder, 'task.md')
+        with open(path, encoding='utf-8') as record:
+            text = record.read()
+        state = re.search(r'^state: (todo|doing)$', text, re.M)
+        if not state:
             raise Refuse(f'work item "{work}" is already closed or has no open state')
         closed = text[:state.start(1)] + outcome + text[state.end(1):]
-        maps.atomic_write(fd, 'task.md', closed.encode(), mode)
+        with open(path, 'w', encoding='utf-8') as record:
+            record.write(closed)
         stamp = now()
         append(os.path.join(project_dir(project), 'history.md'),
                f'- [{stamp}] {outcome}: {work} \u2014 {result} [task](tasks/{work}/task.md)')
@@ -844,12 +848,13 @@ def task_lifecycle(cmd, args):
         with lifecycle.task_records(store, project, task) as folder:
             if lifecycle.read_task(folder)[2][1] in ('done', 'cancelled'):
                 raise Refuse('task is closed')
-            owner = lifecycle.project_id(store, project)
+            metadata = lifecycle.project_metadata(store, project)
+            owner = metadata.get('id')
             workspace = lifecycle.load_workspace(folder, owner)
             if cmd == 'start':
-                result = lifecycle.start(folder, owner, task, now(), workspace, path)
+                result = lifecycle.start(folder, metadata, task, now(), workspace, path)
             elif cmd == 'attach':
-                result = lifecycle.attach(folder, owner, task, now(), workspace, path)
+                result = lifecycle.attach(folder, owner, task, workspace, path)
             else:
                 result = lifecycle.resume(folder, task, now(), workspace)
     except lifecycle.LifecycleError as error:
