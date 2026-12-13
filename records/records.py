@@ -39,7 +39,7 @@ from zoneinfo import ZoneInfo
 
 sys.dont_write_bytecode = True
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-import identity, lifecycle, maps, stories
+import identity, lifecycle, maps, stories, onboarding
 
 PROBLEMS = []
 
@@ -962,6 +962,38 @@ def task_lifecycle(cmd, args):
     return 0 if result['outcome'] in ('completed', 'already_satisfied') else 1
 
 
+def onboarding_status(*options):
+    if options not in ((), ('--manual',), ('--skipped',)):
+        raise Refuse('onboarding status accepts --manual or --skipped')
+    print(json.dumps(onboarding.status(Path(root()), Path.cwd(), manual='--manual' in options,
+                                       skipped='--skipped' in options), ensure_ascii=False))
+
+
+def onboarding_skip():
+    print('Skip onboarding for the rest of this session. Use onboarding status --skipped for later checks in this session.')
+
+
+def onboarding_begin():
+    def initialize(project):
+        write_project_files(project, '')
+
+    print(json.dumps(onboarding.begin(Path(root()), Path.cwd(), now(), initialize), ensure_ascii=False))
+
+
+def onboarding_handoff(project, work, *options):
+    if options not in ((), ('--check',)):
+        raise Refuse('onboarding handoff accepts an optional --check')
+    store = Path(root())
+    if options:
+        onboarding.handoff(store, project, work, check=True)
+        print('Onboarding handoff is ready for closure.')
+    else:
+        text = sys.stdin.read()
+        with maps.records_lock(store):
+            onboarding.handoff(store, project, work, text=text)
+        print('Recorded onboarding handoff evidence.')
+
+
 def decide(project, decision):
     append(os.path.join(project_dir(project), 'history.md'), f'- [{now()}] decision: {one_line(decision)}')
 
@@ -1232,7 +1264,9 @@ def main(argv):
             return 0
         commands = {'opt-out': opt_out, 'new-project': new_project, 'new-task': new_task, 'log': log, 'close': close,
                     'decide': decide, 'migrate': migrate, 'read': read_record, 'write': write_record,
-                    'story-select': story_select, 'migrate-product': migrate_product}
+                    'story-select': story_select, 'migrate-product': migrate_product,
+                    'onboarding-status': onboarding_status, 'onboarding-skip': onboarding_skip,
+                    'onboarding-begin': onboarding_begin, 'onboarding-handoff': onboarding_handoff}
         if cmd not in commands:
             raise Refuse(f'unknown command "{cmd}"')
         try:
@@ -1243,7 +1277,7 @@ def main(argv):
         print(json.dumps(e.current))
         print(f'refused: {e}', file=sys.stderr)
         return 1
-    except (Refuse, identity.IdentityError, lifecycle.LifecycleError, maps.MapError) as e:
+    except (Refuse, identity.IdentityError, lifecycle.LifecycleError, maps.MapError, onboarding.OnboardingError) as e:
         print(f'refused: {e}', file=sys.stderr)
         return 1
     except OSError as e:
