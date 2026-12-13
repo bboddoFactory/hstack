@@ -61,4 +61,4 @@ When "this too" or "drop that" comes up mid-work, hold it against the spec.
 
 ## A project with no records
 
-product.md is the whole project's spec, shaped the same way with the user: what the project is for, what it covers, the principles it keeps, what works now. A project is one product or one repository, not the part being touched. Mark what is not yet known as a hypothesis or an open question rather than settling it. Its shape is in records/product.md.
+One project covers a product or repository. Establish its lasting purpose, users, value and principles with the user following records/product.md. Use onboarding when accepted. Record supported and proposed journeys in the Story Map. Resolve open decisions in conversation or propose an explicit task when further work is warranted.

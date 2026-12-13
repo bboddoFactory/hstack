@@ -1,5 +1,4 @@
 """Resolve projects from metadata in the local records store."""
-import fcntl
 import json
 import os
 import re
@@ -128,6 +127,9 @@ def write(project, data):
 
 @contextmanager
 def store_lock(root):
+    if os.name != 'posix':
+        raise IdentityError('Run this project operation on the Mac or WSL Core host.')
+    import fcntl
     # Lock the store directory itself so first registration and opt-out cannot race.
     root.mkdir(parents=True, exist_ok=True)
     fd = os.open(root, os.O_RDONLY | os.O_DIRECTORY)

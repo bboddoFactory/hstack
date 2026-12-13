@@ -9,6 +9,7 @@ Path: `<records-root>/<project>/tasks/<work-name>/task.md`. One per work item. T
 ```markdown
 ---
 state: todo
+close-review: required
 ---
 
 # <name: the result to check, short; shown on the board>
@@ -32,7 +33,7 @@ state: todo
 
 ## Rules
 
-- Front matter holds only `state`: `todo`, `doing`, `done`, or `cancelled`. It is the board's source.
+- The board reads `state` from the front matter. Choose one of `todo`, `doing`, `done`, or `cancelled`. Preserve the CLI marker `close-review: required` on new work and `kind: onboarding` when present. Use the CLI to close, never edit the outcome by hand.
 - Only these five `##` sections, in this order. Create a section when there is something to write; a candidate needs only the front matter, the title, Why, and one line of Spec.
 - No dates in section headings. Current state only; how it changed is in log.md.
 - At most 10,000 characters. Reports live in their own files; keep the core and a link here.

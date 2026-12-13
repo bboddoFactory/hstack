@@ -8,6 +8,7 @@ from pathlib import Path
 sys.dont_write_bytecode = True
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'records'))
 import identity
+import lifecycle
 import maps
 import onboarding
 import records
@@ -21,6 +22,31 @@ def session_role(event):
     if len(signals) == 1 and signals <= {'lead', 'delegate'}:
         return signals.pop()
     return 'unknown'
+
+
+def session_task(store, project, checkout, runtime, session):
+    """A conversation hint only. The Owner verifies grants before any edit."""
+    if not project or not isinstance(session, str) or not session or runtime == 'unknown':
+        return None
+    try:
+        metadata = identity.read(store / project / identity.METADATA)
+        if not metadata:
+            return None
+        found = []
+        with maps.directory(store / project) as base, maps.directory('tasks', base) as tasks:
+            for key in os.listdir(tasks):
+                if not identity.valid_key(key):
+                    continue
+                with maps.directory(key, tasks) as folder:
+                    workspace = lifecycle.load_workspace(folder, metadata['id'])
+                    if workspace['lead'] != dict(provider=runtime, session=session):
+                        continue
+                    lead = lifecycle.binding(workspace, 'lead')
+                    if lead and lead['path'] == checkout and lifecycle.read_task(folder)[2][1] == 'doing':
+                        found.append(key)
+        return found[0] if len(found) == 1 else None
+    except (identity.IdentityError, lifecycle.LifecycleError, maps.MapError, OSError, ValueError):
+        return None
 
 
 def context(event):
@@ -49,8 +75,12 @@ def context(event):
         pass
     runtime = ('claude' if os.environ.get('CLAUDE_PLUGIN_ROOT') else
                'codex' if os.environ.get('CODEX_PLUGIN_ROOT') else 'unknown')
+    task = None if role == 'delegate' else session_task(
+        store, project, worktree or str(cwd), runtime, session_id)
+    if task and role == 'unknown':
+        role = 'lead'
     context = {'runtime': runtime, 'host': socket.gethostname(), 'project': project,
-               'worktree': worktree, 'task': None, 'role': role}
+               'worktree': worktree, 'task': task, 'role': role}
     message = 'Current hstack session context: ' + json.dumps(context, ensure_ascii=False)
     if (source == 'startup' and role == 'lead' and isinstance(session_id, str) and session_id.strip()):
         try:

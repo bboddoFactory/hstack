@@ -33,7 +33,7 @@ The plugin version is in [`.claude-plugin/plugin.json`](.claude-plugin/plugin.js
    claude plugin install hstack@hstack
    ```
 
-3. Claude Code loads [`always/`](always/) through the plugin's SessionStart hook at startup, on `/clear`, and after compaction. Let the plugin load these rules. If an older setup added an hstack include to `~/.claude/CLAUDE.md`, remove that include to avoid loading it twice. The plugin also registers the per-turn reminder and the Stop hook that checks recent record changes in the current project. Linked Git worktrees use the main repository name. If the project cannot be identified, the hook skips the scan. Use `hstack records lint` for explicit checks across projects.
+3. Claude Code loads [`always/`](always/) through the plugin's SessionStart hook at startup, on resume, on `/clear`, and after compaction. Let the plugin load these rules. If an older setup added an hstack include to `~/.claude/CLAUDE.md`, remove that include to avoid loading it twice. The plugin also registers the per-turn reminder and the Stop hook that checks recent record changes in the current project. Linked Git worktrees use the main repository name. If the project cannot be identified, the hook skips the scan. Use `hstack records lint` for explicit checks across projects.
 
 4. After installing or updating the plugin, open a fresh Claude Code session and check that it recognises `/hstack:define`. Update the installed copy when the source changes.
 5. Turn off Claude Code's auto memory (`/memory`, or `"autoMemoryEnabled": false` in `~/.claude/settings.json`). hstack keeps its rules in its own files and the course of work in work item records; rules piling up in memory become a second copy that Codex never sees.
@@ -89,12 +89,16 @@ On a new computer, complete the normal CLI sign-in for each product you use and 
 
 ### Upgrading from an earlier hstack
 
-Project records now live outside the hstack repository, in a records root (see below).
+Back up external project records on the execution host. Read the [version notes](skills/migrate/references/migrations.md) for releases between the recorded and target versions. Use the migrate skill with the selected projects. Even records already outside the repository may need attention. Keep the previous installation and source records until validation finishes.
 
-1. If an earlier clone is at `~/workspace/hstack`, move it to another name and clone again as in install step 1. The earlier records (`data/story-map/`) stay in the moved clone.
-2. If Claude Code still has the earlier marketplace, run `claude plugin marketplace remove hstack` first, then follow install steps 2 to 5.
-3. For Codex, follow the Codex section below.
-4. Run `/hstack:migrate` for each project and say that the earlier records are in the moved clone's `data/story-map/`. It backs up the project's records, brings them to the current format in one pass, and checks the result. Records are kept per computer, so run it on each computer that has them.
+### Managed work in Herdr
+
+Use the plugin's `bin/hstack` on the machine running Core. On Windows Desktop with WSL Core, run the CLI, provider and sidebar service in the same WSL distribution. Set `HSTACK_OWNER` to the absolute owner directory of that installation. Share the same `HSTACK_RECORDS` directory with the service. Keep each execution host's records local.
+
+- Check `hstack project resolve --registered` and `hstack task list <project>`. Confirm project ownership before binding a new folder. Registration creates no terminal.
+- Use `hstack task start --help` before selecting a checkout. Ask before moving work from the primary checkout. Verify the assigned location before editing. Use `hstack task attach` for an additional checkout and `hstack task resume` for the original lead.
+- Run `hstack agent run --help` for a supervised assignment. Keep its request and report together in the task. The CLI infers the claim from the request location. Check actual delivery and the report before `hstack agent accept`. Reconcile an uncertain launch with the original request ID.
+- For either close outcome, preview the five findings with `hstack task close --preview` and review the actual checkout status. Get explicit approval in conversation before confirming the same inputs. Retry with the original confirmation after an interrupted commit. Keep checkout removal separate.
 
 ## Work items and the board
 

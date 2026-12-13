@@ -5,7 +5,7 @@ Read every applicable entry before migrating. The current record definitions and
 ## 0.22.0 (release candidate)
 
 - Back up external records on each execution host. Preserve an existing project ID. Confirm local identity before binding. Never copy grants between hosts or add metadata to a source checkout.
-- Preview older layouts and already relocated projects. Preserve the Product summary, goals, users, value and principles. Separate journeys and current coverage into story-map.md. Preserve links and review conflicts or missing context with the user. Propose tasks for unresolved decisions. Never infer delivery from an open task.
+- Preview older layouts with `hstack records migrate <project> --dry-run` when applicable. For already relocated records preview `hstack records migrate-product <project> --dry-run`. Review unresolved items before applying the corresponding command without the preview flag. Preserve the Product summary, goals, users, value and principles. Separate journeys and current coverage into story-map.md. Preserve links and review conflicts or missing context with the user. Propose tasks for unresolved decisions. Never infer delivery from an open task.
 - Offer onboarding to fill gaps and establish a verified Project Map. Respect opt-out. Keep existing historical closures. Newly closed tasks require five findings and conversational approval.
 - Install the compatible Herdr target service before enabling managed launches. Keep a backup of the previous installation and records. Reconcile active claims before rollback.
 

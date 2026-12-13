@@ -11,7 +11,7 @@ description: "Establish or refresh a project's product direction, user journeys 
 
 ## Start from evidence
 
-Use the paired CLI to resolve this execution environment's project. Direct invocation counts as acceptance even when suggestions are suppressed. Resume its unfinished onboarding task first. Otherwise open one onboarding work item with the user's authority. Keep evidence and remaining questions there. Registration itself starts no worker and creates no checkout.
+Check `hstack onboarding status --manual` on explicit invocation and use `hstack onboarding begin` on acceptance. Resolve identity in the execution environment. Direct invocation counts as acceptance even when suggestions are suppressed. Resume its unfinished onboarding task first. Otherwise open one onboarding work item with the user's authority. Keep evidence and remaining questions there. Registration itself starts no worker and creates no checkout.
 
 Read existing product, stories, maps, decisions and relevant open work first. Then inspect project materials and the actual structure needed to check them. Follow [record definitions](../../records/project.md). Separate established decisions, observed behavior, proposals and gaps. A screen can show what a product currently does without revealing whom the user intended it for. For a new project without material, begin with the user's intent.
 
@@ -33,3 +33,5 @@ Choose several realistic requests before starting the check. Keep expected answe
 - For existing work, ask where to begin a representative change, which dependencies matter, and how to verify the behavior. Include a separate user-facing question.
 
 Inspect the cited sources yourself. Record the request, evidence, gaps and outcome in the onboarding task. An unsupported claim, missed material dependency, need to reconstruct the original conversation or unavailable reader leaves the check incomplete. Repair the relevant record and retry with a fresh reader. Follow the normal close review. No developer plugin is required.
+
+Use `hstack onboarding handoff --help` for the evidence format. Save the reviewed scenarios via stdin and check them with `hstack onboarding handoff <project> <task> --check`. This verifies their form. The lead checks their truth against the cited sources. Only then preview normal task closure.
