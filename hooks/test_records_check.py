@@ -137,11 +137,26 @@ class StopHook(unittest.TestCase):
         open(self.path('tasks', 'reserve-cancel', 'log.md'), 'a').write('free text\n')
         self.assertIsNone(self.hook(active=True))
 
-    def test_each_check_moves_the_starting_point(self):
-        open(self.path('tasks', 'reserve-cancel', 'log.md'), 'a').write('free text\n')
+    def test_failed_check_retries_until_records_are_valid(self):
+        log = self.path('tasks', 'reserve-cancel', 'log.md')
+        with open(log, 'a') as f:
+            f.write('free text\n')
         self.assertIsNotNone(self.hook())
-        time.sleep(1.1)
-        self.assertIsNone(self.hook())  # nothing changed since the last check
+        self.assertIsNone(self.hook(active=True))
+        self.assertIsNotNone(self.hook())  # unchanged, still invalid
+        with open(log, 'w') as f:
+            f.write('- [2026-01-01 00:00] fixed\n')
+        self.assertIsNone(self.hook())
+        self.assertIsNone(self.hook())
+
+    def test_deleted_task_record_blocks_until_restored(self):
+        task = self.path('tasks', 'reserve-cancel', 'task.md')
+        saved = task + '.saved'
+        os.rename(task, saved)
+        self.assertIn('task.md: missing', self.hook()['reason'])
+        self.assertIn('task.md: missing', self.hook()['reason'])
+        os.rename(saved, task)
+        self.assertIsNone(self.hook())
 
     def test_bad_input_does_not_crash(self):
         r = subprocess.run([sys.executable, HOOK], input='not json', capture_output=True, text=True, env=self.env)

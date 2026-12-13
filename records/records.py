@@ -2,7 +2,8 @@
 """Create, update, list and check hstack project records (definitions: records/*.md).
 
 Usage:
-  records.py new-project <project> "<summary>"
+  records.py new-project <project> "<summary>" [--here]
+  records.py opt-out     <project>
   records.py new-task    <project> <work-name> "<title>"
   records.py log         <project> <work-name> "<text>"
   records.py close       <project> <work-name> done|cancelled "<result>"
@@ -10,7 +11,7 @@ Usage:
   records.py list        [<project>] [--state todo|doing|done|cancelled]
   records.py lint        <project folder or record file> [...]
   records.py migrate     <project> [--dry-run]
-  records.py resolve
+  records.py resolve [--registered]
 Records root: run records.py where. resolve prints the current folder's project name.
 bin/hstack is the command in front of these operations.
 lint prints one line per problem, "<path>: <problem>", and exits 2 if there is any.
@@ -26,6 +27,9 @@ import tempfile
 from datetime import datetime
 from pathlib import Path
 from zoneinfo import ZoneInfo
+
+sys.dont_write_bytecode = True
+import identity
 
 PROBLEMS = []
 
@@ -387,7 +391,8 @@ def work_item_folder(path):
             return folder
 
 
-PROJECT_NAMES = {'product.md', 'hstack-version', 'history.md', 'conventions.md', 'interaction', 'tasks'}
+PROJECT_NAMES = {'product.md', 'hstack-version', 'history.md', 'conventions.md', 'interaction', 'tasks',
+                 identity.METADATA}
 
 
 def check_project_top(project):
@@ -397,18 +402,66 @@ def check_project_top(project):
         problem(os.path.join(project, name), 'not an allowed name at the top of a project folder (records/project.md)')
 
 
+def check_identity_file(path):
+    try:
+        return identity.read(Path(path))
+    except (identity.IdentityError, OSError) as error:
+        problem(path, str(error))
+        return None
+
+
 FILE_CHECKS = {'product.md': check_product_file, 'hstack-version': check_hstack_version_file,
                'history.md': check_history_file, 'conventions.md': check_conventions_file,
-               'task.md': check_task_file, 'log.md': check_work_log, 'layers.md': check_layers}
+               'task.md': check_task_file, 'log.md': check_work_log, 'layers.md': check_layers,
+               identity.METADATA: check_identity_file}
 CHECKS = [check_project_top, check_product, check_hstack_version, check_history, check_conventions,
           check_interaction, check_tasks]
 
 
-def lint(targets):
+def check_deleted(project, targets):
+    task_targets = set()
+    for path in targets:
+        parts = path.relative_to(project).parts
+        if parts in (('product.md',), ('hstack-version',)):
+            if not path.exists() and not identity.identity_only(
+                    project, check_identity_file(project / identity.METADATA)):
+                problem(path, 'missing (every project has one)')
+        elif parts == (identity.METADATA,) and not path.exists():
+            problem(path, 'project identity was removed')
+        elif parts == ('interaction', 'README.md') and not path.exists():
+            if any(interaction_entries(path.parent)):
+                problem(path, 'missing interaction index')
+        elif parts == ('tasks',) or len(parts) == 2 and parts[0] == 'tasks':
+            task_targets.add(path)
+        elif len(parts) == 3 and parts[0] == 'tasks' and path.name == 'task.md' and not path.exists():
+            if path.parent.is_dir():
+                problem(path, 'missing (every work item folder has one)')
+            task_targets.add(path)
+
+    if not task_targets:
+        return
+    for name in ('product.md', 'history.md'):
+        record = project / name
+        if record.is_symlink() or not record.is_file():
+            continue
+        text = record.read_text(encoding='utf-8')
+        if name == 'product.md':
+            _, body = front_matter(text)
+            text = section_text(body, 'Works now')
+        for link in sorted(set(TASK_LINK.findall(text))):
+            task = project / link
+            if not task.exists() and (task_targets & {task, task.parent, task.parent.parent}):
+                problem(record, f'links {link}, which does not exist')
+
+
+def lint(targets, deleted_project=None, deleted_targets=()):
     interaction_indexes = set()
     question_folders = set()
     for target in targets:
         if os.path.isdir(target):
+            data = check_identity_file(Path(target) / identity.METADATA)
+            if identity.identity_only(Path(target), data):
+                continue
             for check in CHECKS:
                 check(target)
             continue
@@ -426,7 +479,7 @@ def lint(targets):
                 question_folders.add(top)
             elif top.name not in TASK_FOLDER_NAMES and not top.name.startswith('.'):
                 problem(str(top), WORK_TOP_PROBLEM)
-        elif work is not None and path.name not in FILE_CHECKS:
+        elif work is not None and path.name not in TASK_FOLDER_NAMES:
             problem(target, WORK_TOP_PROBLEM)
         elif path.name in FILE_CHECKS:
             FILE_CHECKS[path.name](target)
@@ -439,6 +492,8 @@ def lint(targets):
             check_interaction_file(index, index.parent)
         else:
             problem(index, 'missing interaction index')
+    if deleted_project is not None:
+        check_deleted(deleted_project, deleted_targets)
     for p in PROBLEMS:
         print(p)
     return 2 if PROBLEMS else 0
@@ -492,17 +547,6 @@ __pycache__/
 *.pdf
 *.jsonl
 """
-
-
-def resolve_project():
-    """The main repository's folder name, also in a linked worktree; outside Git, the current folder's name."""
-    try:
-        git = subprocess.run(['git', 'rev-parse', '--path-format=absolute', '--git-common-dir'], capture_output=True, text=True)
-        common = git.stdout.strip() if git.returncode == 0 else ''
-    except OSError:  # no git on this computer
-        common = ''
-    folder = os.path.dirname(common) if common else os.getcwd()
-    return os.path.basename(folder) or folder
 
 
 def ensure_root():
@@ -561,22 +605,93 @@ def append(path, line):
         f.write(line + '\n')
 
 
-def new_project(project, summary):
+def project_identity(project):
+    if project.is_symlink() or (project.exists() and not project.is_dir()):
+        raise Refuse('project records must be a directory inside the records store')
+    return identity.read(project / identity.METADATA)
+
+
+def new_project(project, summary, *options):
+    if options not in ((), ('--here',)):
+        raise Refuse('new-project takes a project, a summary and optional --here')
     summary = one_line(summary)
-    path = os.path.join(root(), project_name(project))
-    if os.path.exists(path):
-        raise Refuse(f'project "{project}" already exists')
-    plugin = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '.claude-plugin', 'plugin.json')
-    version = json.load(open(plugin, encoding='utf-8'))['version']
-    ensure_root()
-    os.makedirs(path)
-    open(os.path.join(path, 'product.md'), 'w', encoding='utf-8').write(
-        PRODUCT_TEMPLATE.format(
-            summary_line=f'summary: {json.dumps(summary, ensure_ascii=False)}',
-            title='Product',
-            goal=''))
-    open(os.path.join(path, 'hstack-version'), 'w', encoding='utf-8').write(version + '\n')
+    if not identity.valid_key(project):
+        raise Refuse('project name must be a single non-hidden folder name')
+    store = Path(root())
+    path = store / project
+    context = identity.context(store, Path.cwd()) if options else None
+    with identity.store_lock(store):
+        previous = project_identity(path)
+        onboarding_only = previous and previous.get('onboarding_only')
+        if path.exists() and not onboarding_only and not options:
+            raise Refuse(f'project "{project}" already exists')
+        data = previous or identity.fresh()
+        projects = identity.identities(store)
+        if previous:
+            identity.require_unique(projects | {project: previous}, project)
+        if context is not None:
+            identity.bind(data, project, projects, *context)
+        if path.exists() and not onboarding_only:
+            if not (path / 'product.md').is_file():
+                raise Refuse(f'project "{project}" is missing product.md')
+            identity.write(path, data)
+            print(f'bound {path}')
+            return
+        ensure_root()
+        if onboarding_only:
+            # Existing files can be present after an interrupted upgrade. Preserve them on retry.
+            write_project_files(path, summary)
+            del data['onboarding_only']
+            identity.write(path, data)
+        else:
+            with tempfile.TemporaryDirectory(dir=store, prefix='.') as temporary:
+                staging = Path(temporary)
+                write_project_files(staging, summary)
+                identity.write(staging, data)
+                staging.rename(path)
     print(f'created {path}')
+
+
+def write_project_files(path, summary):
+    plugin = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '.claude-plugin', 'plugin.json')
+    with open(plugin, encoding='utf-8') as metadata:
+        version = json.load(metadata)['version']
+    product = PRODUCT_TEMPLATE.format(
+        summary_line=f'summary: {json.dumps(summary, ensure_ascii=False)}', title='Product', goal='')
+    for name, content in [('hstack-version', version + '\n'), ('product.md', product)]:
+        target = path / name
+        if not os.path.lexists(target):
+            identity.write_text(target, content)
+
+
+def opt_out(project):
+    if not identity.valid_key(project):
+        raise Refuse('project name must be a single non-hidden folder name')
+    store = Path(root())
+    path = store / project
+    cwd, repository, location = identity.context(store, Path.cwd())
+    with identity.store_lock(store):
+        previous = project_identity(path)
+        data = previous or identity.fresh()
+        projects = identity.identities(store)
+        if previous:
+            identity.require_unique(projects | {project: previous}, project)
+        if data.get('bindings'):
+            if not any(identity.local_match(projects, item) == project
+                       for item in identity.locations(cwd, repository)):
+                raise Refuse(f'confirm the current folder for "{project}" with project register --here')
+        else:
+            identity.bind(data, project, projects, cwd, repository, location)
+        data['onboarding'] = 'disabled'
+        if not path.exists():
+            data['onboarding_only'] = True
+            with tempfile.TemporaryDirectory(dir=store, prefix='.') as temporary:
+                staging = Path(temporary)
+                identity.write(staging, data)
+                staging.rename(path)
+        else:
+            identity.write(path, data)
+    print(f'onboarding disabled for {project}')
 
 
 def new_task(project, work, title):
@@ -846,13 +961,25 @@ def main(argv):
         return 1
     cmd, args = argv[0], argv[1:]
     if cmd == 'lint':
+        if '--deleted' in args:
+            i = args.index('--deleted')
+            if i + 1 >= len(args):
+                return 1
+            project = Path(args[i + 1]).resolve()
+            targets = [Path(p) for p in args[i + 2:]]
+            if any(not p.is_absolute() or not p.is_relative_to(project) or '..' in p.parts
+                   or not p.parent.resolve().is_relative_to(project) for p in targets):
+                return 1
+            return lint(args[:i], project, targets)
         return lint(args) if args else 1
     try:
         if cmd == 'where' and not args:
             print(root())
             return 0
-        if cmd == 'resolve' and not args:
-            print(resolve_project())
+        if cmd == 'resolve':
+            if args not in ([], ['--registered']):
+                raise Refuse('resolve accepts optional --registered')
+            print(identity.resolve(Path(root()), Path.cwd(), registered=bool(args)))
             return 0
         if cmd == 'list':
             state = None
@@ -866,14 +993,15 @@ def main(argv):
                 raise Refuse('list takes at most one project')
             list_items(args[0] if args else None, state)
             return 0
-        commands = {'new-project': new_project, 'new-task': new_task, 'log': log, 'close': close, 'decide': decide, 'migrate': migrate}
+        commands = {'new-project': new_project, 'opt-out': opt_out, 'new-task': new_task, 'log': log,
+                    'close': close, 'decide': decide, 'migrate': migrate}
         if cmd not in commands:
             raise Refuse(f'unknown command "{cmd}"')
         try:
             commands[cmd](*args)
         except TypeError:
             raise Refuse(f'wrong arguments for {cmd}; see usage')
-    except Refuse as e:
+    except (Refuse, identity.IdentityError) as e:
         print(f'refused: {e}', file=sys.stderr)
         return 1
     return 0
