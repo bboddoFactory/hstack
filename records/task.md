@@ -45,6 +45,8 @@ Only these names at the top of `tasks/<work-name>/`:
 | Name | What |
 |---|---|
 | `task.md` | this file |
+| `workspace.json` | Optional CLI-managed lead provider and conversation identity, verified checkout grants and pending recovery. The owning project UUID and task identify one lead and zero or more attached checkouts. Treat grants as private. |
+| `close.json` | CLI-managed consent, five document findings and recovery for one proposed outcome. Only the state in task.md commits the result. |
 | `log.md` | progress, append only |
 | `layers.md` | only when the work is split into layers |
 | `<kind>/<topic>/` | one folder per question, grouped by kind (research, design, redteam, impl, review, eval): `request.md`, one report per agent (`<agent>.md`; a rerun of the same question adds `<agent>-2.md` and never overwrites), the main's `summary.md`, and `.raw/` for raw agent output (not in git). An eval folder holds the main's `summary.md` and the tools' output in `.raw/`. The main's own work with no delegation may hold only `summary.md` |

@@ -13,6 +13,8 @@ Registering a task creates only its records. Check the current project and task 
 
 In the primary checkout, investigation, design and external records can proceed unbound. Bind on explicit request or when starting in a linked checkout. Before the first repository edit, including experiments or delegated edits, offer a separate worktree when possible. Respect a decision to stay. Confirm ownership before writing. A task has one lead and can attach more checkouts. Each checkout serves at most one open task.
 
+Read this project's open task summaries at lead entry. Compare scope before confirming a spec, shared contracts before design and change targets before implementation. Refresh changed peers and reconsider relevance when local scope changes. Independent edits can continue silently. Flag duplicate effort and consequential uncertainty. Pause only conflicting work. Use records first. Ask before contacting another lead.
+
 ## Shared knowledge
 
 - At definition and when scope changes, check the relevant journey. Record agreed new or changed outcomes, including needs raised in conversation before scheduling. Reuse the same row and any matching open task. A task need not belong to a row. Keep progress in the task.
