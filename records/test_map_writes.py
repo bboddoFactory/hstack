@@ -141,5 +141,32 @@ class SharedWrites(unittest.TestCase):
         for path in ('../other/note.md', 'map/../product.md', 'map/note.md', 'conventions.md'):
             self.call('records', 'read', 'library', path, code=1)
             self.write(path, 'missing', '# Overwrite\n', code=1)
-        self.call('records', 'lint', str(self.project), code=2)
+        lint = self.call('records', 'lint', str(self.project), code=2)
+        self.assertIn('conventions.md: conventions.md must be a regular file without symbolic links', lint.stdout)
         self.assertEqual(sentinel.read_text(), '# Other\n')
+
+    def test_map_links_cannot_escape_or_use_symbolic_evidence(self):
+        self.add_map()
+        outside = self.store / 'external.md'
+        outside.write_text('# Outside\n')
+        (self.project / 'alias.md').symlink_to(outside)
+        path = 'map/overview.md'
+        revision = self.read(path)['revision']
+        for link, reason in (('../../external.md', 'must stay in the project folder'),
+                             ('../alias.md', 'symbolic links are not allowed')):
+            with self.subTest(link=link):
+                draft = OVERVIEW + f'\n[Evidence]({link})\n'
+                self.assertIn(reason, self.write(path, revision, draft, code=1).stderr)
+                self.assertEqual(self.read(path)['revision'], revision)
+
+    def test_shared_document_cannot_remove_a_referenced_heading(self):
+        self.add_map()
+        path = 'story-map.md'
+        self.write(path, self.read(path)['revision'], '# Borrow a book\n')
+        overview = 'map/overview.md'
+        self.write(overview, self.read(overview)['revision'],
+                   OVERVIEW + '\n[Journey](../story-map.md#borrow-a-book)\n')
+        before = self.read(path)
+        refused = self.write(path, before['revision'], '# Return a book\n', code=1)
+        self.assertIn('anchor #borrow-a-book does not exist', refused.stderr)
+        self.assertEqual(self.read(path), before)

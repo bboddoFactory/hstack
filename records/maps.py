@@ -8,7 +8,7 @@ import re
 import stat
 import time
 import uuid
-from contextlib import contextmanager
+from contextlib import ExitStack, contextmanager
 from pathlib import PurePosixPath
 from urllib.parse import unquote, urlsplit
 
@@ -82,12 +82,10 @@ def records_lock(store, *, timeout=5):
 
 @contextmanager
 def directories(fd, parts, *, create=False):
-    if not parts:
+    with ExitStack() as opened:
+        for part in parts:
+            fd = opened.enter_context(directory(part, fd, create))
         yield fd
-        return
-    with directory(parts[0], fd, create) as child:
-        with directories(child, parts[1:], create=create) as target:
-            yield target
 
 
 def snapshot(folder, name):
@@ -158,10 +156,9 @@ def write_record(store, project, path, revision, data, validate):
         current, mode = current_record(project_fd, path)
         if revision != current['revision']:
             raise StaleRevision(current)
-        if path.parts[0] == 'map':
+        issues = [] if path.parts[0] == 'map' else validate(path, draft)
+        if not issues:
             issues = map_issues(project_fd, replacement=(path, draft), creating=mode is None)
-        else:
-            issues = validate(path, draft)
         if issues:
             raise MapError('\n'.join(f'{file}: {message}' for file, message in issues))
         with directories(project_fd, path.parts[:-1], create=True) as folder:
@@ -195,16 +192,18 @@ def map_issues(project, replacement=None, creating=False, required=False):
     pages = {}
     issues = []
     replaced = replacement[0] if replacement else None
+    map_draft = replaced is not None and replaced.parts[0] == 'map'
     try:
         with directory('map', project) as folder:
             map_pages(folder, PurePosixPath('map'), pages, issues, replaced)
     except FileNotFoundError:
-        if not replacement and not required:
+        if not map_draft and not required:
             return issues
     except (MapError, OSError) as exc:
         return [(PurePosixPath('map'), str(exc))]
-    if replacement:
+    if map_draft:
         pages[replaced] = replacement[1]
+    documents = pages if replacement is None or map_draft else {**pages, replaced: replacement[1]}
 
     if OVERVIEW not in pages:
         issues.append((OVERVIEW, 'missing Project Map overview'))
@@ -222,7 +221,7 @@ def map_issues(project, replacement=None, creating=False, required=False):
                 if destination is None:
                     continue
                 target, fragment = destination
-                check_reference(project, pages, target, fragment)
+                check_reference(project, documents, target, fragment)
                 if navigable and target in pages:
                     edges[path].add(target)
             except (MapError, OSError, ValueError) as exc:
@@ -244,6 +243,8 @@ def map_issues(project, replacement=None, creating=False, required=False):
 
 
 def check_map(project, *, required=False):
+    if not required and not os.path.lexists(os.path.join(project, 'map')):
+        return []
     try:
         with directory(project) as fd:
             return map_issues(fd, required=required)
@@ -331,9 +332,9 @@ def link_destination(source, link):
     return PurePosixPath(target), unquote(url.fragment, errors='strict')
 
 
-def check_reference(project, pages, target, fragment):
-    if target in pages:
-        text = pages[target]
+def check_reference(project, documents, target, fragment):
+    if target in documents:
+        text = documents[target]
     else:
         try:
             if not target.parts:  # a link to the project directory itself
