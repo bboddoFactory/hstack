@@ -39,8 +39,8 @@ class NewProject(Cli):
         self.ok('new-project', 'bakery', 'Customers reserve fresh bread.')
         product = self.read('bakery', 'product.md')
         self.assertIn('summary: "Customers reserve fresh bread."', product)
-        for s in ['Goal', 'Users and scenes', 'Principles', 'Not doing', 'Works now', 'Open questions']:
-            self.assertIn(f'## {s}', product)
+        self.assertEqual([line for line in product.splitlines() if line.startswith('## ')],
+                         ['## Purpose', '## Users', '## Value', '## Principles'])
         self.assertEqual(self.read('bakery', 'hstack-version').strip(), VERSION)
         self.lint_clean('bakery')
 

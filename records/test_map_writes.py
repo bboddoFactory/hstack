@@ -125,7 +125,7 @@ class SharedWrites(unittest.TestCase):
         path = 'product.md'
         product = self.read(path)
         self.write(path, product['revision'], 'missing required sections', code=1)
-        self.write(path, product['revision'], product['text'].replace('# Product', '# Library'))
+        self.write(path, product['revision'], product['text'].replace('\n# Product\n', '\n# Library\n'))
         self.call('records', 'lint', str(self.project))
 
     def test_unsafe_paths_and_links_refuse_without_touching_targets(self):

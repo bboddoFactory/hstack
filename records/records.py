@@ -16,6 +16,8 @@ Usage:
   records.py read        <project> <shared Markdown path>
   records.py write       <project> <shared Markdown path> --revision <revision>  (Markdown on stdin)
   records.py migrate     <project> [--dry-run]
+  records.py migrate-product <project> [--dry-run]
+  records.py story-select <project> <outcome> <work-name> "<title>"
   records.py resolve [--registered]
 Records root: run records.py where. resolve prints the current folder's project name.
 bin/hstack is the command in front of these operations.
@@ -29,13 +31,15 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import uuid
 from datetime import datetime
-from pathlib import Path
+from pathlib import Path, PurePosixPath
+from urllib.parse import unquote, urlsplit
 from zoneinfo import ZoneInfo
 
 sys.dont_write_bytecode = True
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-import identity, lifecycle, maps
+import identity, lifecycle, maps, stories
 
 PROBLEMS = []
 
@@ -78,7 +82,7 @@ def check_shared_file(path, check):
         problem(path, str(exc))
 
 
-PRODUCT_SECTIONS = ['Goal', 'Users and scenes', 'Principles', 'Not doing', 'Works now', 'Open questions']
+LEGACY_PRODUCT_SECTIONS = ['Goal', 'Users and scenes', 'Principles', 'Not doing', 'Works now', 'Open questions']
 PRODUCT_MAX = 6000
 WORKS_NOW_LINE = re.compile(r'^- (?!\[\d{4}-\d{2}-\d{2}, (?:ran|read|read code|reasoned|user)\])\S.* — \[[^\]]+\]\(tasks/[^/()]+/task\.md\)$')
 TASK_LINK = re.compile(r'\]\((tasks/[^)]+/task\.md)\)')
@@ -102,16 +106,36 @@ def check_product_text(path, text, report=problem):
     head, body = front_matter(text)
     if head is None or not re.search(r'^summary:\s*\S', head, re.M):
         report(path, 'front matter needs a summary line')
-    found = sections(body)
+    outline = stories.product_outline(body)
+    found = [name for name, _ in outline]
+    legacy = any(name in LEGACY_PRODUCT_SECTIONS and name != 'Principles' for name in found)
+    expected = LEGACY_PRODUCT_SECTIONS if legacy else list(stories.PRODUCT_STRUCTURE)
+    embedded = [name for name in found if name.casefold() in stories.EMBEDDED_STORY] if legacy else []
     for name in found:
-        if name not in PRODUCT_SECTIONS:
+        if name not in expected and name not in embedded:
             report(path, f'section "## {name}" is not in the template')
-    for name in PRODUCT_SECTIONS:
+    for name in expected:
         if name not in found:
             report(path, f'section "## {name}" is missing')
-    known = [n for n in found if n in PRODUCT_SECTIONS]
-    if known != [n for n in PRODUCT_SECTIONS if n in known]:
-        report(path, 'sections are out of order; expected ' + ', '.join(PRODUCT_SECTIONS))
+    known = [name for name in found if name in expected]
+    if known != [name for name in expected if name in known]:
+        report(path, 'sections are out of order; expected ' + ', '.join(expected))
+    if not legacy:
+        for section, subsections in outline:
+            if section in stories.PRODUCT_STRUCTURE and tuple(subsections) != stories.PRODUCT_STRUCTURE[section]:
+                report(path, f'under "## {section}", expected ' + ', '.join(
+                    f'"### {name}"' for name in stories.PRODUCT_STRUCTURE[section]))
+        for link, reference in maps.local_links(body):
+            try:
+                url = urlsplit(link)
+            except ValueError:
+                continue
+            if reference and not (url.scheme or url.netloc) and os.path.normpath(unquote(url.path)) == 'story-map.md':
+                report(path, 'Product cannot link to story-map.md')
+                break
+        return
+    if len(embedded) > 1:
+        report(path, 'legacy Product has more than one embedded Story Map')
     for line in section_text(body, 'Works now').splitlines():
         if line.startswith('- '):
             if not WORKS_NOW_LINE.fullmatch(line):
@@ -188,8 +212,13 @@ def check_conventions_text(path, text, report=problem):
 
 
 def check_story_map_text(path, text, report=problem):
-    if not text.strip():
-        report(path, 'Story Map is empty')
+    try:
+        with maps.directory(Path(path).parent) as folder:
+            _, issues = stories.story_issues(folder, text)
+        for issue in issues:
+            report(path, issue)
+    except (maps.MapError, OSError) as exc:
+        report(path, str(exc))
 
 
 def check_story_map_file(path):
@@ -505,7 +534,7 @@ def check_deleted(project, targets):
 
     if not task_targets:
         return
-    for name in ('product.md', 'history.md'):
+    for name in ('product.md', 'history.md', 'story-map.md'):
         record = project / name
         if record.is_symlink() or not record.is_file():
             continue
@@ -513,7 +542,9 @@ def check_deleted(project, targets):
         if name == 'product.md':
             _, body = front_matter(text)
             text = section_text(body, 'Works now')
-        for link in sorted(set(TASK_LINK.findall(text))):
+        links = ({str(link) for row in stories.story_rows(text)[0] for link in row.links}
+                 if name == 'story-map.md' else set(TASK_LINK.findall(text)))
+        for link in sorted(links):
             task = project / link
             if task_targets & {task, task.parent, task.parent.parent} and not task.exists():
                 problem(record, f'links {link}, which does not exist')
@@ -582,24 +613,8 @@ class Refuse(Exception):
 
 
 NAME = re.compile(r'[a-z0-9]+(-[a-z0-9]+)*')
-PRODUCT_TEMPLATE = """---
-{summary_line}
----
-
-# {title}
-
-## Goal{goal}
-
-## Users and scenes
-
-## Principles
-
-## Not doing
-
-## Works now
-
-## Open questions
-"""
+def product_template(summary_line, title, goal=''):
+    return f'---\n{summary_line}\n---\n\n# {title}' + stories.product_template({'Goal': goal})
 
 
 def root():
@@ -761,8 +776,7 @@ def write_project_files(path, summary):
     plugin = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '.claude-plugin', 'plugin.json')
     with open(plugin, encoding='utf-8') as metadata:
         version = json.load(metadata)['version']
-    product = PRODUCT_TEMPLATE.format(
-        summary_line=f'summary: {json.dumps(summary, ensure_ascii=False)}', title='Product', goal='')
+    product = product_template(summary_line=f'summary: {json.dumps(summary, ensure_ascii=False)}', title='Product')
     for name, content in [('hstack-version', version + '\n'), ('product.md', product)]:
         target = path / name
         if not os.path.lexists(target):
@@ -801,15 +815,87 @@ def opt_out(project):
 
 
 def new_task(project, work, title):
-    title = one_line(title)
-    folder = os.path.join(project_dir(project), 'tasks', kebab(work))
-    if os.path.exists(folder):
-        raise Refuse(f'work item "{work}" already exists in "{project}"')
-    os.makedirs(folder)
-    open(os.path.join(folder, 'task.md'), 'w', encoding='utf-8').write(
-        f'---\nstate: todo\n---\n\n# {title}\n\n## Why\n\n## Spec\n')
-    append(os.path.join(folder, 'log.md'), f'- [{now()}] created')
-    print(f'created {folder}')
+    project, work, title = shared_record_project(project), kebab(work), one_line(title)
+    path = project_dir(project)
+    with maps.records_lock(root()) as store, maps.directory(project, store) as folder:
+        pending = stories.pending_selection(folder)
+        if pending and pending['work'] == work:
+            raise Refuse('task name is reserved by a pending Story Map selection; repeat story select')
+        if stories.occupied(folder, work):
+            raise Refuse(f'work item "{work}" already exists in "{project}"')
+        create_task(folder, work, title)
+    print(f'created {os.path.join(path, "tasks", work)}')
+
+
+def create_task(project, work, title):
+    """Publish task.md and log.md together while the records lock is held."""
+    with maps.directory('tasks', project, create=True) as tasks:
+        stage = f'.task-{uuid.uuid4().hex}'
+        os.mkdir(stage, dir_fd=tasks)
+        try:
+            with maps.directory(stage, tasks) as folder:
+                task = f'---\nstate: todo\n---\n\n# {title}\n\n## Why\n\n## Spec\n'
+                maps.atomic_write(folder, 'task.md', task.encode(), None)
+                maps.atomic_write(folder, 'log.md', f'- [{now()}] created\n'.encode(), None)
+                os.rename(stage, work, src_dir_fd=tasks, dst_dir_fd=tasks)
+        finally:
+            try:
+                with maps.directory(stage, tasks) as folder:
+                    for name in os.listdir(folder):
+                        os.unlink(name, dir_fd=folder)
+                os.rmdir(stage, dir_fd=tasks)
+            except FileNotFoundError:
+                pass
+
+
+def story_select(project, outcome, work, title):
+    project, work = shared_record_project(project), kebab(work)
+    outcome, title = one_line(outcome), one_line(title)
+    if any(value.splitlines() != [value] or '\x00' in value for value in (outcome, title)):
+        raise Refuse('outcome and title must each be one non-empty line')
+    with maps.records_lock(root()) as store, maps.directory(project, store) as folder:
+        print(json.dumps(stories.select(folder, outcome, work, title, create_task), ensure_ascii=False))
+
+
+def migrate_product(project, *options):
+    if options not in ((), ('--dry-run',)):
+        raise Refuse('migrate-product takes one project and optional --dry-run')
+    project = shared_record_project(project)
+    product_path = PurePosixPath('product.md')
+    with maps.records_lock(root()) as store, maps.directory(project, store) as folder:
+        product, product_mode = maps.current_record(folder, product_path)
+        if product_mode is None:
+            raise Refuse('product.md does not exist')
+        text = product['text']
+        current_outline = [(name, list(subsections)) for name, subsections in stories.PRODUCT_STRUCTURE.items()]
+        if stories.product_outline(text) == current_outline:
+            updated, draft, findings = text, None, []
+            story, story_mode = {'text': None}, None
+        else:
+            story, story_mode = maps.current_record(folder, stories.STORY)
+            updated, draft, findings = stories.old_product_plan(text, story['text'])
+        issues = []
+        check_product_text(product_path, updated.replace('\r\n', '\n'), lambda _, message: issues.append(message))
+        if draft is not None:
+            _, story_issues = stories.story_issues(folder, draft)
+            issues.extend(story_issues)
+        if issues:
+            raise Refuse('; '.join(issues))
+        result = {'status': 'already-current', 'findings': findings}
+        if updated != text:
+            result['status'] = 'would-migrate' if options else 'migrated'
+        if any(finding['status'] == 'needs-review' for finding in findings):
+            result['status'] = 'needs-review'
+        elif updated != text and not options:
+            if draft is not None and draft != story['text']:
+                maps.atomic_write(folder, stories.STORY.name, draft.encode(), story_mode)
+            if draft is not None and maps.current_record(folder, stories.STORY)[0]['text'] != draft:
+                raise Refuse('standalone Story Map changed during migration; review both records')
+            if maps.current_record(folder, product_path)[0]['revision'] != product['revision']:
+                raise Refuse('Product changed during migration; review both records')
+            maps.atomic_write(folder, product_path.name, updated.encode(), product_mode)
+        print(json.dumps(result, ensure_ascii=False))
+    return 1 if result['status'] == 'needs-review' and not options else 0
 
 
 def log(project, work, text):
@@ -990,7 +1076,7 @@ def migrate(project, *options):
             title = re.search(r'^# (.+)$', body, re.M)
             summary_line = summary.group(0) if summary else 'summary: "Product description has yet to be rewritten."'
             archive_project_record(product)
-            product.write_text(PRODUCT_TEMPLATE.format(
+            product.write_text(product_template(
                 summary_line=summary_line,
                 title=title.group(1) if title else project,
                 goal='\n\nSee [old product](files/old-product.md). '
@@ -1145,11 +1231,12 @@ def main(argv):
             list_items(args[0] if args else None, state)
             return 0
         commands = {'opt-out': opt_out, 'new-project': new_project, 'new-task': new_task, 'log': log, 'close': close,
-                    'decide': decide, 'migrate': migrate, 'read': read_record, 'write': write_record}
+                    'decide': decide, 'migrate': migrate, 'read': read_record, 'write': write_record,
+                    'story-select': story_select, 'migrate-product': migrate_product}
         if cmd not in commands:
             raise Refuse(f'unknown command "{cmd}"')
         try:
-            commands[cmd](*args)
+            return commands[cmd](*args) or 0
         except TypeError:
             raise Refuse(f'wrong arguments for {cmd}; see usage')
     except maps.StaleRevision as e:
@@ -1160,7 +1247,7 @@ def main(argv):
         print(f'refused: {e}', file=sys.stderr)
         return 1
     except OSError as e:
-        if cmd not in ('read', 'write'):
+        if cmd not in ('read', 'write', 'story-select', 'migrate-product'):
             raise
         print(f'refused: {e}', file=sys.stderr)
         return 1
