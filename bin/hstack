@@ -70,6 +70,10 @@ def main(argv):
     command, fewest, most, _, _ = COMMANDS[group][action]
     if len(args) < fewest or (most is not None and len(args) > most):
         return refuse(f'wrong arguments for {group} {action}', group, action)
+    if command == 'resolve' and args not in ([], ['--registered']):
+        return refuse('wrong arguments for project resolve', group, action)
+    if command == 'new-project' and len(args) == 3 and args[-1] != '--here':
+        return refuse('wrong arguments for project register', group, action)
     try:
         return records.main([command, *args])
     except Exception as e:

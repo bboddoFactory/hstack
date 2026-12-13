@@ -43,6 +43,19 @@ class StopHook(unittest.TestCase):
             f.write('broken')
         self.assertIn('bakery', self.hook()['reason'])
 
+    def test_same_name_bound_folders_keep_stop_checks_separate(self):
+        second = os.path.join(self.state, 'second', 'bakery')
+        os.makedirs(second)
+        for cwd, key in [(self.cwd, 'bakery'), (second, 'other')]:
+            subprocess.run([sys.executable, CLI, 'new-project', key, 'x', '--here'],
+                           cwd=cwd, env=self.env, check=True, capture_output=True)
+        other_product = os.path.join(self.root, 'other', 'product.md')
+        with open(other_product, 'w') as f:
+            f.write('broken')
+        self.assertIsNone(self.hook())
+        self.cwd = second
+        self.assertIn(other_product, self.hook()['reason'])
+
     def test_mixed_changes_without_payload_cwd(self):
         other = os.path.join(self.root, 'other')
         os.mkdir(other)
@@ -157,6 +170,12 @@ class StopHook(unittest.TestCase):
         self.assertIn('task.md: missing', self.hook()['reason'])
         os.rename(saved, task)
         self.assertIsNone(self.hook())
+
+    def test_first_check_detects_deleted_project_record(self):
+        product = self.path('product.md')
+        os.unlink(product)
+        self.assertIn(product + ': missing', self.hook(sid='fresh')['reason'])
+        self.assertIn(product + ': missing', self.hook(sid='fresh')['reason'])
 
     def test_bad_input_does_not_crash(self):
         r = subprocess.run([sys.executable, HOOK], input='not json', capture_output=True, text=True, env=self.env)

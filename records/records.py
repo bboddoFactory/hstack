@@ -479,7 +479,8 @@ def check_deleted(project, targets):
         elif parts == (identity.METADATA,) and not path.exists():
             problem(path, 'project identity was removed')
         elif parts == ('interaction', 'README.md') and not path.exists():
-            if any(interaction_entries(path.parent)):
+            folder = path.parent
+            if folder.is_dir() and not folder.is_symlink() and any(interaction_entries(folder)):
                 problem(path, 'missing interaction index')
         elif parts == ('tasks',) or len(parts) == 2 and parts[0] == 'tasks':
             task_targets.add(path)
@@ -500,7 +501,7 @@ def check_deleted(project, targets):
             text = section_text(body, 'Works now')
         for link in sorted(set(TASK_LINK.findall(text))):
             task = project / link
-            if not task.exists() and (task_targets & {task, task.parent, task.parent.parent}):
+            if task_targets & {task, task.parent, task.parent.parent} and not task.exists():
                 problem(record, f'links {link}, which does not exist')
 
 
@@ -537,7 +538,7 @@ def lint(targets, deleted_project=None, deleted_targets=()):
                 question_folders.add(top)
             elif top.name not in TASK_FOLDER_NAMES and not top.name.startswith('.'):
                 problem(str(top), WORK_TOP_PROBLEM)
-        elif work is not None and path.name not in TASK_FOLDER_NAMES:
+        elif work is not None and (path.name not in FILE_CHECKS or path.name == identity.METADATA):
             problem(target, WORK_TOP_PROBLEM)
         elif path.name in FILE_CHECKS:
             FILE_CHECKS[path.name](target)
@@ -752,6 +753,8 @@ def write_project_files(path, summary):
         target = path / name
         if not os.path.lexists(target):
             identity.write_text(target, content)
+        elif target.is_symlink() or not target.is_file():
+            raise Refuse(f'{name} must be a regular file')
 
 
 def opt_out(project):
@@ -767,8 +770,7 @@ def opt_out(project):
         if previous:
             identity.require_unique(projects | {project: previous}, project)
         if data.get('bindings'):
-            if not any(identity.local_match(projects, item) == project
-                       for item in identity.locations(cwd, repository)):
+            if identity.confirmed_owner(projects, cwd, repository) != project:
                 raise Refuse(f'confirm the current folder for "{project}" with project register --here')
         else:
             identity.bind(data, project, projects, cwd, repository, location)

@@ -15,7 +15,6 @@ from urllib.parse import urlsplit
 
 METADATA = 'project.json'
 REMOTE = re.compile(r'[a-z0-9.-]+(?::[0-9]+)?/[A-Za-z0-9_./~-]+')
-REGULAR_KEYS = {'id', 'bindings', 'onboarding', 'onboarding_only'}
 
 
 class IdentityError(Exception):
@@ -48,7 +47,8 @@ class Location:
             # Python's stat does not expose Linux birth time. GNU stat uses statx when available.
             try:
                 result = subprocess.run(['stat', '-c', '%w', '--', str(self.path)],
-                                        capture_output=True, text=True, env={**os.environ, 'TZ': 'UTC'})
+                                        capture_output=True, text=True,
+                                        env={**os.environ, 'LC_ALL': 'C', 'TZ': 'UTC'})
             except FileNotFoundError:
                 return None
             if result.returncode == 0 and result.stdout.strip() not in ('', '-'):
@@ -63,7 +63,7 @@ class Location:
         if (self.kind, self.device, self.inode) != (binding['kind'], binding['device'], binding['inode']):
             return False
         birth = self.birth()
-        if birth is not None and binding['birth'] is not None:
+        if birth is not None or binding['birth'] is not None:
             return birth == binding['birth']
         return str(self.path) == binding['path']
 
@@ -160,6 +160,8 @@ def git_location(cwd):
 
 
 def remote_hint(value):
+    if any(char.isspace() for char in value):
+        return None
     if '://' in value:
         try:
             url = urlsplit(value)
@@ -175,6 +177,8 @@ def remote_hint(value):
         if not match:
             return None
         host, path = match.groups()
+        if len(host) == 1 and path.startswith('/'):  # An absolute Windows path.
+            return None
     hint = f"{host.lower()}/{path.strip('/').removesuffix('.git')}"
     return hint if REMOTE.fullmatch(hint) and not {'.', '..'}.intersection(hint.split('/')) else None
 
@@ -232,14 +236,20 @@ def locations(cwd, repository):
             yield Location.at('folder', path)
 
 
+def confirmed_owner(projects, cwd, repository):
+    if any(data.get('bindings') for data in projects.values()):
+        for location in locations(cwd, repository):
+            if owner := local_match(projects, location):
+                return owner
+    return None
+
+
 def resolve(root, cwd, registered=False):
     cwd = cwd.resolve(strict=True)
     repository = git_location(cwd)
     projects = identities(root)
-    if any(data.get('bindings') for data in projects.values()):
-        for location in locations(cwd, repository):
-            if key := local_match(projects, location):
-                return key
+    if key := confirmed_owner(projects, cwd, repository):
+        return key
     if repository is not None and any(data.get('remotes') for data in projects.values()):
         hints = remote_hints(cwd)
         candidates = sorted(key for key, data in projects.items() if hints.intersection(data.get('remotes', [])))
@@ -286,8 +296,13 @@ def bind(data, key, projects, cwd, repository, location):
         existing = (local_match(projects, location),)
     if any(owner not in (None, key) for owner in existing):
         raise IdentityError('the current folder already belongs to another project')
-    prior = data.get('bindings', [])
-    data['bindings'] = [binding for binding in prior if not location.matches(binding)] + [location.binding()]
+    bindings = data.setdefault('bindings', [])
+    for index, binding in enumerate(bindings):
+        if location.matches(binding):
+            bindings[index] = location.binding()
+            break
+    else:
+        bindings.append(location.binding())
     if repository is not None:
         data['remotes'] = sorted(set(data.get('remotes', [])) | remote_hints(cwd))
 
