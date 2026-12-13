@@ -7,6 +7,13 @@ Work items exist for the log: when who did what and why stays findable. Records 
 - A small fix in a work item has a one-line spec saying what changes and why it counts as small. It counts as small when what to change and how is already settled, the impact stays in that part (it touches no new behavior, processing rule, design decision, stored data, or format exchanged with the outside), and the result can be checked directly and undone easily. Do not judge smallness by line or file count alone. The main makes a small fix itself, without layer, and checks the result directly; if it turns out not to be small, it stops and says so, and the work goes by work-frame's table like any other.
 - A fact needed while working goes into the work item already open.
 
+## Shared knowledge
+
+- At definition and when scope changes, check the relevant journey. Record agreed new or changed outcomes, including needs raised in conversation before scheduling. Reuse the same row and any matching open task. A task need not belong to a row. Keep progress in the task.
+- For structural questions start at the Project Map overview and follow relevant links. Record discoveries about existing behavior and evidence gaps. Keep branch changes in task records until the merged result has been checked.
+- After merging, verify the resulting baseline and update affected Project Map pages. After deployment, check availability for the intended users before changing Story Map marks. Reconcile earlier manual changes discovered during related work, including after task closure. Leave accurate pages alone.
+- For shared Markdown use the CLI to read a revision and write against it. If another edit wins, reread and reconcile the content. Ask about conflicting meaning. Never force an old draft over a new one.
+
 ## Keeping records
 
 `<hstack-root>` is the hstack plugin folder, printed at session start as `hstack root:`. This section holds when records are read and written; each file's shape is in its definition, `<hstack-root>/records/<kind>.md`.

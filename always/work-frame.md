@@ -63,6 +63,10 @@ Before using one, say in one line which and why.
 | A problem in hstack itself turns up while working | report-issue |
 | Only when the user calls it | understand, brief, herdr, migrate, red-team |
 
+## Finding project knowledge
+
+Product holds the lasting direction. Story Map links user activities to outcomes and availability. Project Map starts at `map/overview.md` and leads to evidence about how things work. Read just the parts needed. A feature spanning the user journey and existing structure may need both maps. Task records hold progress. See always/5-records.md for when to update them.
+
 ## Two sides of work a person uses
 
 Work whose result a person sees, reads, runs or receives has two sides:
