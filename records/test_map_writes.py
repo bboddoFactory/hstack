@@ -1,0 +1,145 @@
+"""Shared record behavior in isolated stores through the hstack CLI."""
+
+from concurrent.futures import ThreadPoolExecutor
+import json
+import os
+from pathlib import Path
+import subprocess
+import tempfile
+import unittest
+
+
+CLI = Path(__file__).resolve().parents[1] / 'bin/hstack'
+OVERVIEW = """# Library
+## Overview
+The library lends books.
+## Structure and Relationships
+The desk and the return slot update the same catalogue.
+## Navigation
+[Desk](desk.md) and [Returns](returns.md).
+## Coverage
+Loan and return flow verified. Holds are unexamined.
+"""
+
+
+class SharedWrites(unittest.TestCase):
+    def setUp(self):
+        temp = tempfile.TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        self.store = Path(temp.name) / 'store'
+        self.project = self.store / 'library'
+        self.call('project', 'register', 'library', 'Borrow books.')
+
+    def call(self, *args, body=None, code=0):
+        result = subprocess.run([str(CLI), *args], input=body, capture_output=True, text=True,
+                                env={**os.environ, 'HSTACK_RECORDS': str(self.store)}, timeout=10)
+        if code is not None:
+            self.assertEqual(result.returncode, code, result.stdout + result.stderr)
+        return result
+
+    def read(self, path):
+        return json.loads(self.call('records', 'read', 'library', path).stdout)
+
+    def write(self, path, revision, body, code=0):
+        return self.call('records', 'write', 'library', path, '--revision', revision, body=body, code=code)
+
+    def race(self, *drafts):
+        with ThreadPoolExecutor(len(drafts)) as pool:
+            futures = [pool.submit(self.write, *draft, code=None) for draft in drafts]
+            return [future.result() for future in futures]
+
+    def add_map(self, topic=''):
+        folder = self.project / 'map'
+        folder.mkdir()
+        (folder / 'overview.md').write_text(OVERVIEW)
+        for name in ('desk', 'returns'):
+            (folder / f'{name}.md').write_text(f'# {name}\n{topic}')
+
+    def test_conflicting_updates_and_disjoint_updates(self):
+        self.add_map()
+        desk = 'map/desk.md'
+        returns = 'map/returns.md'
+        revision = self.read(desk)['revision']
+        drafts = [(desk, revision, body) for body in ('# Desk A\n', '# Desk B\n')]
+        results = self.race(*drafts)
+        self.assertCountEqual([result.returncode for result in results], [0, 1])
+        loser = next(result for result in results if result.returncode == 1)
+        winner = next(draft[2] for draft, result in zip(drafts, results) if result.returncode == 0)
+        self.assertEqual(json.loads(loser.stdout), self.read(desk))
+        self.assertEqual((self.project / desk).read_text(), winner)
+
+        updates = [(desk, self.read(desk)['revision'], '# Desk checked\n'),
+                   (returns, self.read(returns)['revision'], '# Returns checked\n')]
+        self.assertEqual([result.returncode for result in self.race(*updates)], [0, 0])
+        for path, _, body in updates:
+            self.assertEqual((self.project / path).read_text(), body)
+
+    def test_current_graph_is_checked_across_writes_to_different_pages(self):
+        self.add_map('[Stock](stock.md)\n')
+        (self.project / 'map/stock.md').write_text('# Stock\n')
+        drafts = [(path, self.read(path)['revision'], '# The catalogue was updated\n')
+                  for path in ('map/desk.md', 'map/returns.md')]
+        results = self.race(*drafts)
+        self.assertCountEqual([result.returncode for result in results], [0, 1])
+        loser = next(result for result in results if result.returncode == 1)
+        self.assertIn('map/stock.md: unreachable', loser.stderr)
+        self.call('records', 'lint', str(self.project))
+
+    def test_create_overview_and_publish_a_nested_detail(self):
+        overview = OVERVIEW.replace('[Desk](desk.md) and [Returns](returns.md).',
+                                    '[Product](../product.md#goal).')
+        path = 'map/overview.md'
+        self.call('records', 'lint', str(self.project))
+        self.assertEqual(self.read(path), {'text': None, 'revision': 'missing'})
+        self.write(path, self.read(path)['revision'], overview)
+
+        detail = 'map/topics/catalogue.md'
+        body = '# Catalogue\nSee [product](../../product.md).\n'
+        self.write(detail, self.read(detail)['revision'], body)
+        orphan = self.call('records', 'lint', str(self.project / detail), code=2)
+        self.assertIn('map/topics/catalogue.md: unreachable', orphan.stdout)
+        updated = overview.replace('[Product](../product.md#goal).',
+                                   '[Catalogue][catalogue].\n\n[catalogue]: topics/catalogue.md#catalogue')
+        self.write(path, self.read(path)['revision'], updated)
+        self.call('records', 'lint', str(self.project / 'map'))
+
+        revision = self.read(path)['revision']
+        missing = self.write(path, revision, updated.replace('#catalogue', '#missing'), code=1)
+        self.assertIn('anchor #missing does not exist', missing.stderr)
+        self.assertEqual(self.read(path)['text'], updated)
+
+    def test_shared_documents_keep_exact_bytes_and_create_without_overwriting(self):
+        path = 'story-map.md'
+        revision = self.read(path)['revision']
+        drafts = [(path, revision, body) for body in ('# Journeys A\n', '# Journeys B\n')]
+        results = self.race(*drafts)
+        self.assertCountEqual([result.returncode for result in results], [0, 1])
+        winner = next(draft[2] for draft, result in zip(drafts, results) if result.returncode == 0)
+        self.assertEqual((self.project / path).read_text(), winner)
+
+        path = 'conventions.md'
+        body = '# Conventions: library\r\n'
+        self.write(path, self.read(path)['revision'], body)
+        self.assertEqual((self.project / path).read_bytes(), body.encode())
+        self.assertEqual(self.read(path)['text'], body)
+        path = 'product.md'
+        product = self.read(path)
+        self.write(path, product['revision'], 'missing required sections', code=1)
+        self.write(path, product['revision'], product['text'].replace('# Product', '# Library'))
+        self.call('records', 'lint', str(self.project))
+
+    def test_unsafe_paths_and_links_refuse_without_touching_targets(self):
+        outside = self.store / 'other'
+        outside.mkdir()
+        sentinel = outside / 'note.md'
+        sentinel.write_text('# Other\n')
+        (self.store / 'alias').symlink_to(self.project, target_is_directory=True)
+        (self.project / 'conventions.md').symlink_to(sentinel)
+        (self.project / 'map').symlink_to(outside, target_is_directory=True)
+
+        self.call('records', 'read', 'alias', 'product.md', code=1)
+        for path in ('../other/note.md', 'map/../product.md', 'map/note.md', 'conventions.md'):
+            self.call('records', 'read', 'library', path, code=1)
+            self.write(path, 'missing', '# Overwrite\n', code=1)
+        self.call('records', 'lint', str(self.project), code=2)
+        self.assertEqual(sentinel.read_text(), '# Other\n')

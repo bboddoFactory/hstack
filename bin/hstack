@@ -24,10 +24,14 @@ COMMANDS = {
     'records': {
         'where': ('where', 0, 0, '', 'Print the records root.'),
         'lint': ('lint', 1, None, '<project folder or record file> [...]', 'Print one line per problem; exit 2 if there is any.'),
+        'read': ('read', 2, 2, '<project> <shared Markdown path>',
+                 'Print JSON with text and revision. A missing file has revision "missing".'),
+        'write': ('write', 4, 4, '<project> <shared Markdown path> --revision <revision>',
+                  'Save Markdown from stdin and print its revision. A stale save returns the current record.'),
         'migrate': ('migrate', 1, 2, '<project> [--dry-run]', 'Move one project from the old records layout.'),
     },
 }
-READ_ONLY = {'resolve', 'list', 'where', 'lint'}
+READ_ONLY = {'resolve', 'list', 'where', 'lint', 'read'}
 
 
 def usage(group=None, action=None):
