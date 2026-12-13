@@ -1,6 +1,7 @@
 """bin/hstack in front of records.py: the same result through both, help that never acts, the project name, failures.
 The old commands' own rules are in test_records_cli.py, test_lint_records.py, test_records_root.py, test_records_migrate.py.
 Run: python3 -m unittest records/test_hstack_cli.py"""
+import json
 import os
 from pathlib import Path
 import re
@@ -8,6 +9,11 @@ import subprocess
 import sys
 import tempfile
 import unittest
+
+if __package__:
+    from .test_close import FINDINGS
+else:
+    from test_close import FINDINGS
 
 REPO = Path(__file__).resolve().parents[1]
 OLD = [sys.executable, str(REPO / 'records' / 'records.py')]
@@ -30,7 +36,8 @@ class Temp(unittest.TestCase):
         return self.call([*NEW, *args], **kwargs)
 
     def tree(self, folder):
-        return {str(p.relative_to(folder)): re.sub(r'\d{4}-\d{2}-\d{2} \d{2}:\d{2}', '<time>', p.read_text())
+        generated = r'\d{4}-\d{2}-\d{2} \d{2}:\d{2}|[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}|[0-9a-f]{64}'
+        return {str(p.relative_to(folder)): re.sub(generated, '<generated>', p.read_text())
                 for p in sorted(folder.rglob('*')) if p.is_file() and '.git' not in p.relative_to(folder).parts}
 
 
@@ -66,7 +73,13 @@ class SameAsRecordsPy(Temp):
             with self.subTest(new=new, args=args):
                 results = []
                 for base, command, root in ((OLD, old, old_root), (NEW, new, self.root)):
-                    r = self.call([*base, *command, *(str(root / 'bakery') if a is lint_target else a for a in args)], root)
+                    words = [*base, *command, *(str(root / 'bakery') if a is lint_target else a for a in args)]
+                    if old == ['close'] and code == 0:
+                        preview = self.call([*words, '--preview', '--findings', FINDINGS], root)
+                        self.assertEqual(preview.returncode, 0, preview.stderr)
+                        token = json.loads(preview.stdout)['confirmation']
+                        words.extend(('--confirm', token, '--findings', FINDINGS))
+                    r = self.call(words, root)
                     results.append((r.returncode, r.stdout.replace(str(root), '<root>'), r.stderr.replace(str(root), '<root>')))
                 self.assertEqual(results[0], results[1])
                 self.assertEqual(results[1][0], code, results[1])
@@ -151,10 +164,11 @@ class Failure(Temp):
         r = self.hstack('task', 'list')
         self.assertEqual(r.returncode, 1)
         self.assertRegex(r.stderr, r'^hstack task list failed: UnicodeDecodeError at records\.py:\d+\n$')
-        r = self.hstack('task', 'close', 'bakery', 'reserve', 'done', 'x')
+        r = self.hstack('task', 'close', 'bakery', 'reserve', 'done', 'x',
+                        '--confirm', '0' * 64, '--findings', FINDINGS)
         self.assertEqual(r.returncode, 1)
         self.assertNotIn('private words', r.stderr)
-        self.assertIn('Check them before running it again', r.stderr)
+        self.assertIn('task.md must be UTF-8 Markdown', r.stderr)
 
     def test_a_path_that_cannot_be_written_is_named(self):
         blocked = self.tmp / 'file'

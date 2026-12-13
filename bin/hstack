@@ -20,7 +20,8 @@ COMMANDS = {
         'create': ('new-task', 3, 3, '<project> <work-name> "<title>"', 'Create a work item. Starts nothing.'),
         'list': ('list', 0, 3, '[<project>] [--state todo|doing|done|cancelled]', 'List work items with state and title.'),
         'log': ('log', 3, 3, '<project> <work-name> "<text>"', 'Add a timestamped line to log.md.'),
-        'close': ('close', 4, 4, '<project> <work-name> done|cancelled "<result>"', 'Close a work item and add it to history.md.'),
+        'close': ('close', 4, 8, '<project> <work-name> done|cancelled "<result>" ' + records.closure.CLOSE_INPUT,
+                  records.closure.FINDINGS_HELP),
     },
     'records': {
         'where': ('where', 0, 0, '', 'Print the records root.'),

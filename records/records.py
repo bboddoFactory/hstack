@@ -6,7 +6,7 @@ Usage:
   records.py opt-out     <project>
   records.py new-task    <project> <work-name> "<title>"
   records.py log         <project> <work-name> "<text>"
-  records.py close       <project> <work-name> done|cancelled "<result>"
+  records.py close       <project> <work-name> done|cancelled "<result>" (--preview | --confirm <confirmation>) --findings <JSON>
   records.py decide      <project> "<decision>"
   records.py list        [<project>] [--state todo|doing|done|cancelled]
   records.py lint        <project folder or record file> [...]
@@ -32,7 +32,7 @@ from zoneinfo import ZoneInfo
 
 sys.dont_write_bytecode = True
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-import identity, maps
+import closure, identity, maps
 
 PROBLEMS = []
 
@@ -203,7 +203,7 @@ TASK_SECTIONS = ['Why', 'Spec', 'Candidate means', 'Decided', 'Results and open'
 TASK_STATES = ('todo', 'doing', 'done', 'cancelled')
 TASK_MAX = 10000
 DATE_IN_HEADING = re.compile(r'\d{4}-\d{2}-\d{2}|\b\d{2}-\d{2}\b')
-TASK_FOLDER_NAMES = {'task.md', 'log.md', 'layers.md', 'pages', 'files'}
+TASK_FOLDER_NAMES = {'task.md', 'log.md', 'layers.md', 'pages', 'files', closure.FILENAME}
 WORK_TOP_PROBLEM = 'not an allowed name at the top of a work item; put it in files/ (or pages/ for browser pages)'
 # breaktest: folders written before the red team got its name; kept readable until each project migrates.
 QUESTION_KINDS = {'research', 'design', 'redteam', 'breaktest', 'impl', 'review', 'eval'}
@@ -233,10 +233,8 @@ def check_task_file(path):
     text = open(path, encoding='utf-8').read()
     if len(text) > TASK_MAX:
         problem(path, f'{len(text)} characters, over {TASK_MAX}; move reports to their own files')
-    head, body = front_matter(text)
-    state = re.search(r'^state:\s*(\S+)\s*$', head or '', re.M)
-    if not state or state.group(1) not in TASK_STATES:
-        problem(path, 'front matter needs "state: todo | doing | done | cancelled"')
+    _, body = front_matter(text)
+    check_close_file(path, text)
     if not re.match(r'\s*# \S', body):
         problem(path, 'needs a title line "# <name>" right after the front matter')
     found = sections(body)
@@ -248,6 +246,15 @@ def check_task_file(path):
     known = [n for n in found if n in TASK_SECTIONS]
     if known != [n for n in TASK_SECTIONS if n in known]:
         problem(path, 'sections are out of order; expected ' + ', '.join(TASK_SECTIONS))
+
+
+def check_close_file(path, task_text=None):
+    path = Path(path).absolute()
+    try:
+        header = None if task_text is None else closure.task_header(task_text)
+        closure.lint_pair(path, header)
+    except (closure.CloseError, identity.IdentityError, maps.MapError, OSError) as exc:
+        problem(path, str(exc))
 
 
 LOG_LINE = re.compile(r'- \[\d{4}-\d{2}-\d{2} \d{2}:\d{2}\] \S.*')
@@ -457,7 +464,7 @@ def check_identity_file(path):
 FILE_CHECKS = {'product.md': check_product_file, 'hstack-version': check_hstack_version_file,
                'history.md': check_history_file, 'conventions.md': check_conventions_file,
                'story-map.md': check_story_map_file, 'task.md': check_task_file, 'log.md': check_work_log,
-               'layers.md': check_layers, identity.METADATA: check_identity_file}
+               'layers.md': check_layers, identity.METADATA: check_identity_file, closure.FILENAME: check_close_file}
 CHECKS = [check_project_top, check_product, check_hstack_version, check_history, check_conventions,
           check_story_map, check_interaction, check_tasks]
 
@@ -483,6 +490,9 @@ def check_deleted(project, targets):
                 problem(path, 'missing interaction index')
         elif parts == ('tasks',) or len(parts) == 2 and parts[0] == 'tasks':
             task_targets.add(path)
+        elif len(parts) == 3 and parts[0] == 'tasks' and path.name == closure.FILENAME and not path.exists():
+            if (path.parent / 'task.md').is_file():
+                check_close_file(path)
         elif len(parts) == 3 and parts[0] == 'tasks' and path.name == 'task.md' and not path.exists():
             if path.parent.is_dir():
                 problem(path, 'missing (every work item folder has one)')
@@ -791,34 +801,25 @@ def new_task(project, work, title):
         raise Refuse(f'work item "{work}" already exists in "{project}"')
     os.makedirs(folder)
     open(os.path.join(folder, 'task.md'), 'w', encoding='utf-8').write(
-        f'---\nstate: todo\n---\n\n# {title}\n\n## Why\n\n## Spec\n')
+        f'---\nstate: todo\n{closure.REVIEW_REQUIRED}\n---\n\n# {title}\n\n## Why\n\n## Spec\n')
     append(os.path.join(folder, 'log.md'), f'- [{now()}] created')
     print(f'created {folder}')
 
 
 def log(project, work, text):
-    append(os.path.join(task_dir(project, work), 'log.md'), f'- [{now()}] {one_line(text)}')
+    with maps.records_lock(root()):
+        append(os.path.join(task_dir(project, work), 'log.md'), f'- [{now()}] {one_line(text)}')
 
 
-def close(project, work, outcome, result):
-    if outcome not in ('done', 'cancelled'):
-        raise Refuse('outcome must be done or cancelled')
-    result = one_line(result)
-    folder = task_dir(project, work)
-    path = os.path.join(folder, 'task.md')
-    text = open(path, encoding='utf-8').read()
-    m = re.search(r'^state: (todo|doing)$', text, re.M)
-    if not m:
-        raise Refuse(f'work item "{work}" is already closed or has no open state')
-    open(path, 'w', encoding='utf-8').write(text[:m.start()] + f'state: {outcome}' + text[m.end():])
-    stamp = now()
-    append(os.path.join(project_dir(project), 'history.md'),
-           f'- [{stamp}] {outcome}: {work} \u2014 {result} [task](tasks/{work}/task.md)')
-    append(os.path.join(folder, 'log.md'), f'- [{stamp}] {outcome}: {result}')
+def close(project, work, outcome, result, *options):
+    preview = closure.close(root(), project, work, outcome, result, options, now)
+    if preview is not None:
+        print(json.dumps(preview))
 
 
 def decide(project, decision):
-    append(os.path.join(project_dir(project), 'history.md'), f'- [{now()}] decision: {one_line(decision)}')
+    with maps.records_lock(root()):
+        append(os.path.join(project_dir(project), 'history.md'), f'- [{now()}] decision: {one_line(decision)}')
 
 
 def list_items(project=None, state=None):
@@ -833,9 +834,11 @@ def list_items(project=None, state=None):
             if not os.path.isfile(task):
                 continue
             text = open(task, encoding='utf-8').read()
-            s = re.search(r'^state:\s*(\S+)', text, re.M)
             t = re.search(r'^# (.+)$', text, re.M)
-            s = s.group(1) if s else '?'
+            try:
+                s = closure.task_header(text).state
+            except closure.CloseError:
+                s = '?'
             if state is None or s == state:
                 print(f'{proj}/{work}\t{s}\t{t.group(1) if t else ""}')
 
@@ -1095,7 +1098,7 @@ def main(argv):
         print(json.dumps(e.current))
         print(f'refused: {e}', file=sys.stderr)
         return 1
-    except (Refuse, identity.IdentityError, maps.MapError) as e:
+    except (Refuse, closure.CloseError, identity.IdentityError, maps.MapError) as e:
         print(f'refused: {e}', file=sys.stderr)
         return 1
     except OSError as e:
