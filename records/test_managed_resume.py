@@ -89,7 +89,7 @@ class ManagedResume(fixture.ManagedLifecycle):
         self.env.update(CODEX_THREAD_ID=SESSION)
         start = self.start('--here')
         before = self.workspace.read_bytes()
-        replies = iter((None, LIVE, LIVE))
+        replies = iter((None, dict(LIVE, existing=True), dict(LIVE, existing=True)))
         self.set_resume_reply(lambda: next(replies))
         self.assertEqual(self.resume(returncode=1)['outcome'], 'uncertain')
         result = self.resume()
@@ -121,6 +121,14 @@ class ManagedResume(fixture.ManagedLifecycle):
         self.assertEqual(result['outcome'], 'uncertain')
         self.assertNotIn('terminal', result['location'])
         self.assertEqual(self.workspace.read_bytes(), before)
+
+    def test_resume_reports_a_new_launch_once(self):
+        self.env.update(CODEX_THREAD_ID=SESSION)
+        self.start('--here')
+        replies = iter((LIVE, dict(LIVE, existing=True)))
+        self.set_resume_reply(lambda: next(replies))
+        self.assertEqual(self.resume()['outcome'], 'completed')
+        self.assertEqual(self.resume()['outcome'], 'already_satisfied')
 
     def test_changed_checkout_path_refuses_before_resume(self):
         self.start('--here')

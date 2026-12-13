@@ -505,5 +505,5 @@ def resume(folder, task, stamp, workspace):
             and token(result.get('space')) and token(result.get('tab'))
             and token(terminal) and TERMINAL.fullmatch(terminal)):
         location.update(space=result['space'], tab=result['tab'], terminal=terminal)
-        return outcome('Herdr verified a live lead terminal.', **data)
+        return outcome('Herdr verified a live lead terminal.', changed=result.get('existing') is not True, **data)
     return dict(outcome='uncertain', message='Herdr could not verify a live lead terminal.', **data)
