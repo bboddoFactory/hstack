@@ -3,7 +3,6 @@ The old commands' own rules are in test_records_cli.py, test_lint_records.py, te
 Run: python3 -m unittest records/test_hstack_cli.py"""
 import json
 import os
-import json
 import uuid
 from pathlib import Path
 import re
@@ -87,9 +86,9 @@ class SameAsRecordsPy(Temp):
                 self.assertEqual(results[1][0], code, results[1])
         trees = [self.tree(root) for root in (old_root, self.root)]
         ids = []
-        for tree in trees:
+        for tree, root in zip(trees, (old_root, self.root)):
             key = 'bakery/project.json'
-            metadata = json.loads(tree[key])
+            metadata = json.loads((root / key).read_text())
             ids.append(uuid.UUID(metadata.pop('id')))
             tree[key] = metadata
         self.assertNotEqual(*ids)

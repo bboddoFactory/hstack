@@ -63,6 +63,16 @@ class Onboarding(unittest.TestCase):
 
     def cli(self, *args, code=0, data=None, cwd=None, direct=False):
         command = [sys.executable, ROOT / 'records/records.py'] if direct else [ROOT / 'bin/hstack']
+        if args[:2] == ('task', 'close') or args[0] == 'close':
+            findings = json.dumps({key: {'reason': 'The handoff review required no further edits.'}
+                                    for key in ('product', 'story-map', 'project-map', 'interaction', 'conventions')})
+            preview = (*args, '--preview', '--findings', findings)
+            if code:
+                args = preview
+            else:
+                result = subprocess.run([*command, *preview], cwd=self.source, env=self.env,
+                                        text=True, capture_output=True, check=True)
+                args = (*args, '--confirm', json.loads(result.stdout)['confirmation'], '--findings', findings)
         result = subprocess.run([*command, *args], cwd=cwd or self.source, env=self.env,
                                 text=True, input=data, capture_output=True, timeout=10)
         self.assertEqual(result.returncode, code, result.stdout + result.stderr)
