@@ -55,6 +55,26 @@ def section_text(body, name):
     return m.group(1) if m else ''
 
 
+def normalize_newlines(text):
+    return text.replace('\r\n', '\n').replace('\r', '\n')
+
+
+def check_shared_file(path, check):
+    path = Path(path)
+    try:
+        if os.name == 'posix':
+            with maps.directory(path.parent) as folder:
+                current, _ = maps.snapshot(folder, path.name)
+            text = normalize_newlines(current['text'])
+        else:  # Keep the legacy read-only lint available on native Windows.
+            if path.is_symlink():
+                raise maps.MapError('symbolic links are not allowed')
+            text = path.read_text(encoding='utf-8')
+        check(path, text)
+    except (maps.MapError, OSError, UnicodeError) as exc:
+        problem(path, str(exc))
+
+
 PRODUCT_SECTIONS = ['Goal', 'Users and scenes', 'Principles', 'Not doing', 'Works now', 'Open questions']
 PRODUCT_MAX = 6000
 WORKS_NOW_LINE = re.compile(r'^- (?!\[\d{4}-\d{2}-\d{2}, (?:ran|read|read code|reasoned|user)\])\S.* — \[[^\]]+\]\(tasks/[^/()]+/task\.md\)$')
@@ -63,15 +83,14 @@ TASK_LINK = re.compile(r'\]\((tasks/[^)]+/task\.md)\)')
 
 def check_product(project):
     path = os.path.join(project, 'product.md')
-    if os.path.exists(path):
+    if os.path.lexists(path):
         check_product_file(path)
     else:
         problem(path, 'missing (every project has one)')
 
 
 def check_product_file(path):
-    with open(path, encoding='utf-8') as file:
-        check_product_text(path, file.read())
+    check_shared_file(path, check_product_text)
 
 
 def check_product_text(path, text, report=problem):
@@ -147,13 +166,12 @@ CONVENTIONS_MAX = 8000
 
 def check_conventions(project):
     path = os.path.join(project, 'conventions.md')
-    if os.path.exists(path):  # created when the first confirmed standard appears
+    if os.path.lexists(path):  # created when the first confirmed standard appears
         check_conventions_file(path)
 
 
 def check_conventions_file(path):
-    with open(path, encoding='utf-8') as file:
-        check_conventions_text(path, file.read())
+    check_shared_file(path, check_conventions_text)
 
 
 def check_conventions_text(path, text, report=problem):
@@ -172,12 +190,7 @@ def check_story_map_text(path, text, report=problem):
 
 
 def check_story_map_file(path):
-    try:
-        with maps.directory(Path(path).parent) as folder:
-            current, _ = maps.snapshot(folder, 'story-map.md')
-        check_story_map_text(path, current['text'])
-    except (maps.MapError, OSError) as exc:
-        problem(path, str(exc))
+    check_shared_file(path, check_story_map_text)
 
 
 def check_story_map(project):
@@ -623,8 +636,7 @@ def write_record(project, path, option, revision):
 
     def validate(record, draft):
         issues = []
-        text = draft.replace('\r\n', '\n').replace('\r', '\n')
-        SHARED_CHECKS[record.name](Path(root(), project, record), text,
+        SHARED_CHECKS[record.name](Path(root(), project, record), normalize_newlines(draft),
                                    lambda file, message: issues.append((file, message)))
         return issues
 
