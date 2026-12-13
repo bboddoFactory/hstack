@@ -5,6 +5,9 @@ Usage:
   records.py new-project <project> "<summary>" [--here]
   records.py opt-out     <project>
   records.py new-task    <project> <work-name> "<title>"
+  records.py start       <project> <work-name> [--here | --checkout <path>]
+  records.py resume      <project> <work-name>
+  records.py attach      <project> <work-name> <path | --here>
   records.py log         <project> <work-name> "<text>"
   records.py close       <project> <work-name> done|cancelled "<result>"
   records.py decide      <project> "<decision>"
@@ -32,7 +35,7 @@ from zoneinfo import ZoneInfo
 
 sys.dont_write_bytecode = True
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-import identity, maps
+import identity, lifecycle, maps
 
 PROBLEMS = []
 
@@ -190,7 +193,7 @@ TASK_SECTIONS = ['Why', 'Spec', 'Candidate means', 'Decided', 'Results and open'
 TASK_STATES = ('todo', 'doing', 'done', 'cancelled')
 TASK_MAX = 10000
 DATE_IN_HEADING = re.compile(r'\d{4}-\d{2}-\d{2}|\b\d{2}-\d{2}\b')
-TASK_FOLDER_NAMES = {'task.md', 'log.md', 'layers.md', 'pages', 'files'}
+TASK_FOLDER_NAMES = {'task.md', 'log.md', 'layers.md', 'pages', 'files', lifecycle.WORKSPACE}
 WORK_TOP_PROBLEM = 'not an allowed name at the top of a work item; put it in files/ (or pages/ for browser pages)'
 # breaktest: folders written before the red team got its name; kept readable until each project migrates.
 QUESTION_KINDS = {'research', 'design', 'redteam', 'breaktest', 'impl', 'review', 'eval'}
@@ -257,6 +260,13 @@ def check_layers(path):
         problem(path, f'needs the table header line "{LAYERS_HEADER}"')
 
 
+def check_workspace_file(path):
+    try:
+        lifecycle.check_workspace(Path(path))
+    except (lifecycle.LifecycleError, identity.IdentityError, maps.MapError, OSError) as error:
+        problem(path, str(error))
+
+
 def check_tasks(project):
     root = os.path.join(project, 'tasks')
     if not os.path.isdir(root):
@@ -276,6 +286,9 @@ def check_tasks(project):
             check_task_file(task)
         else:
             problem(task, 'missing (every work item folder has one)')
+        workspace = os.path.join(folder, lifecycle.WORKSPACE)
+        if os.path.lexists(workspace):
+            check_workspace_file(workspace)
         for name in sorted(os.listdir(folder)):
             if name.startswith('.') or name in TASK_FOLDER_NAMES:
                 continue
@@ -444,7 +457,8 @@ def check_identity_file(path):
 FILE_CHECKS = {'product.md': check_product_file, 'hstack-version': check_hstack_version_file,
                'history.md': check_history_file, 'conventions.md': check_conventions_file,
                'story-map.md': check_story_map_file, 'task.md': check_task_file, 'log.md': check_work_log,
-               'layers.md': check_layers, identity.METADATA: check_identity_file}
+               'layers.md': check_layers, identity.METADATA: check_identity_file,
+               lifecycle.WORKSPACE: check_workspace_file}
 CHECKS = [check_project_top, check_product, check_hstack_version, check_history, check_conventions,
           check_story_map, check_interaction, check_tasks]
 
@@ -785,7 +799,9 @@ def new_task(project, work, title):
 
 
 def log(project, work, text):
-    append(os.path.join(task_dir(project, work), 'log.md'), f'- [{now()}] {one_line(text)}')
+    folder = task_dir(project, work)
+    with lifecycle.task_records(root(), project, work):
+        append(os.path.join(folder, 'log.md'), f'- [{now()}] {one_line(text)}')
 
 
 def close(project, work, outcome, result):
@@ -793,16 +809,57 @@ def close(project, work, outcome, result):
         raise Refuse('outcome must be done or cancelled')
     result = one_line(result)
     folder = task_dir(project, work)
-    path = os.path.join(folder, 'task.md')
-    text = open(path, encoding='utf-8').read()
-    m = re.search(r'^state: (todo|doing)$', text, re.M)
-    if not m:
-        raise Refuse(f'work item "{work}" is already closed or has no open state')
-    open(path, 'w', encoding='utf-8').write(text[:m.start()] + f'state: {outcome}' + text[m.end():])
-    stamp = now()
-    append(os.path.join(project_dir(project), 'history.md'),
-           f'- [{stamp}] {outcome}: {work} \u2014 {result} [task](tasks/{work}/task.md)')
-    append(os.path.join(folder, 'log.md'), f'- [{stamp}] {outcome}: {result}')
+    with lifecycle.task_records(root(), project, work) as fd:
+        workspace, _ = lifecycle.snapshot(fd, lifecycle.WORKSPACE)
+        if workspace is not None:
+            data = lifecycle.parse_workspace(workspace)
+            if data['checkouts'] or 'pending' in data:
+                raise Refuse('managed tasks require verified closure and grant release')
+        text, mode, state = lifecycle.read_task(fd)
+        if state[1] not in ('todo', 'doing'):
+            raise Refuse(f'work item "{work}" is already closed or has no open state')
+        closed = text[:state.start(1)] + outcome + text[state.end(1):]
+        maps.atomic_write(fd, 'task.md', closed.encode(), mode)
+        stamp = now()
+        append(os.path.join(project_dir(project), 'history.md'),
+               f'- [{stamp}] {outcome}: {work} \u2014 {result} [task](tasks/{work}/task.md)')
+        append(os.path.join(folder, 'log.md'), f'- [{stamp}] {outcome}: {result}')
+
+
+def task_lifecycle(cmd, args):
+    try:
+        if len(args) < 2:
+            raise Refuse(f'{cmd} needs a project and task')
+        project, task, *options = args
+        path = None
+        if cmd in ('start', 'attach') and options == ['--here']:
+            path = Path.cwd()
+        elif cmd == 'start' and len(options) == 2 and options[0] == '--checkout' and options[1]:
+            path = options[1]
+        elif cmd == 'attach' and len(options) == 1 and options[0] and not options[0].startswith('-'):
+            path = options[0]
+        elif options or cmd == 'attach':
+            raise Refuse(f'wrong arguments for {cmd}; see usage')
+        store = root()
+        with lifecycle.task_records(store, project, task) as folder:
+            if lifecycle.read_task(folder)[2][1] in ('done', 'cancelled'):
+                raise Refuse('task is closed')
+            owner = lifecycle.project_id(store, project)
+            workspace = lifecycle.load_workspace(folder, owner)
+            if cmd == 'start':
+                result = lifecycle.start(folder, owner, task, now(), workspace, path)
+            elif cmd == 'attach':
+                result = lifecycle.attach(folder, owner, task, now(), workspace, path)
+            else:
+                result = lifecycle.resume(folder, task, now(), workspace)
+    except lifecycle.LifecycleError as error:
+        result = dict(outcome=error.outcome, message=str(error))
+    except FileNotFoundError:
+        result = dict(outcome='blocked', message='local task records were not found or became unavailable')
+    except (Refuse, identity.IdentityError, maps.MapError, OSError) as error:
+        result = dict(outcome='blocked', message=str(error))
+    print(json.dumps(result))
+    return 0 if result['outcome'] in ('completed', 'already_satisfied') else 1
 
 
 def decide(project, decision):
@@ -1050,6 +1107,8 @@ def main(argv):
                 return 1
             return lint(args[:i], project, targets)
         return lint(args) if args else 1
+    if cmd in ('start', 'resume', 'attach'):
+        return task_lifecycle(cmd, args)
     try:
         if cmd == 'where' and not args:
             print(root())
@@ -1083,7 +1142,7 @@ def main(argv):
         print(json.dumps(e.current))
         print(f'refused: {e}', file=sys.stderr)
         return 1
-    except (Refuse, identity.IdentityError, maps.MapError) as e:
+    except (Refuse, identity.IdentityError, lifecycle.LifecycleError, maps.MapError) as e:
         print(f'refused: {e}', file=sys.stderr)
         return 1
     except OSError as e:
