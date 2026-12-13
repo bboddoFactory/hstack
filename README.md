@@ -139,7 +139,8 @@ See the [work frame](always/work-frame.md#skills) for when to use each skill.
 | [`/hstack:change-hstack`](skills/change-hstack/SKILL.md) | Changes how hstack works and checks the new behaviour against agreed examples. |
 | [`/hstack:understand`](skills/understand/SKILL.md) | Teaches the user code or a technique in depth, with the reasons behind its decisions. |
 | [`/hstack:brief`](skills/brief/SKILL.md) | Gives a returning user a read-only account of where work stands, what is open, and the next step. |
-| [`/hstack:herdr`](skills/herdr/SKILL.md) | Finds other HERDR panes by screen position and reads or operates them through the HERDR CLI. |
+| [`/hstack:onboarding`](skills/onboarding/SKILL.md) | Defines product direction and user journeys, maps verified structure and checks a fresh handoff. |
+| [`/hstack:herdr`](skills/herdr/SKILL.md) | Resolves panes, tabs, Spaces, worktrees and agents before inspecting or operating them. |
 | [`/hstack:migrate`](skills/migrate/SKILL.md) | Backs up the selected project records, brings them to the current format in one pass, and checks the result. |
 | [`/hstack:report-issue`](skills/report-issue/SKILL.md) | Files a problem in hstack itself as a public GitHub issue, with real names replaced and only after you confirm the text. |
 

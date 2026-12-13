@@ -7,6 +7,7 @@ Path: `<records-root>/<project>/`. One folder per product or repository. Only th
 | Name | Definition |
 |---|---|
 | `project.json` | CLI-managed stable identity, local checkout hints and onboarding preference |
+| `story-map.md` | [Story Map](story-map.md) |
 | `map/` | [Project Map](map.md) |
 | `product.md` | [product.md](product.md) |
 | `hstack-version` | [hstack-version](hstack-version.md) |

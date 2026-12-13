@@ -61,7 +61,9 @@ Before using one, say in one line which and why.
 | A picture or a comparison board is shown as a page | browser-explain |
 | Changing hstack itself | change-hstack |
 | A problem in hstack itself turns up while working | report-issue |
-| Only when the user calls it | understand, brief, herdr, migrate, red-team |
+| Inspect or operate Herdr panes, tabs, Spaces, worktrees or agents, including a relative pane request | herdr |
+| The user accepts onboarding or requests it directly | onboarding |
+| Only when the user calls it | understand, brief, migrate, red-team |
 
 ## Finding project knowledge
 
