@@ -5,6 +5,7 @@ import os
 import re
 from dataclasses import dataclass
 from pathlib import PurePosixPath
+from urllib.parse import unquote, urlsplit
 
 import maps
 
@@ -201,6 +202,14 @@ def occupied(project, work):
     return True
 
 
+def pending_row(project, rows, pending):
+    row = require_row(rows, pending['outcome'])
+    path = PurePosixPath('tasks', pending['work'], 'task.md')
+    if any(link != path and linked_task(project, link)[0] in ('todo', 'doing') for link in row.links):
+        raise maps.MapError('pending Story Map selection conflicts with another linked open task')
+    return row, path
+
+
 def select(project, outcome, work, title, create_task):
     """Call only while holding the records lock."""
     pending = pending_selection(project)
@@ -210,22 +219,22 @@ def select(project, outcome, work, title, create_task):
     rows, issues = story_issues(project, current['text'])
     if issues:
         raise maps.MapError('; '.join(issues))
+    row = require_row(rows, outcome)
     if pending is not None:
-        row = require_row(rows, pending['outcome'])
-        path = PurePosixPath('tasks', pending['work'], 'task.md')
-        if path not in row.links:
+        interrupted, path = pending_row(project, rows, pending)
+        if path not in interrupted.links:
             if not occupied(project, pending['work']):
                 create_task(project, pending['work'], pending['title'])
             linked_task(project, path)
-            recovered = row.append_task(current['text'], pending['work'])
+            recovered = interrupted.append_task(current['text'], pending['work'])
             maps.atomic_write(project, STORY.name, recovered.encode(), mode)
         os.unlink(PENDING, dir_fd=project)
         if pending['outcome'] == outcome:
             return {'status': 'recovered', 'task': str(path)}
         current, mode = maps.current_record(project, STORY)
         rows, _ = story_rows(current['text'])
+        row = require_row(rows, outcome)
 
-    row = require_row(rows, outcome)
     open_tasks = [path for path in row.links if linked_task(project, path)[0] in ('todo', 'doing')]
     if len(open_tasks) > 1:
         raise maps.MapError('outcome links more than one open task; choose the task before selecting')
@@ -290,6 +299,66 @@ def legacy_body(body):
     return ''.join(lines)
 
 
+def product_fragment(link):
+    try:
+        url = urlsplit(link)
+    except ValueError:
+        return None
+    if not (url.scheme or url.netloc) and url.path in ('', 'product.md', './product.md'):
+        return url
+
+
+def definitions(text):
+    found = {}
+    for _, line in visible_lines(text):
+        if match := maps.DEFINITION.match(line):
+            found.setdefault(match[1].casefold(), line)
+    return found
+
+
+def inherited_definitions(content, source):
+    missing = definitions(source)
+    for key in definitions(content):
+        missing.pop(key, None)
+    needed = {}
+    for _, line in visible_lines(content):
+        if maps.DEFINITION.match(line):
+            continue
+        for match in maps.LINK.finditer(maps.INLINE_CODE.sub('', line)):
+            label, angled, bare, reference = match.groups()
+            key = (reference or label).casefold()
+            if angled is None and bare is None and key in missing:
+                needed[key] = missing[key]
+    return '\n'.join(needed.values())
+
+
+def retarget_extracted_links(extracted, retained_anchors, moved_anchors):
+    """Route old self-links to the file that now owns their anchor."""
+    lines = extracted.splitlines(keepends=True)
+    for index, line in visible_lines(extracted):
+        definition = maps.DEFINITION.match(line)
+        if definition:
+            matches = [definition]
+        else:
+            line = maps.INLINE_CODE.sub(lambda match: ' ' * len(match[0]), line)
+            matches = list(maps.LINK.finditer(line))
+        for match in reversed(matches):
+            group = 2 if match[2] is not None else 3
+            if not match[group] or not (url := product_fragment(match[group])):
+                continue
+            fragment = unquote(url.fragment)
+            if fragment in moved_anchors:
+                target = ''
+            elif fragment in retained_anchors:
+                target = 'product.md'
+            else:
+                continue
+            start, end = match.span(group)
+            destination = target + (f'?{url.query}' if url.query else '') + f'#{url.fragment}'
+            lines[index] = lines[index][:start] + destination + lines[index][end:]
+    return ''.join(lines)
+
+
 def old_product_plan(text, standalone):
     legacy = legacy_sections(text)
     mapped = {'Goal': 'Goal', 'Users and scenes': 'Scenes',
@@ -321,30 +390,13 @@ def old_product_plan(text, standalone):
             'status': 'legacy-evidence',
         })
     embedded, embedded_body = by_name.get('Story Map', ('', ''))
-    extracted = embedded if embedded_body.strip() else ''
+    if not embedded_body.strip():
+        embedded = ''
+    extracted = embedded
     if availability.strip():
         heading, _, rest = works_now.partition('\n')
         history = heading.replace('Works now', 'Legacy Works now', 1) + '\n<a id="works-now"></a>\n' + rest
         extracted = extracted.rstrip('\r\n') + ('\n\n' if extracted else '') + history
-
-    draft = standalone
-    if extracted:
-        original_map = embedded.rstrip('\r\n')
-        if standalone is None:
-            # Choose a title that does not steal an anchor from the extracted headings.
-            name = 'Story Map'
-            while maps.markdown_anchors('# ' + name) & maps.markdown_anchors(extracted):
-                name += ' record'
-            draft = '# ' + name + '\n\n' + extracted.rstrip('\r\n') + '\n'
-        elif original_map and not contains_sections(standalone, original_map):
-            raise maps.MapError('embedded and standalone Story Maps differ; reconcile both records')
-        if standalone is not None and availability.strip():
-            stored = [body.strip() for name, _, body in legacy_sections(standalone) if name == 'Legacy Works now']
-            history_body = history.split('\n', 1)[1].strip()
-            if stored and stored != [history_body]:
-                raise maps.MapError('legacy Works now evidence differs from the standalone Story Map')
-            if not stored:
-                draft = standalone.rstrip('\r\n') + '\n\n' + history.rstrip('\r\n') + '\n'
 
     first_section = next(index for index, level, _ in product_headings(text) if level == '##')
     prefix = ''.join(text.splitlines(keepends=True)[:first_section]).rstrip('\r\n')
@@ -357,6 +409,47 @@ def old_product_plan(text, standalone):
                 body = f'\n<a id="{slug}"></a>\n' + body
             sections[subsection] = legacy_body('\n' + body)
     updated = prefix + product_template(sections)
+    if inherited := inherited_definitions(updated, text):
+        updated += '\n' + inherited + '\n'
+
+    draft = standalone
+    if extracted:
+        retained = maps.markdown_anchors(updated)
+        moved = maps.markdown_anchors(extracted)
+        if any((url := product_fragment(link)) and unquote(url.fragment) in moved - retained
+               for link, _ in maps.local_links(updated)):
+            raise maps.MapError('Product links to a moving Story Map anchor; reconcile the reference first')
+        extracted = retarget_extracted_links(extracted, retained, moved)
+        original_map = retarget_extracted_links(embedded, retained, moved).rstrip('\r\n')
+        inherited = retarget_extracted_links(inherited_definitions(extracted, text), retained, moved)
+        if standalone is None:
+            # Choose a title that does not steal an anchor from the extracted headings.
+            name = 'Story Map'
+            while maps.markdown_anchors('# ' + name) & maps.markdown_anchors(extracted):
+                name += ' record'
+            draft = '# ' + name + '\n\n' + (inherited + '\n\n' if inherited else '') + extracted.rstrip('\r\n') + '\n'
+        elif original_map and not contains_sections(standalone, original_map):
+            raise maps.MapError('embedded and standalone Story Maps differ; reconcile both records')
+        if standalone is not None and availability.strip():
+            history = retarget_extracted_links(history, retained, moved)
+            stored = [body.strip() for name, _, body in legacy_sections(standalone) if name == 'Legacy Works now']
+            history_body = history.split('\n', 1)[1].strip()
+            if stored and stored != [history_body]:
+                raise maps.MapError('legacy Works now evidence differs from the standalone Story Map')
+            if not stored:
+                draft = standalone.rstrip('\r\n') + '\n\n' + history.rstrip('\r\n') + '\n'
+        if standalone is not None and inherited:
+            saved = definitions(draft)
+            needed = definitions(inherited)
+            if any(key in saved and saved[key].strip() != line.strip() for key, line in needed.items()):
+                raise maps.MapError('embedded and standalone Story Map link definitions differ')
+            missing = [line for key, line in needed.items() if key not in saved]
+            if missing:
+                lines = draft.splitlines(keepends=True)
+                first = next((index for index, level, _ in product_headings(draft) if level == '##'), len(lines))
+                before = ''.join(lines[:first]).rstrip('\r\n')
+                draft = before + '\n\n' + '\n'.join(missing) + '\n\n' + ''.join(lines[first:])
+
     return updated, draft, findings
 
 

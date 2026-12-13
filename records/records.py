@@ -121,6 +121,13 @@ def check_product_text(path, text, report=problem):
     if known != [name for name in expected if name in known]:
         report(path, 'sections are out of order; expected ' + ', '.join(expected))
     if not legacy:
+        headings = stories.product_headings(body)
+        if not headings or headings[0][1] != '#':
+            report(path, 'Product needs a level-one title before its sections')
+        first_section = next((index for index, level, _ in headings if level == '##'), None)
+        if any(level == '###' and (first_section is None or index < first_section)
+               for index, level, _ in headings):
+            report(path, 'Product subsections must be inside a level-two section')
         for section, subsections in outline:
             if section in stories.PRODUCT_STRUCTURE and tuple(subsections) != stories.PRODUCT_STRUCTURE[section]:
                 report(path, f'under "## {section}", expected ' + ', '.join(
@@ -214,7 +221,9 @@ def check_conventions_text(path, text, report=problem):
 def check_story_map_text(path, text, report=problem):
     try:
         with maps.directory(Path(path).parent) as folder:
-            _, issues = stories.story_issues(folder, text)
+            rows, issues = stories.story_issues(folder, text)
+            if not issues and (pending := stories.pending_selection(folder)):
+                stories.pending_row(folder, rows, pending)
         for issue in issues:
             report(path, issue)
     except (maps.MapError, OSError) as exc:
