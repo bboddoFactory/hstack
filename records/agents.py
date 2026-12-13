@@ -263,7 +263,7 @@ def run_headless(args, provider, model, request, report, plan):
         argv = ["codex", "exec", "-m", model, "-c", f"model_reasoning_effort={args.effort}",
                 "--sandbox", "workspace-write", "--add-dir", str(request.parent), "--json",
                 "--skip-git-repo-check", "--", prompt]
-    result = subprocess.run(argv, cwd=cwd, stdin=subprocess.DEVNULL)
+    result = subprocess.run(argv, cwd=cwd, stdin=subprocess.DEVNULL, env=dict(os.environ, HSTACK_ROLE="delegate"))
     if result.returncode:
         raise AgentError(f"{provider} exited with status {result.returncode}; check its output")
     status = report_status(report)
@@ -292,6 +292,40 @@ def run(args):
             raise AgentError("Herdr binding options require a managed Herdr run")
         return run_headless(args, provider, model, request, report, plan)
 
+    import closure
+    import identity
+    import lifecycle
+    import maps
+    import records
+
+    store = Path(records.root()).resolve()
+    if request.is_relative_to(store):
+        parts = request.relative_to(store).parts
+        if len(parts) < 4 or parts[1] != "tasks":
+            raise AgentError("use a request in the assigned task folder")
+        key, _, task = parts[:3]
+        try:
+            with lifecycle.task_records(store, key, task) as folder:
+                closure.refuse_admission(folder)
+                if lifecycle.read_task(folder)[2][1] != "doing":
+                    raise AgentError("start this task before delegating")
+                project_id = lifecycle.project_id(store, key)
+                workspace = lifecycle.load_workspace(folder, project_id)
+                binding = lifecycle.binding(workspace, "lead")
+                if not binding or workspace.get("pending"):
+                    raise AgentError("verify the lead checkout before delegating")
+                for field, value in (("task", task), ("project", project_id),
+                                     ("grant", binding["grant"]), ("checkout", binding["checkout"])):
+                    if getattr(args, field) not in (None, value):
+                        raise AgentError("the requested worker belongs to a different checkout")
+                    setattr(args, field, value)
+                return run_managed(args, request, report, plan, provider, model)
+        except (closure.CloseError, identity.IdentityError, lifecycle.LifecycleError, maps.MapError) as error:
+            raise AgentError(str(error)) from error
+    return run_managed(args, request, report, plan, provider, model)
+
+
+def run_managed(args, request, report, plan, provider, model):
     lead = lead_terminal()
     owner = owner_directory()
     if args.cwd is not None:

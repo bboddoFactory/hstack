@@ -118,6 +118,30 @@ def submit(owner, request, **payload):
         self.assertIn("--json", argv)
         self.assertFalse(any("dangerously" in arg for arg in argv))
 
+    def test_scoped_request_infers_grant_and_checks_close_before_issuance(self):
+        self.install_fixture_owner()
+        store = self.base / "records"
+        self.env["HSTACK_RECORDS"] = str(store)
+        project = store / "shop"
+        task = project / "tasks/bread"
+        seat = task / "impl/knead"
+        seat.mkdir(parents=True)
+        (project / "project.json").write_text(json.dumps({"id": PROJECT}))
+        (task / "task.md").write_text("---\nstate: doing\n---\n# Bread\n")
+        (task / "workspace.json").write_text(json.dumps({
+            "lead": {"provider": "codex", "session": None},
+            "checkouts": [{"project": PROJECT, "target": "local", "role": "lead",
+                           "checkout": "checkout-bread", "path": str(self.base), "grant": GRANT}]
+        }))
+        self.request = self.request.rename(seat / "request.md")
+        self.report = seat / "report.md"
+        plan = json.loads(self.run_agent("--dry-run").stdout)
+        self.assertEqual(plan["task"], "bread")
+        self.assertNotIn(GRANT, json.dumps(plan))
+        (task / "close.json").write_text("{}")
+        self.run_agent(*self.binding(), code=1)
+        self.assertFalse(self.output.exists())
+
     def test_managed_launch_sends_scope_and_routes_questions_to_lead(self):
         self.install_fixture_owner()
         dry = json.loads(self.run_agent(*self.binding(), "--dry-run").stdout)
