@@ -1,6 +1,6 @@
 # Project record folder
 
-`<records-root>` is the path printed by `python3 <hstack-root>/records/records.py where`.
+`<records-root>` is the path printed by `<hstack-root>/bin/hstack records where`.
 
 Path: `<records-root>/<project>/`. One folder per product or repository. Only these names at its top:
 
@@ -13,4 +13,4 @@ Path: `<records-root>/<project>/`. One folder per product or repository. Only th
 | `interaction/` | [interaction.md](interaction.md) |
 | `tasks/` | one folder per work item: [task.md](task.md), [log.md](log.md) |
 
-`records/records.py lint` reports any other name at the top of a project folder.
+`hstack records lint` reports any other name at the top of a project folder.

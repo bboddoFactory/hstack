@@ -2,7 +2,7 @@
 """Stop hook: lint changed records in the current project.
 
 The hook uses cwd from its JSON input, or its process cwd, to find the project.
-Files changed since the last check for this project and session go to `records.py lint`.
+Files changed since the last check for this project and session go to `hstack records lint`.
 Modification times indicate when a file changed, regardless of who changed it.
 HSTACK_CHECK_STATE stores checkpoints (default ~/.cache/hstack/records-check).
 """
@@ -19,8 +19,7 @@ from pathlib import Path
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 DEFINITIONS = os.path.join(os.path.dirname(HERE), 'records')
-CLI = os.path.join(DEFINITIONS, 'records.py')
-PROJECT_ID = os.path.join(DEFINITIONS, 'project-id.sh')
+CLI = os.path.join(os.path.dirname(HERE), 'bin', 'hstack')
 FREE = {'files', 'pages', '.raw', 'eval'}
 
 
@@ -29,13 +28,13 @@ def current_project(data):
     if not isinstance(cwd, str) or not cwd:
         return None
     try:
-        result = subprocess.run(['sh', PROJECT_ID], cwd=cwd, capture_output=True, text=True)
+        result = subprocess.run([sys.executable, CLI, 'project', 'resolve'], cwd=cwd, capture_output=True, text=True)
     except (OSError, ValueError):
         return None
     name = result.stdout.removesuffix('\n')
     if result.returncode or not name or name.startswith('.') or os.path.basename(name) != name or '\n' in name:
         return None
-    root = subprocess.run([sys.executable, CLI, 'where'], capture_output=True, text=True, check=True).stdout.removesuffix('\n')
+    root = subprocess.run([sys.executable, CLI, 'records', 'where'], capture_output=True, text=True, check=True).stdout.removesuffix('\n')
     project = Path(os.path.realpath(root)) / name
     if not project.is_symlink() and project.is_dir():
         return project
@@ -105,7 +104,7 @@ def main():
     files = changed_files(project, since)
     problems = []
     if files:
-        r = subprocess.run([sys.executable, CLI, 'lint', *files], capture_output=True, text=True)
+        r = subprocess.run([sys.executable, CLI, 'records', 'lint', *files], capture_output=True, text=True)
         problems = [l for l in r.stdout.splitlines() if l.strip()]
     if state:
         try:
@@ -122,7 +121,7 @@ def main():
     if problems and not data.get('stop_hook_active'):
         reason = '\n'.join(problems + [
             f'These hstack records do not match their definitions in {DEFINITIONS}/<kind>.md. '
-            'Fix them (records.py writes log, history, and new items in the right shape), then finish.'])
+            f'Fix them ({CLI} writes log, history, and new items in the right shape), then finish.'])
         print(json.dumps({'decision': 'block', 'reason': reason}, ensure_ascii=False))
 
 

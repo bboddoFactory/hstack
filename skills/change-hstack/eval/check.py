@@ -55,8 +55,8 @@ def main():
                     if os.path.isdir(source):
                         shutil.copytree(source, records, dirs_exist_ok=True)
                 if os.path.isdir(records):
-                    result = subprocess.run([sys.executable, os.path.join(common.REPO, 'records', 'records.py'),
-                                             'lint', records], capture_output=True, text=True)
+                    result = subprocess.run([sys.executable, os.path.join(common.REPO, 'bin', 'hstack'),
+                                             'records', 'lint', records], capture_output=True, text=True)
                     if result.returncode:
                         lines = (result.stdout + result.stderr).splitlines() or [f'lint exit {result.returncode}']
                         for line in lines:

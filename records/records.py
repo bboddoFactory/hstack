@@ -10,7 +10,9 @@ Usage:
   records.py list        [<project>] [--state todo|doing|done|cancelled]
   records.py lint        <project folder or record file> [...]
   records.py migrate     <project> [--dry-run]
-Records root: run records.py where.
+  records.py resolve
+Records root: run records.py where. resolve prints the current folder's project name.
+bin/hstack is the command in front of these operations.
 lint prints one line per problem, "<path>: <problem>", and exits 2 if there is any.
 Other commands exit 1 with a message on stderr and write nothing when they refuse.
 """
@@ -492,6 +494,17 @@ __pycache__/
 """
 
 
+def resolve_project():
+    """The main repository's folder name, also in a linked worktree; outside Git, the current folder's name."""
+    try:
+        git = subprocess.run(['git', 'rev-parse', '--path-format=absolute', '--git-common-dir'], capture_output=True, text=True)
+        common = git.stdout.strip() if git.returncode == 0 else ''
+    except OSError:  # no git on this computer
+        common = ''
+    folder = os.path.dirname(common) if common else os.getcwd()
+    return os.path.basename(folder) or folder
+
+
 def ensure_root():
     path = Path(root())
     path.mkdir(parents=True, exist_ok=True)
@@ -837,6 +850,9 @@ def main(argv):
     try:
         if cmd == 'where' and not args:
             print(root())
+            return 0
+        if cmd == 'resolve' and not args:
+            print(resolve_project())
             return 0
         if cmd == 'list':
             state = None

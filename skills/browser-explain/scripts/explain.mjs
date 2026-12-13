@@ -7,7 +7,7 @@ import {fileURLToPath} from 'node:url';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '../../..');
 const canonical = path => { try { return realpathSync(path); } catch { return resolve(path); } };
-const records = canonical(execFileSync('python3', [join(root, 'records/records.py'), 'where'], {encoding: 'utf8'}).trim());
+const records = canonical(execFileSync('python3', [join(root, 'bin/hstack'), 'records', 'where'], {encoding: 'utf8'}).trim());
 const skill = join(root, 'skills/browser-explain');
 const engineCli = join(skill, 'engine/src/cli.mjs');
 const [command, ...args] = process.argv.slice(2);

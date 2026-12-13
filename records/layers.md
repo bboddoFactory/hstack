@@ -24,4 +24,4 @@ Check environment: <where the user checks each layer>. Ship: <how the work is de
 - A layer that leans on earlier ones names them after its name: "(on 1)".
 - The layer skill sets what goes into each layer; this file only keeps the plan and the state.
 
-`records/records.py lint` checks the title and the table header.
+`hstack records lint` checks the title and the table header.

@@ -21,7 +21,7 @@ import subprocess
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-RECORDS = os.path.join(HERE, '..', '..', '..', 'records', 'records.py')
+HSTACK = os.path.join(HERE, '..', '..', '..', 'bin', 'hstack')
 PRODUCT = 'hstack'
 HUB_PLIST = os.path.expanduser('~/Library/LaunchAgents/com.hstack.hub.plist')
 
@@ -34,7 +34,7 @@ def run(args):
 
 
 def record_names():
-    root = run([sys.executable, RECORDS, 'where'])
+    root = run([sys.executable, HSTACK, 'records', 'where'])
     if not os.path.isdir(root):
         return []
     names = []

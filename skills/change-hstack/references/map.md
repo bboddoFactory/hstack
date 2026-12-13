@@ -1,15 +1,16 @@
 # Map of hstack
 
-`<records-root>` is the folder printed by `python3 <hstack-root>/records/records.py where`.
+`<records-root>` is the folder printed by `<hstack-root>/bin/hstack records where`.
 
 ## Where things are
 
 | Path | What it holds |
 |---|---|
 | `always/` | Loaded every session by the plugin's SessionStart hook, one file per hook entry: the main's role, explaining and deciding, the principle table (two files), records, and `always/work-frame.md` (stages, one main and one record, records live only in a work item, two sides of work a person uses). Each file stays under 9,500 characters (hook output limit) |
-| `hooks/` | `hooks/hooks.json` (plugin hooks), `hooks/remind.sh` and `hooks/reminder.md` (per-turn reminder and the "picking up" line), `hooks/records-check.py` (Stop hook for recent changes under the project resolved by records/project-id.sh) |
+| `hooks/` | `hooks/hooks.json` (plugin hooks), `hooks/remind.sh` and `hooks/reminder.md` (per-turn reminder and the "picking up" line), `hooks/records-check.py` (Stop hook for recent changes under the project resolved by the paired CLI) |
 | `docs/agent-calls.md` | Common means of delegation: seat notation, CLI calls, family to model, checking what ran, a product unavailable, confirm before delegating, request/report/status rules, where delegates write |
-| `records/` | Definitions and templates of every record (`records/project.md` is the entry), `records/records.py` (where, new-project, new-task, log, close, decide, list, lint, migrate), `project-id.sh`, and their tests |
+| `bin/` | Paired hstack command, group and action help, routes to record handlers |
+| `records/` | Definitions and templates of every record (`records/project.md` is the entry), the record handlers and tests accessed through `bin/hstack` |
 | `scripts/` | `codex-model.sh <family>` (the newest Codex model of a family) |
 | `skills/<name>/` | One skill each: `SKILL.md`, and `references/`, `scripts/`, `assets/` as needed |
 | `skills/change-hstack/eval/` | The eval system: tools (run, judge, env, select), their tests, fixtures, cases, per-target gates (`cases/<target>/gates.md`), how to make cases |

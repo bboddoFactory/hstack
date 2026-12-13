@@ -51,4 +51,4 @@ What it is when done. Why we build it. What success looks like, in terms visible
 | Discussion and reasons | the work item's log.md |
 | Standards to keep in this project | conventions.md |
 
-`records/records.py lint` checks the rules above.
+`hstack records lint` checks the rules above.

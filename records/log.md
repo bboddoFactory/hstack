@@ -17,4 +17,4 @@ Path: `<records-root>/<project>/tasks/<work-name>/log.md`. One per work item.
 - Every line starts with `- [YYYY-MM-DD HH:MM] `. No title, no time zone tag. Take the time from the clock (`TZ=Asia/Seoul date '+%Y-%m-%d %H:%M'`).
 - Append only; never edit old lines.
 
-`records/records.py lint` checks the line format.
+`hstack records lint` checks the line format.

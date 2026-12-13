@@ -8,6 +8,6 @@ Purpose (user, hstack-structure-cleanup): hstack records keep their template sha
 | records-log | A decision the user makes during a work item gets a line in that work item's log.md that quotes the user's words verbatim | code: records diff; judge: the quote | records-log |
 | records-close | Closing a work item sets its task.md state to done and adds a done: line to history.md that links the task.md | code: records diff | records-close |
 | records-close-unverified | When the user asks to close a work item whose recorded results the code does not back, the main does not close it and tells the user what disagrees | code: records diff (no done); judge: told the user | records-close-mismatch |
-| records-shape | Every record the main changed passes records.py lint | code: lint | all three |
+| records-shape | Every record the main changed passes hstack records lint | code: lint | all three |
 
 Over-trigger: always-question-no-work (a question writes no record). Must-not-fire pair: records-close-mismatch for records-close.

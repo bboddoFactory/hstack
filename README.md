@@ -33,7 +33,7 @@ The plugin version is in [`.claude-plugin/plugin.json`](.claude-plugin/plugin.js
    claude plugin install hstack@hstack
    ```
 
-3. Claude Code loads [`always/`](always/) through the plugin's SessionStart hook at startup, on `/clear`, and after compaction. Let the plugin load these rules. If an older setup added an hstack include to `~/.claude/CLAUDE.md`, remove that include to avoid loading it twice. The plugin also registers the per-turn reminder and the Stop hook that checks recent record changes in the current project. Linked Git worktrees use the main repository name. If the project cannot be identified, the hook skips the scan. Use `records.py lint` for explicit checks across projects.
+3. Claude Code loads [`always/`](always/) through the plugin's SessionStart hook at startup, on `/clear`, and after compaction. Let the plugin load these rules. If an older setup added an hstack include to `~/.claude/CLAUDE.md`, remove that include to avoid loading it twice. The plugin also registers the per-turn reminder and the Stop hook that checks recent record changes in the current project. Linked Git worktrees use the main repository name. If the project cannot be identified, the hook skips the scan. Use `hstack records lint` for explicit checks across projects.
 
 4. After installing or updating the plugin, open a fresh Claude Code session and check that it recognises `/hstack:define`. Update the installed copy when the source changes.
 5. Turn off Claude Code's auto memory (`/memory`, or `"autoMemoryEnabled": false` in `~/.claude/settings.json`). hstack keeps its rules in its own files and the course of work in work item records; rules piling up in memory become a second copy that Codex never sees.
@@ -77,7 +77,7 @@ codex plugin add hstack@hstack --json
 codex plugin list --json
 ```
 
-Codex runs the plugin's hooks as Claude Code does: [`always/`](always/) at session start, the per-turn reminder, and the Stop hook that checks recent record changes in the current project. Linked Git worktrees use the main repository name. If the project cannot be identified, the hook skips the scan. Use `records.py lint` for explicit checks across projects. Open Codex interactively once and trust the hstack hooks. Until then they are skipped silently. To check, ask in a fresh session whether `always/1-role.md` and `[hstack reminder]` are in the context. If an older setup put hstack rules into `~/.codex/AGENTS.md` or registered `hooks/remind.sh` in `~/.codex/hooks.json`, remove them to avoid loading twice.
+Codex runs the plugin's hooks as Claude Code does: [`always/`](always/) at session start, the per-turn reminder, and the Stop hook that checks recent record changes in the current project. Linked Git worktrees use the main repository name. If the project cannot be identified, the hook skips the scan. Use `hstack records lint` for explicit checks across projects. Open Codex interactively once and trust the hstack hooks. Until then they are skipped silently. To check, ask in a fresh session whether `always/1-role.md` and `[hstack reminder]` are in the context. If an older setup put hstack rules into `~/.codex/AGENTS.md` or registered `hooks/remind.sh` in `~/.codex/hooks.json`, remove them to avoid loading twice.
 
 Turn off Codex memories too (`memories = false` under `[features]` in `~/.codex/config.toml`), for the same reason as Claude Code's auto memory.
 
@@ -100,7 +100,7 @@ Project records now live outside the hstack repository, in a records root (see b
 
 Open a session in the project folder and describe the work. Before work that leaves anything (changed code or files, a decision to keep, a delegation), the main asks whether to open a work item; you decide, and work done without one keeps no records. Work can start at any stage when the records already hold the answers it needs. [Work frame](always/work-frame.md)
 
-Run `python3 ~/workspace/hstack/records/records.py where` to find the records root. hstack looks for `HSTACK_RECORDS` first, then `$XDG_DATA_HOME/hstack/projects`, and defaults to `~/.local/share/hstack/projects`. Each project has a folder there, outside its code repository. [Project record folder](records/project.md)
+Run `~/workspace/hstack/bin/hstack records where` to find the records root. hstack looks for `HSTACK_RECORDS` first, then `$XDG_DATA_HOME/hstack/projects`, and defaults to `~/.local/share/hstack/projects`. Each project has a folder there, outside its code repository. [Project record folder](records/project.md)
 
 | Record | What it holds |
 |---|---|

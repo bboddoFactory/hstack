@@ -51,4 +51,4 @@ Only these names at the top of `tasks/<work-name>/`:
 | `pages/<name>/` | browser pages and comparison boards (created by explain new) |
 | `files/` | anything else made during the work, English kebab-case names |
 
-`records/records.py lint` checks the rules above.
+`hstack records lint` checks the rules above.

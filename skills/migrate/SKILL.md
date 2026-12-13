@@ -14,16 +14,16 @@ The standard is the current shape: the record definitions in [records/](../../re
 ## 1. Scope and backup
 
 - Scope: the projects the user names; all projects on this PC only when the user asks for all; otherwise the project of this conversation. If unclear, ask.
-- Find the old records: `data/story-map/` in the hstack repository, or where the user says. Give that folder to the script as `HSTACK_OLD_RECORDS=<folder>` on every `records.py migrate` run. Find the records root with `python3 <hstack-root>/records/records.py where`.
-- The rewrite in §3 hands work to implementers, so it needs a work item (always/5's **Records live only in a work item**): ask to open one before §2 (`records.py new-task <project> migrate-<version>`, or one work item for a run over several projects); its first log line records the backup and the script's output.
+- Find the old records: `data/story-map/` in the hstack repository, or where the user says. Give that folder to the script as `HSTACK_OLD_RECORDS=<folder>` on every `hstack records migrate` run. Find the records root with `<hstack-root>/bin/hstack records where`.
+- The rewrite in §3 hands work to implementers, so it needs a work item (always/5's **Records live only in a work item**): ask to open one before §2 (`hstack task create <project> migrate-<version>`, or one work item for a run over several projects); its first log line records the backup and the script's output.
 - Back up before anything moves: if the old records are in git, commit them; if not, copy the whole folder outside the hstack repository and say where. Everything is restored from that backup.
 
 ## 2. Convert with the script
 
 For one project at a time:
 
-1. `records.py migrate <project> --dry-run`, read what it will do, then run it without `--dry-run`. It moves the project into the records root, reads work states from the old board, turns closed work items into history lines, keeps the old product.md, project guide, task files, logs and materials under `files/`, and writes stubs that point to them.
-2. `records.py lint "$(records.py where)/<project>"` lists what the rewrite still has to remove: `files/`, DESIGN.md, design/.
+1. `hstack records migrate <project> --dry-run`, read what it will do, then run it without `--dry-run`. It moves the project into the records root, reads work states from the old board, turns closed work items into history lines, keeps the old product.md, project guide, task files, logs and materials under `files/`, and writes stubs that point to them.
+2. `hstack records lint "$(hstack records where)/<project>"` lists what the rewrite still has to remove: `files/`, DESIGN.md, design/.
 
 If the script refuses or stops, do not work around it silently: show the user what it said and decide together.
 

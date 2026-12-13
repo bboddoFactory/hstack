@@ -1,6 +1,6 @@
 # Rewrite one migrated project
 
-For one project after `records.py migrate`: the script left stubs that point to the old files. This request has an implementer fill them with the content and remove the old files, so the project reads as if it had been kept in the current shape. One project per implementer; the main fills the `<...>` slots and runs several at once.
+For one project after `hstack records migrate`: the script left stubs that point to the old files. This request has an implementer fill them with the content and remove the old files, so the project reads as if it had been kept in the current shape. One project per implementer; the main fills the `<...>` slots and runs several at once.
 
 ---
 
@@ -30,7 +30,7 @@ Write in English; quote the user's words in the user's language, as they were wr
 - A file whose purpose you cannot tell and that open work may need.
 
 ## Check before you finish
-- `python3 <hstack-root>/records/records.py lint "<records-root>/<project>"` prints nothing.
+- `<hstack-root>/bin/hstack records lint "<records-root>/<project>"` prints nothing.
 - `grep -rln "](files/old-" --exclude-dir=.raw "<records-root>/<project>"` finds no link to an old file, `find "<records-root>/<project>" -path "*/files/old-*" -not -path "*/.raw/*"` finds no old file, and the project has no `files/` at its top. Text that only names an old file (a report, a request, a page) is fine.
 
 ## Report
