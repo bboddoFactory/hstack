@@ -3,6 +3,11 @@ The tests set HSTACK_RECORDS to a temporary directory.
 Run: python3 -m unittest records/test_records_cli.py"""
 import json, os, re, subprocess, sys, tempfile, unittest
 
+if __package__:
+    from .test_close import FINDINGS
+else:
+    from test_close import FINDINGS
+
 HERE = os.path.dirname(os.path.abspath(__file__))
 CLI = os.path.join(HERE, 'records.py')
 VERSION = json.load(open(os.path.join(HERE, '..', '.claude-plugin', 'plugin.json')))['version']
@@ -33,6 +38,11 @@ class Cli(unittest.TestCase):
         self.ok('new-project', 'bakery', 'Customers reserve fresh bread.')
         self.ok('new-task', 'bakery', 'reserve-cancel', 'Customers cancel a reservation')
 
+    def close_task(self, project, task, outcome, result):
+        args = ('close', project, task, outcome, result)
+        token = json.loads(self.ok(*args, '--preview', '--findings', FINDINGS).stdout)['confirmation']
+        self.ok(*args, '--confirm', token, '--findings', FINDINGS)
+
 
 class NewProject(Cli):
     def test_creates_product_and_version_that_pass_lint(self):
@@ -62,7 +72,7 @@ class NewTask(Cli):
     def test_creates_task_and_log_that_pass_lint(self):
         self.project_with_task()
         task = self.read('bakery', 'tasks', 'reserve-cancel', 'task.md')
-        self.assertTrue(task.startswith('---\nstate: todo\n---\n'), task)
+        self.assertTrue(task.startswith('---\nstate: todo\nclose-review: required\n---\n'), task)
         self.assertIn('# Customers cancel a reservation', task)
         log = self.read('bakery', 'tasks', 'reserve-cancel', 'log.md').splitlines()
         self.assertEqual(len(log), 1)
@@ -102,20 +112,20 @@ class Log(Cli):
 class Close(Cli):
     def test_done_sets_state_adds_history_and_log(self):
         self.project_with_task()
-        self.ok('close', 'bakery', 'reserve-cancel', 'done', 'Customers cancel up to 2 hours before. Checked: ran both cases.')
+        self.close_task('bakery', 'reserve-cancel', 'done', 'Customers cancel up to 2 hours before. Checked: ran both cases.')
         task = self.read('bakery', 'tasks', 'reserve-cancel', 'task.md')
         self.assertIn('state: done', task)
         self.assertNotIn('state: todo', task)
         history = self.read('bakery', 'history.md').splitlines()
         self.assertEqual(len(history), 1)
         self.assertRegex(history[0], r'^- \[' + STAMP + r'\] done: reserve-cancel — Customers cancel up to 2 hours before\. '
-                         r'Checked: ran both cases\. \[task\]\(tasks/reserve-cancel/task\.md\)$')
+                         r'Checked: ran both cases\. \[task\]\(tasks/reserve-cancel/task\.md\) <!-- close:[\w-]+ -->$')
         self.assertIn('done', self.read('bakery', 'tasks', 'reserve-cancel', 'log.md').splitlines()[-1])
         self.lint_clean('bakery')
 
     def test_cancelled_works_the_same_way(self):
         self.project_with_task()
-        self.ok('close', 'bakery', 'reserve-cancel', 'cancelled', 'The shop stopped reservations.')
+        self.close_task('bakery', 'reserve-cancel', 'cancelled', 'The shop stopped reservations.')
         self.assertIn('state: cancelled', self.read('bakery', 'tasks', 'reserve-cancel', 'task.md'))
         self.assertIn('] cancelled: reserve-cancel — The shop stopped reservations.', self.read('bakery', 'history.md'))
         self.lint_clean('bakery')
@@ -123,7 +133,7 @@ class Close(Cli):
     def test_refuses_other_outcomes_and_already_closed_tasks(self):
         self.project_with_task()
         self.assertNotEqual(self.run_cli('close', 'bakery', 'reserve-cancel', 'finished', 'x').returncode, 0)
-        self.ok('close', 'bakery', 'reserve-cancel', 'done', 'x')
+        self.close_task('bakery', 'reserve-cancel', 'done', 'x')
         self.assertNotEqual(self.run_cli('close', 'bakery', 'reserve-cancel', 'done', 'again').returncode, 0)
         self.assertEqual(len(self.read('bakery', 'history.md').splitlines()), 1)
 
@@ -142,7 +152,7 @@ class List(Cli):
         self.project_with_task()
         self.ok('new-task', 'bakery', 'owner-screen', 'Owners see cancellations')
         self.ok('log', 'bakery', 'owner-screen', 'started')
-        self.ok('close', 'bakery', 'reserve-cancel', 'done', 'x')
+        self.close_task('bakery', 'reserve-cancel', 'done', 'x')
         self.ok('new-project', 'blog', 'y')
         self.ok('new-task', 'blog', 'first-post', 'Write the first post')
         out = self.ok('list').stdout
@@ -214,7 +224,7 @@ class MigratedNames(Cli):
 
     def test_log_and_close_take_an_existing_migrated_name(self):
         self.ok('log', 'bakery', self.work, 'Checked the cancel button.')
-        self.ok('close', 'bakery', self.work, 'done', 'Cancelling works.')
+        self.close_task('bakery', self.work, 'done', 'Cancelling works.')
         self.assertIn('state: done', self.read('bakery', 'tasks', self.work, 'task.md'))
         self.assertIn(f'done: {self.work}', self.read('bakery', 'history.md'))
         self.assertIn('Checked the cancel button.', self.read('bakery', 'tasks', self.work, 'log.md'))

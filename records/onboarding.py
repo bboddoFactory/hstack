@@ -139,7 +139,7 @@ def begin(store, cwd, stamp, initialize_project):
                 with tempfile.TemporaryDirectory(dir=tasks, prefix='.') as temporary:
                     staging = Path(temporary)
                     identity.write_text(staging / 'task.md',
-                                        '---\nstate: todo\nkind: onboarding\n---\n\n# Onboard project\n\n## Why\n\n## Spec\n')
+                                        '---\nstate: todo\nkind: onboarding\nclose-review: required\n---\n\n# Onboard project\n\n## Why\n\n## Spec\n')
                     identity.write_text(staging / 'log.md', f'- [{stamp}] created\n')
                     staging.rename(tasks / work)
                 return work

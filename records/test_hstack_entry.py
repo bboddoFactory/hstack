@@ -1,9 +1,15 @@
 """Exercise the distributed hstack entry point from outside its checkout."""
+import json
 import os
 from pathlib import Path
 import subprocess
 import tempfile
 import unittest
+
+if __package__:
+    from .test_close import FINDINGS
+else:
+    from test_close import FINDINGS
 
 CLI = Path(__file__).resolve().parents[1] / "bin" / "hstack"
 
@@ -43,7 +49,9 @@ class Entry(unittest.TestCase):
         prior = task.read_bytes()
         self.call("task", "create", "bakery", "reserve", "Again", code=1)
         self.assertEqual(task.read_bytes(), prior)
-        self.call("task", "close", "bakery", "reserve", "done", "Checked.")
+        close = ("task", "close", "bakery", "reserve", "done", "Checked.")
+        token = json.loads(self.call(*close, "--preview", "--findings", FINDINGS))["confirmation"]
+        self.call(*close, "--confirm", token, "--findings", FINDINGS)
         self.assertIn("state: done", task.read_text())
         self.call("records", "lint", str(self.root / "bakery"))
         task.write_text("invalid")
