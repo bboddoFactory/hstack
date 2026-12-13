@@ -65,12 +65,13 @@ def parse_workspace(text):
                 or data.keys() - {'lead', 'checkouts', 'pending'}):
             raise ValueError
         lead, rows = data['lead'], data['checkouts']
-        if (not isinstance(lead, dict) or set(lead) != {'provider', 'session'}
-                or lead['provider'] not in (None, *PROVIDERS)
-                or (lead['session'] is not None
-                    and (lead['provider'] is None or not token(lead['session'], 256)))
+        if (not isinstance(lead, dict) or lead.keys() - {'provider', 'session'}
+                or lead.get('provider') not in (None, *PROVIDERS)
+                or (lead.get('session') is not None
+                    and (lead.get('provider') is None or not token(lead['session'], 256)))
                 or not isinstance(rows, list)):
             raise ValueError
+        data['lead'] = {'provider': lead.get('provider'), 'session': lead.get('session')}
         for row in rows:
             validate_checkout(row, pending=False)
         pending = data.get('pending')
@@ -131,12 +132,15 @@ def task_records(store, project, task):
         yield folder
 
 
-def project_id(store, project):
+def project_metadata(store, project):
     data = identity.read(Path(store) / project / identity.METADATA)
-    if data is None:
-        return None
-    identity.require_unique(identity.identities(Path(store)) | {project: data}, project)
-    return data['id']
+    if data is not None:
+        identity.require_unique(identity.identities(Path(store)) | {project: data}, project)
+    return data or {}
+
+
+def project_id(store, project):
+    return project_metadata(store, project).get('id')
 
 
 def read_task(folder):
@@ -221,7 +225,11 @@ class Owner:
                 conn.connect(str(self.root / 'ipc'))
                 conn.sendall(json.dumps(req).encode() + b'\n')
                 with conn.makefile('rb') as stream:
-                    response = json.loads(stream.read(4 * 1024 * 1024 + 1))
+                    limit = 4 * 1024 * 1024
+                    raw = stream.read(limit + 1)
+            if len(raw) > limit:
+                raise ValueError
+            response = json.loads(raw)
             if not isinstance(response, dict) or type(response.get('ok')) is not bool:
                 raise ValueError
             return response
@@ -264,12 +272,14 @@ def worktree(path):
             raise OSError
         repository = identity.git_location(source)
         if repository is None:
-            return str(source), False, False
-        root = identity.git(source, 'rev-parse', '--show-toplevel', '--absolute-git-dir')
-        if root.returncode or len(root.stdout.splitlines()) != 2:
+            return str(source), None, False
+        root = identity.git(source, 'rev-parse', '--show-toplevel')
+        git_dir = identity.git(source, 'rev-parse', '--absolute-git-dir')
+        if root.returncode or git_dir.returncode:
             raise OSError
-        checkout, git_dir = [Path(line).resolve(strict=True) for line in root.stdout.splitlines()]
-        return str(checkout), True, git_dir != repository.path
+        checkout = Path(root.stdout.removesuffix('\n')).resolve(strict=True)
+        checkout_git_dir = Path(git_dir.stdout.removesuffix('\n')).resolve(strict=True)
+        return str(checkout), repository, checkout_git_dir != repository.path
     except (OSError, IdentityError) as error:
         raise LifecycleError('could not verify the local checkout directory') from error
 
@@ -356,6 +366,8 @@ def reconcile(folder, workspace, owner, task):
 def claim(folder, workspace, owner, task, role, project, path):
     if project is None:
         raise LifecycleError('register the local project identity before claiming a checkout', 'needs_choice')
+    if not token(task):
+        raise LifecycleError('task key is invalid for a Herdr claim')
     if 'pending' in workspace:
         pending = workspace['pending']
         if (role, path) != (pending['role'], pending['path']):
@@ -400,10 +412,12 @@ def start(folder, project, task, stamp, workspace, path=None):
             raise uncertain('another checkout request is pending reconciliation')
         lead = reconcile(folder, workspace, Owner(), task)
     else:
-        checkout, git, linked = worktree(path if path is not None else Path.cwd())
+        checkout, repository, linked = worktree(path if path is not None else Path.cwd())
         owner = Owner() if (path is not None or linked) and owner_root() is not None else None
-        if owner is not None and git:
-            lead, _ = claim(folder, workspace, owner, task, 'lead', project, checkout)
+        if owner is not None and repository is not None:
+            if path is None and not any(repository.matches(row) for row in project.get('bindings', [])):
+                raise LifecycleError('select the lead checkout explicitly for this task', 'needs_choice')
+            lead, _ = claim(folder, workspace, owner, task, 'lead', project.get('id'), checkout)
         elif owner is not None:
             owner.catalog()
     changed = mark_started(folder, stamp)
@@ -412,7 +426,7 @@ def start(folder, project, task, stamp, workspace, path=None):
     return outcome('Task is open for unbound work in the current environment.', changed=changed)
 
 
-def attach(folder, project, task, stamp, workspace, path):
+def attach(folder, project, task, workspace, path):
     lead = binding(workspace, 'lead')
     if lead is None:
         raise LifecycleError('select and verify the lead checkout before attaching another', 'needs_choice')
@@ -420,8 +434,8 @@ def attach(folder, project, task, stamp, workspace, path):
         raise uncertain('finish starting the task before attaching another checkout')
     owner = Owner()
     verify_grant(owner, lead, task)
-    checkout, git, _ = worktree(path)
-    if not git:
+    checkout, repository, _ = worktree(path)
+    if repository is None:
         raise LifecycleError('an attached checkout must be a Git worktree')
     attached, changed = claim(folder, workspace, owner, task, 'attached', project, checkout)
     return outcome('Attached checkout verified.', changed=changed, checkout=attached)
