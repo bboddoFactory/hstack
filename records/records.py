@@ -10,6 +10,8 @@ Usage:
   records.py decide      <project> "<decision>"
   records.py list        [<project>] [--state todo|doing|done|cancelled]
   records.py lint        <project folder or record file> [...]
+  records.py read        <project> <shared Markdown path>
+  records.py write       <project> <shared Markdown path> --revision <revision>  (Markdown on stdin)
   records.py migrate     <project> [--dry-run]
   records.py resolve [--registered]
 Records root: run records.py where. resolve prints the current folder's project name.
@@ -29,7 +31,8 @@ from pathlib import Path
 from zoneinfo import ZoneInfo
 
 sys.dont_write_bytecode = True
-import identity
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import identity, maps
 
 PROBLEMS = []
 
@@ -67,30 +70,34 @@ def check_product(project):
 
 
 def check_product_file(path):
-    text = open(path, encoding='utf-8').read()
+    with open(path, encoding='utf-8') as file:
+        check_product_text(path, file.read())
+
+
+def check_product_text(path, text, report=problem):
     if len(text) > PRODUCT_MAX:
-        problem(path, f'{len(text)} characters, over {PRODUCT_MAX}; move details to task.md, history.md or conventions.md')
+        report(path, f'{len(text)} characters, over {PRODUCT_MAX}; move details to task.md, history.md or conventions.md')
     head, body = front_matter(text)
     if head is None or not re.search(r'^summary:\s*\S', head, re.M):
-        problem(path, 'front matter needs a summary line')
+        report(path, 'front matter needs a summary line')
     found = sections(body)
     for name in found:
         if name not in PRODUCT_SECTIONS:
-            problem(path, f'section "## {name}" is not in the template')
+            report(path, f'section "## {name}" is not in the template')
     for name in PRODUCT_SECTIONS:
         if name not in found:
-            problem(path, f'section "## {name}" is missing')
+            report(path, f'section "## {name}" is missing')
     known = [n for n in found if n in PRODUCT_SECTIONS]
     if known != [n for n in PRODUCT_SECTIONS if n in known]:
-        problem(path, 'sections are out of order; expected ' + ', '.join(PRODUCT_SECTIONS))
+        report(path, 'sections are out of order; expected ' + ', '.join(PRODUCT_SECTIONS))
     for line in section_text(body, 'Works now').splitlines():
         if line.startswith('- '):
             if not WORKS_NOW_LINE.fullmatch(line):
-                problem(path, f'Works now line needs a final link to tasks/<work-name>/task.md: {line[:60]}')
+                report(path, f'Works now line needs a final link to tasks/<work-name>/task.md: {line[:60]}')
             else:
                 link = list(TASK_LINK.finditer(line))[-1]
                 if not os.path.isfile(os.path.join(os.path.dirname(path), link.group(1))):
-                    problem(path, f'Works now line links {link.group(1)}, which does not exist')
+                    report(path, f'Works now line links {link.group(1)}, which does not exist')
 
 
 VERSION_LINE = re.compile(r'\d+\.\d+\.\d+\n?')
@@ -145,14 +152,38 @@ def check_conventions(project):
 
 
 def check_conventions_file(path):
-    text = open(path, encoding='utf-8').read()
+    with open(path, encoding='utf-8') as file:
+        check_conventions_text(path, file.read())
+
+
+def check_conventions_text(path, text, report=problem):
     if len(text) > CONVENTIONS_MAX:
-        problem(path, f'{len(text)} characters, over {CONVENTIONS_MAX}')
+        report(path, f'{len(text)} characters, over {CONVENTIONS_MAX}')
     if not re.match(r'# Conventions: \S', text):
-        problem(path, 'first line must be the title "# Conventions: <project>"')
+        report(path, 'first line must be the title "# Conventions: <project>"')
     for n, line in enumerate(text.splitlines(), 1):
         if line.startswith('- ') and not ('Why:' in line and 'Source:' in line):
-            problem(path, f'line {n} needs "Why:" and "Source:": {line[:60]}')
+            report(path, f'line {n} needs "Why:" and "Source:": {line[:60]}')
+
+
+def check_story_map_text(path, text, report=problem):
+    if not text.strip():
+        report(path, 'Story Map is empty')
+
+
+def check_story_map_file(path):
+    try:
+        with maps.directory(Path(path).parent) as folder:
+            current, _ = maps.snapshot(folder, 'story-map.md')
+        check_story_map_text(path, current['text'])
+    except (maps.MapError, OSError) as exc:
+        problem(path, str(exc))
+
+
+def check_story_map(project):
+    path = Path(project) / 'story-map.md'
+    if os.path.lexists(path):
+        check_story_map_file(path)
 
 
 TASK_SECTIONS = ['Why', 'Spec', 'Candidate means', 'Decided', 'Results and open']
@@ -392,7 +423,7 @@ def work_item_folder(path):
 
 
 PROJECT_NAMES = {'product.md', 'hstack-version', 'history.md', 'conventions.md', 'interaction', 'tasks',
-                 identity.METADATA}
+                 identity.METADATA, 'map', 'story-map.md'}
 
 
 def check_project_top(project):
@@ -412,10 +443,16 @@ def check_identity_file(path):
 
 FILE_CHECKS = {'product.md': check_product_file, 'hstack-version': check_hstack_version_file,
                'history.md': check_history_file, 'conventions.md': check_conventions_file,
-               'task.md': check_task_file, 'log.md': check_work_log, 'layers.md': check_layers,
-               identity.METADATA: check_identity_file}
+               'story-map.md': check_story_map_file, 'task.md': check_task_file, 'log.md': check_work_log,
+               'layers.md': check_layers, identity.METADATA: check_identity_file}
 CHECKS = [check_project_top, check_product, check_hstack_version, check_history, check_conventions,
-          check_interaction, check_tasks]
+          check_story_map, check_interaction, check_tasks]
+
+
+def map_project(path):
+    for folder in (path, *path.parents):
+        if folder.name == 'map' and (folder.parent / 'product.md').is_file():
+            return folder.parent
 
 
 def check_deleted(project, targets):
@@ -457,15 +494,23 @@ def check_deleted(project, targets):
 def lint(targets, deleted_project=None, deleted_targets=()):
     interaction_indexes = set()
     question_folders = set()
+    map_projects = {}
     for target in targets:
+        path = Path(os.path.abspath(target))
+        project = map_project(path)
+        if project is not None:
+            map_projects[project] = True
+            if path != project / 'map' and not os.path.lexists(path):
+                problem(path, 'map path does not exist')
+            continue
         if os.path.isdir(target):
             data = check_identity_file(Path(target) / identity.METADATA)
             if identity.identity_only(Path(target), data):
                 continue
             for check in CHECKS:
                 check(target)
+            map_projects.setdefault(path, False)
             continue
-        path = Path(os.path.abspath(target))
         folder = interaction_folder(path)
         work = work_item_folder(path)
         if folder is not None:
@@ -494,6 +539,9 @@ def lint(targets, deleted_project=None, deleted_targets=()):
             problem(index, 'missing interaction index')
     if deleted_project is not None:
         check_deleted(deleted_project, deleted_targets)
+    for project, required in sorted(map_projects.items()):
+        for path, message in maps.check_map(project, required=required):
+            problem(project / path, message)
     for p in PROBLEMS:
         print(p)
     return 2 if PROBLEMS else 0
@@ -589,6 +637,36 @@ def project_dir(project):
     if not os.path.isdir(path):
         raise Refuse(f'project "{project}" does not exist')
     return path
+
+
+def shared_record_project(project):
+    project = project_name(project)
+    if any(char in project for char in ('\\', ':', '\x00')):
+        raise Refuse('project name must be a single non-empty folder name')
+    return project
+
+
+def read_record(project, path):
+    print(json.dumps(maps.read_record(root(), shared_record_project(project), path)))
+
+
+SHARED_CHECKS = {'product.md': check_product_text, 'conventions.md': check_conventions_text,
+                 'story-map.md': check_story_map_text}
+
+
+def write_record(project, path, option, revision):
+    if option != '--revision':
+        raise Refuse('records write requires --revision <revision>')
+    project = shared_record_project(project)
+
+    def validate(record, draft):
+        issues = []
+        text = draft.replace('\r\n', '\n').replace('\r', '\n')
+        SHARED_CHECKS[record.name](Path(root(), project, record), text,
+                                   lambda file, message: issues.append((file, message)))
+        return issues
+
+    print(json.dumps(maps.write_record(root(), project, path, revision, sys.stdin.buffer.read(), validate)))
 
 
 def task_dir(project, work):
@@ -993,15 +1071,24 @@ def main(argv):
                 raise Refuse('list takes at most one project')
             list_items(args[0] if args else None, state)
             return 0
-        commands = {'new-project': new_project, 'opt-out': opt_out, 'new-task': new_task, 'log': log,
-                    'close': close, 'decide': decide, 'migrate': migrate}
+        commands = {'opt-out': opt_out, 'new-project': new_project, 'new-task': new_task, 'log': log, 'close': close,
+                    'decide': decide, 'migrate': migrate, 'read': read_record, 'write': write_record}
         if cmd not in commands:
             raise Refuse(f'unknown command "{cmd}"')
         try:
             commands[cmd](*args)
         except TypeError:
             raise Refuse(f'wrong arguments for {cmd}; see usage')
-    except (Refuse, identity.IdentityError) as e:
+    except maps.StaleRevision as e:
+        print(json.dumps(e.current))
+        print(f'refused: {e}', file=sys.stderr)
+        return 1
+    except (Refuse, identity.IdentityError, maps.MapError) as e:
+        print(f'refused: {e}', file=sys.stderr)
+        return 1
+    except OSError as e:
+        if cmd not in ('read', 'write'):
+            raise
         print(f'refused: {e}', file=sys.stderr)
         return 1
     return 0
