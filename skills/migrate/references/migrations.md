@@ -1,8 +1,13 @@
 # What changed per version
 
-A summary for people: what each version changed in project records. Migrate does not follow it; it brings records to the current shape in one go by records/ and lint (skills/migrate/SKILL.md). The newest version goes on top. A version with no effect on records says so in one line. Earlier entries described the old layout and are in git history.
+Read every applicable entry before migrating. The current record definitions and CLI checks govern the final shape.
 
----
+## 0.22.0 (release candidate)
+
+- Back up external records on each execution host. Preserve an existing project ID. Confirm local identity before binding. Never copy grants between hosts or add metadata to a source checkout.
+- Preview older layouts and already relocated projects. Preserve the Product summary, goals, users, value and principles. Separate journeys and current coverage into story-map.md. Preserve links and review conflicts or missing context with the user. Propose tasks for unresolved decisions. Never infer delivery from an open task.
+- Offer onboarding to fill gaps and establish a verified Project Map. Respect opt-out. Keep existing historical closures. Newly closed tasks require five findings and conversational approval.
+- Install the compatible Herdr target service before enabling managed launches. Keep a backup of the previous installation and records. Reconcile active claims before rollback.
 
 ## 0.21.1 (2026-12-13)
 

@@ -62,7 +62,7 @@ For work without code, the main writes down before the maker starts how done wil
 
 ## 4. Hand it to the implementer
 
-Code is written in the work item's worktree (docs/agent-calls.md has the place). Create it, on a branch named after the work item, before the first layer is handed over. Write the request at `impl/layer-<n>/request.md` from [the request template](references/request.md) and give it to the seat below; the report comes back beside it.
+Code is written in the work item's worktree (docs/agent-calls.md has the place). Reuse the assigned checkout. Confirm ownership through the CLI before the first edit and isolate concurrent layers as described below. Write the request at `impl/layer-<n>/request.md` from [the request template](references/request.md) and give it to the seat below; the report comes back beside it.
 
 While waiting, talk the next layer's open points and scenarios through with the user. Layers that §1 marks to be built at the same time are handed over together, each in its own worktree beside the work item's (`<work-name>-layer-<n>`), and merged into the work item's branch after the check. If the merge conflicts, the main resolves it and runs both layers' tests again.
 
@@ -89,7 +89,7 @@ Read the status line first.
 
 Write `impl/layer-<n>/summary.md`: what was checked and the evidence, what is unchecked, and the decisions the main made for the user (what, why, what it costs if wrong). Commit on the work item's branch. Then tell the user what changed as they will see it, what to check and where, and the decisions made for them. When the user has checked, mark the row done in layers.md.
 
-The worktree is merged and removed when the work item closes, by the Ship line in layers.md.
+Follow the Ship line in layers.md for integration. Task closure retains all worktrees. Remove one only on a separate confirmed request after fresh checks. Always preserve the Git primary checkout.
 
 ## Delegation
 

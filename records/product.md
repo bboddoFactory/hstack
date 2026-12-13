@@ -13,42 +13,34 @@ summary: "One sentence: the goal"
 
 # <Product name>
 
-## Goal
-What it is when done. Why we build it. What success looks like, in terms visible from outside.
+## Purpose
+### Problem
+<What goes wrong today, for whom and why it matters>
+### Goal
+<The lasting change this product should bring>
 
-## Users and scenes
-- <who>: <their situation>. Uses it <when, where, on what device> (seen | expected)
+## Users
+### Personas
+<People, motivations and constraints>
+### Scenes
+<When, where and how they encounter the problem. Distinguish observed from expected.>
+
+## Value
+### Core Value
+<The benefit that makes this worth choosing>
+### Success Criteria
+<Observable outcomes that would show the product delivers that benefit>
 
 ## Principles
-1. <rule every work item keeps>
-
-## Not doing
-- <what we deliberately do not do> — <why>
-
-## Works now
-- <what a user can do now, or a known limit> — [<work-name>](tasks/<work-name>/task.md)
-
-## Open questions
-- <open question about goal or scope>
+### Product Principles
+<Trade-offs that guide repeated decisions>
+### Non-goals
+<Boundaries that should survive a release>
 ```
 
 ## Rules
 
-- The six `##` sections, in this order, and no others. `###` inside a section is fine.
-- At most 6,000 characters. Study notes, candidate lists, and history do not belong here.
-- `summary` is the goal in one sentence; the hub shows it under the project name.
-- Current state only.
-- "Works now" holds the current state and known limits. Each line ends with a link to the work item behind it; how it was checked belongs in that task's results. For a product getting records for the first time, link the work item that started them.
-- For an existing product (e.g. at work), write "the goal as I understand it" and ask a person what code cannot tell.
-
-## Not here
-
-| Tempting content | Goes to |
-|---|---|
-| One feature's spec or behavior | the work item's task.md |
-| Work state, candidates, plans | task.md state |
-| Results of finished work, goal changes | history.md |
-| Discussion and reasons | the work item's log.md |
-| Standards to keep in this project | conventions.md |
-
-`hstack records lint` checks the rules above.
+- Keep the four sections and eight subsections in this order. Retain a one-sentence summary for the hub. Limit the record to 6,000 characters.
+- Ask about gaps in goals and intent. Repository evidence alone cannot settle them.
+- Keep release scope, current support and milestones out of Product. The Story Map describes journeys and delivered outcomes. A task holds its own spec and progress.
+- Resolve open questions in conversation or propose a task for a decision that needs follow-up. Record confirmed decisions in History and durable working standards in Conventions.

@@ -2,6 +2,8 @@
 The old commands' own rules are in test_records_cli.py, test_lint_records.py, test_records_root.py, test_records_migrate.py.
 Run: python3 -m unittest records/test_hstack_cli.py"""
 import os
+import json
+import uuid
 from pathlib import Path
 import re
 import subprocess
@@ -70,7 +72,15 @@ class SameAsRecordsPy(Temp):
                     results.append((r.returncode, r.stdout.replace(str(root), '<root>'), r.stderr.replace(str(root), '<root>')))
                 self.assertEqual(results[0], results[1])
                 self.assertEqual(results[1][0], code, results[1])
-        self.assertEqual(self.tree(old_root), self.tree(self.root))
+        trees = [self.tree(root) for root in (old_root, self.root)]
+        ids = []
+        for tree in trees:
+            key = 'bakery/project.json'
+            metadata = json.loads(tree[key])
+            ids.append(uuid.UUID(metadata.pop('id')))
+            tree[key] = metadata
+        self.assertNotEqual(*ids)
+        self.assertEqual(*trees)
         self.assertIn('bakery/history.md', self.tree(self.root))
 
     def test_lint_reports_a_problem_once_and_exits_2(self):

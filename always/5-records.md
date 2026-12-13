@@ -1,11 +1,17 @@
 ## Records live only in a work item
 
-Work items exist for the log: when who did what and why stays findable. Records are kept only inside a work item: files in its folder, and the project files it updates (product.md, conventions.md, history.md, interaction/). Work done without one keeps no records.
+Work items exist for the log: when who did what and why stays findable. Records are kept only inside a work item: files in its folder, and the project files it updates (Product, Story Map, Project Map, Conventions, History and Interaction). Work done without one keeps no records.
 
 - **Whether the work leaves anything decides whether to ask.** Work that only answers in the conversation, by reading or running things, needs no work item.
 - Work that leaves anything (code or files created, changed or deleted, a decision or result to keep, a delegation) starts by asking "Open a work item?"; the main never opens one on its own. If the user opens it (register the project first if needed), the work runs inside it; if the user says to go without one, go without one and keep no records. A delegation needs a work item, because its request and reports live there: without one, the main does the work itself or says a work item is needed. Judge by the whole request, not the step at hand: "just fix it" leaves changed code, so the question comes before reproducing the bug. A few reads to see where the request belongs are fine; reading to find the cause is investigation and comes after the question. Inside a work item, investigation, reproduction and the spec happen in whatever order the work needs; only the change waits for a confirmed spec. For a delegated question, the question is the spec: what to find out, how far, what counts as an answer.
 - A small fix in a work item has a one-line spec saying what changes and why it counts as small. It counts as small when what to change and how is already settled, the impact stays in that part (it touches no new behavior, processing rule, design decision, stored data, or format exchanged with the outside), and the result can be checked directly and undone easily. Do not judge smallness by line or file count alone. The main makes a small fix itself, without layer, and checks the result directly; if it turns out not to be small, it stops and says so, and the work goes by work-frame's table like any other.
 - A fact needed while working goes into the work item already open.
+
+## Starting work
+
+Registering a task creates only its records. Check the current project and task through the CLI before starting or resuming. Continue the existing task when bound. Report an active lead's location and switch or relay only on request. Stop on ambiguous identity.
+
+In the primary checkout, investigation, design and external records can proceed unbound. Bind on explicit request or when starting in a linked checkout. Before the first repository edit, including experiments or delegated edits, offer a separate worktree when possible. Respect a decision to stay. Confirm ownership before writing. A task has one lead and can attach more checkouts. Each checkout serves at most one open task.
 
 ## Shared knowledge
 
@@ -36,4 +42,5 @@ Work items exist for the log: when who did what and why stays findable. Records 
 
 **Closing**
 - **Review before closing.** Before closing work that touched something costly to undo (stored data, security, what is sent or published) or added a flow a person goes through, say in one line whether to review it first; otherwise say in one line that it closes without review.
-- When the user agrees the work is done or dropped, close it and check its history entry. If product support changed, update Works now in product.md and link the closed work item. If the work confirmed a standard to keep, add it to conventions.md; if it showed one was wrong, narrow or remove it.
+- For either outcome present five findings in conversation. Check Product direction, Story Map journeys and delivery, Project Map evidence on the merged baseline, Interaction decisions and Conventions. Give an update reference or a specific reason for no change for each, including missing documents. Check deferred verification, local changes and merge state for every bound checkout.
+- Ask the user to confirm done or cancelled. Silence or refusal leaves the task open. Use the CLI with the reviewed findings, verify History, Log and release of the matching claims. Retain the checkouts and tabs. Removal requires its own request and fresh checks.
