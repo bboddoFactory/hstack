@@ -22,6 +22,10 @@ COMMANDS = {
         'log': ('log', 3, 3, '<project> <work-name> "<text>"', 'Add a timestamped line to log.md.'),
         'close': ('close', 4, 4, '<project> <work-name> done|cancelled "<result>"', 'Close a work item and add it to history.md.'),
     },
+    'story': {
+        'select': ('story-select', 4, 4, '<project> "<outcome>" <work-name> "<title>"',
+                   'Reuse open work for an outcome or create and link a task. Starts nothing.'),
+    },
     'records': {
         'where': ('where', 0, 0, '', 'Print the records root.'),
         'lint': ('lint', 1, None, '<project folder or record file> [...]', 'Print one line per problem; exit 2 if there is any.'),
@@ -30,6 +34,8 @@ COMMANDS = {
         'write': ('write', 4, 4, '<project> <shared Markdown path> --revision <revision>',
                   'Save Markdown from stdin and print its revision. A stale save returns the current record.'),
         'migrate': ('migrate', 1, 2, '<project> [--dry-run]', 'Move one project from the old records layout.'),
+        'migrate-product': ('migrate-product', 1, 2, '<project> [--dry-run]',
+                            'Extract a legacy Story Map and migrate Product to its current template.'),
     },
 }
 READ_ONLY = {'resolve', 'list', 'where', 'lint', 'read'}
@@ -77,7 +83,7 @@ def main(argv):
         if isinstance(e, OSError):
             detail = str(e)
         else:
-            ours = (__file__, records.__file__)  # the library line that raised says nothing about the cause
+            ours = (__file__, records.__file__, records.stories.__file__)
             frame = [f for f in traceback.extract_tb(e.__traceback__) if f.filename in ours][-1]
             detail = f'{type(e).__name__} at {os.path.basename(frame.filename)}:{frame.lineno}'
         print(f'hstack {group} {action} failed: {detail}', file=sys.stderr)
