@@ -346,8 +346,10 @@ def execute_run(a, batch, case, case_dir, fixture, src, n, problems):
             for where, snap in snaps.items():
                 common.write_text(os.path.join(run_dir, f'turn{t}-{where}.diff'), snap.delta())
             if env.records_environ(meta['env']) and os.path.isdir(records):  # zero-base case: no project records, nothing to lint
-                lint = subprocess.run([sys.executable, os.path.join(meta['env'], 'hstack', 'records', 'records.py'),
-                                       'lint', records], capture_output=True, text=True,
+                hstack = os.path.join(meta['env'], 'hstack')
+                cli = os.path.join(hstack, 'bin', 'hstack')
+                command = [cli, 'records'] if os.path.isfile(cli) else [os.path.join(hstack, 'records', 'records.py')]
+                lint = subprocess.run([sys.executable, *command, 'lint', records], capture_output=True, text=True,
                                       env=env.child_environ(env.records_environ(meta['env'])))
                 output = lint.stdout + lint.stderr
                 if lint.returncode and not output.strip():
