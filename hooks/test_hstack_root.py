@@ -34,7 +34,7 @@ class HstackRoot(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d:
             moved = Path(d) / 'elsewhere' / 'hstack-copy'
             moved.mkdir(parents=True)
-            subprocess.run(['cp', '-R', str(ROOT / 'always'), str(ROOT / 'hooks'), str(moved)], check=True)
+            subprocess.run(['cp', '-R', str(ROOT / 'always'), str(ROOT / 'hooks'), str(ROOT / 'records'), str(moved)], check=True)
             self.assertEqual(session_start(moved).splitlines()[0], f'hstack root: {moved}')
 
     def test_texts_name_no_fixed_hstack_folder(self):
