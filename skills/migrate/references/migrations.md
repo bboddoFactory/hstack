@@ -4,7 +4,8 @@ Read every applicable entry before migrating. The current record definitions and
 
 ## 0.22.1 (2026-12-14)
 
-- Correct session identification and managed worker verification. Update the Herdr sidebar service alongside this plugin. No effect on records.
+- This patch corrects session identification and managed worker verification. No record conversion is needed from 0.22.0. For older projects, also follow the entries below.
+- Update the Herdr sidebar service and Desktop client together to the matching 0.1.1 package on each target before using managed workers. Restart the supervisor and check the Core ID and records root using the [setup checks](../../../README.md#managed-work-in-herdr). Reopen the agent and confirm hook trust. Keep active claims and receipts on their original host.
 
 ## 0.22.0 (2026-12-14)
 

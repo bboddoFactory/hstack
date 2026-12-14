@@ -91,9 +91,37 @@ On a new computer, complete the normal CLI sign-in for each product you use and 
 
 Back up external project records on the execution host. Read the [version notes](skills/migrate/references/migrations.md) for releases between the recorded and target versions. Use the migrate skill with the selected projects. Even records already outside the repository may need attention. Keep the previous installation and source records until validation finishes.
 
+For an existing Codex installation backed by the local clone, update and check the source first. Use the same shell and operating system as the agent. Stop if the update fails or the versions differ.
+
+```sh
+cd "$HOME/workspace/hstack"
+git pull --ff-only
+python3 -c 'import json; print(json.load(open(".claude-plugin/plugin.json"))["version"])'
+codex plugin add hstack@hstack --json
+codex plugin list --json
+```
+
+For Claude Code with the GitHub marketplace, run `claude plugin marketplace update hstack`, then `claude plugin update hstack@hstack` and `claude plugin list`. Open a fresh session and check hook trust. Updating one provider leaves the other provider unchanged.
+
+Use `hstack records where` to locate the records before making a backup. Compare each project's `hstack-version` with the installed plugin. If a project skipped releases, read **every intervening entry** in the [migration notes](skills/migrate/references/migrations.md). Run the migrate skill for existing records in the environment where they live. A blank installation can start with onboarding. Do not change a version marker by hand.
+
 ### Managed work in Herdr
 
-Use the plugin's `bin/hstack` on the machine running Core. On Windows Desktop with WSL Core, run the CLI, provider and sidebar service in the same WSL distribution. Set `HSTACK_OWNER` to the absolute owner directory of that installation. Share the same `HSTACK_RECORDS` directory with the service. Keep each execution host's records local.
+Install the matching sidebar service first. For Windows Desktop with WSL Core, run the following in the selected Linux distribution, along with Git, the provider CLI and the supervisor. Keep the Windows Desktop profile on Windows. Use the same Linux user for the supervisor and lead. Each Core keeps its own records and grants.
+
+The example uses the clone above and a sidebar package under `~/.local/share/herdr-sidebar`. If your installed plugin differs from the clone, use the matching plugin directory instead. Set these variables in the shell that starts each process. For a persistent setup, put them in the shell or service configuration loaded by those processes.
+
+```sh
+export PATH="$HOME/workspace/hstack/bin:$PATH"
+export HSTACK_OWNER="$HOME/.local/share/herdr-sidebar/owner"
+export HSTACK_RECORDS="${HSTACK_RECORDS:-${XDG_DATA_HOME:-$HOME/.local/share}/hstack/projects}"
+command -v hstack
+hstack records where
+hc server status
+python3 -c 'import json,os,pathlib; cfg=json.loads((pathlib.Path(os.environ["HSTACK_OWNER"])/"settings.json").read_text()); print(cfg["target"],cfg["package"])'
+```
+
+Compare the printed target with `core.id`. Stop on a mismatch. Check the same values inside a newly opened Herdr terminal before starting the agent. A variable exported only in a separate setup shell may be missing there. Run the next checks from the intended project checkout.
 
 - Check `hstack project resolve --registered` and `hstack task list <project>`. Confirm project ownership before binding a new folder. Registration creates no terminal.
 - Use `hstack task start --help` before selecting a checkout. Ask before moving work from the primary checkout. Verify the assigned location before editing. Use `hstack task attach` for an additional checkout and `hstack task resume` for the original lead.
