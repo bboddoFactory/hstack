@@ -162,8 +162,12 @@ def owner_directory():
 
 def delegate_prompt(args, request, report, *, lead=None, context):
     routing = (
-        f"Lead terminal: {lead} on this Herdr target. Verify your own terminal and its lead "
-        "before acting. Send decision questions to that lead with evidence and impact, then "
+        f"Lead terminal: {lead} on this Herdr target. Use the identity verified by the launcher "
+        "in the Herdr launch receipt appended below. If missing or conflicting, stop with needs-context. "
+        "Do not repeat terminal discovery or read other panes. For an authorized lead message use "
+        "hc send to that lead. If sandbox access to the socket is required, request one-time "
+        "approval for that exact send before executing it. Never retry an uncertain send. "
+        "Send decision questions to that lead with evidence and impact, then "
         "end this turn and wait in the same session. If the lead cannot be reached, leave the "
         "issue pending and report needs-context. Prompt the user directly only for a verified "
         "execution permission block on an assigned action. A tool name, waiting indicator or "

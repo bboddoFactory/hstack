@@ -17,7 +17,7 @@ class Preflight(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d:
             cwd = Path(d).resolve()
             env = dict(HOME=d, HSTACK_RECORDS=d+'/records', PATH=os.environ['PATH'],
-                       CODEX_PLUGIN_ROOT=str(ROOT))
+                       CLAUDE_PLUGIN_ROOT=str(ROOT), CODEX_THREAD_ID='inherited')
             project = cwd/'records'/'bakery'
             project.mkdir(parents=True)
             directory = cwd/'bakery'
@@ -33,7 +33,8 @@ class Preflight(unittest.TestCase):
                 'checkouts':[dict(project=pid,target='local',role='lead',path=str(directory),
                                   checkout='local-checkout', grant='a'*32)]}))
             def read(session):
-                event = dict(hook_event_name='SessionStart',source='resume',cwd=str(directory),session_id=session)
+                event = dict(hook_event_name='SessionStart',source='resume',cwd=str(directory),session_id=session,
+                             transcript_path=str(cwd / f'rollout-2026-12-14T09-10-40-{session}.jsonl'))
                 output = subprocess.check_output([os.sys.executable,ROOT/'hooks/session-start.py'],
                     text=True, input=json.dumps(event),env=env,cwd=directory)
                 text = json.loads(output)['hookSpecificOutput']['additionalContext']
@@ -43,3 +44,26 @@ class Preflight(unittest.TestCase):
             self.assertIsNone(read('other')['task'])
             (task/'task.md').write_text('---\nstate: done\n---\n# Order bread\n')
             self.assertIsNone(read(sid)['task'])
+
+    def test_provider_and_role_from_host_session(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            sid = '08caa4aa-4462-4b33-87e4-9f3ac94376aa'
+            base = dict(HOME=tmp, HSTACK_RECORDS=tmp+'/store', PATH=os.environ['PATH'],
+                        CLAUDE_PLUGIN_ROOT=str(ROOT))
+            def read(name, extra=None, **fields):
+                event = dict(hook_event_name='SessionStart',source='startup',cwd=tmp,
+                             session_id=sid,transcript_path=tmp+'/'+name) | fields
+                out = subprocess.check_output([os.sys.executable,ROOT/'hooks/session-start.py'],
+                    input=json.dumps(event),text=True,env=base | (extra or {}))
+                text = json.loads(out)['hookSpecificOutput']['additionalContext']
+                context = json.loads(text.splitlines()[0].split(': ',1)[1])
+                return context['runtime'], context['role'], 'Onboarding eligibility:' in text
+            codex = f'rollout-2026-12-14T09-10-40-{sid}.jsonl'
+            self.assertEqual(read(codex), ('codex','lead',True))
+            self.assertEqual(read('rollout-parent_' + sid + '.jsonl'), ('codex','lead',True))
+            self.assertEqual(read(codex, {'HSTACK_ROLE':'delegate'}), ('codex','delegate',False))
+            self.assertEqual(read(codex, agent_id='child'), ('codex','delegate',False))
+            self.assertEqual(read(codex, {'HSTACK_ROLE':'unexpected'}), ('codex','unknown',False))
+            self.assertEqual(read(sid+'.jsonl', {'CODEX_THREAD_ID':'inherited'}), ('claude','lead',True))
+            self.assertEqual(read('rollout-other.jsonl'), ('unknown','unknown',False))
+            self.assertEqual(read(codex, {'HSTACK_ROLE':'lead'}, role='delegate'), ('codex','unknown',False))

@@ -162,6 +162,8 @@ def submit(owner, request, **payload):
             "assignment": "Check bread order", "command": "codex", "model": "gpt-6.10-sol",
             "effort": "high",
         })
+        self.assertIn("verified by the launcher", call["prompt"])
+        self.assertIn("one-time", call["prompt"])
         self.assertIn("Send decision questions to that lead", call["prompt"])
         self.assertIn("verified execution permission block", call["prompt"])
         self.assertIn("stay available for review", call["prompt"])

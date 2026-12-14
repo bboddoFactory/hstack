@@ -2,6 +2,10 @@
 
 Read every applicable entry before migrating. The current record definitions and CLI checks govern the final shape.
 
+## 0.22.1 (2026-12-14)
+
+- Correct session identification and managed worker verification. Update the Herdr sidebar service alongside this plugin. No effect on records.
+
 ## 0.22.0 (2026-12-14)
 
 - Back up external records on each execution host. Preserve an existing project ID. Confirm local identity before binding. Never copy grants between hosts or add metadata to a source checkout.

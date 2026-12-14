@@ -14,11 +14,32 @@ import onboarding
 import records
 
 
-def session_role(event):
+def session_host(event):
+    # Codex also sets CLAUDE_PLUGIN_ROOT. A parent shell's thread ID can
+    # belong to another conversation. Prefer this event's own transcript.
+    sid = event.get('session_id')
+    path = event.get('transcript_path')
+    if isinstance(path, str) and path and isinstance(sid, str) and sid:
+        name = Path(path).name
+        if name.startswith('rollout-') and name.endswith(('-' + sid + '.jsonl', '_' + sid + '.jsonl')):
+            return 'codex', True
+        if name == sid + '.jsonl':
+            return 'claude', True
+        return 'unknown', False
+    if os.environ.get('CODEX_PLUGIN_ROOT') or (sid and sid == os.environ.get('CODEX_THREAD_ID')):
+        return 'codex', False
+    if os.environ.get('CLAUDE_PLUGIN_ROOT'):
+        return 'claude', False
+    return 'unknown', False
+
+
+def session_role(event, identified):
     if event.get('agent_id') or event.get('agent_type'):
         return 'delegate'
     signals = {signal for signal in (event.get('role'), os.environ.get('HSTACK_ROLE'))
                if isinstance(signal, str) and signal}
+    if not signals and identified:
+        return 'lead'
     if len(signals) == 1 and signals <= {'lead', 'delegate'}:
         return signals.pop()
     return 'unknown'
@@ -59,7 +80,8 @@ def context(event):
     if not isinstance(raw_cwd, str) or '\0' in raw_cwd or not Path(raw_cwd).is_absolute():
         return None
     session_id = event.get('session_id')
-    role = session_role(event)
+    runtime, identified = session_host(event)
+    role = session_role(event, identified)
     store = Path(records.root())
     cwd = Path(raw_cwd).resolve(strict=True)
     project = worktree = None
@@ -73,11 +95,9 @@ def context(event):
             worktree = git_root.stdout.removesuffix('\n')
     except OSError:
         pass
-    runtime = ('claude' if os.environ.get('CLAUDE_PLUGIN_ROOT') else
-               'codex' if os.environ.get('CODEX_PLUGIN_ROOT') else 'unknown')
     task = None if role == 'delegate' else session_task(
         store, project, worktree or str(cwd), runtime, session_id)
-    if task and role == 'unknown':
+    if task and role == 'unknown' and not (event.get('role') or os.environ.get('HSTACK_ROLE')):
         role = 'lead'
     context = {'runtime': runtime, 'host': socket.gethostname(), 'project': project,
                'worktree': worktree, 'task': task, 'role': role}
