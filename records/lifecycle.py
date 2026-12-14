@@ -243,7 +243,11 @@ class Owner:
         try:
             with socket.socket(socket.AF_UNIX) as conn:
                 conn.settimeout(5)
-                conn.connect(str(self.root / 'ipc'))
+                try:
+                    conn.connect(str(self.root / 'ipc'))
+                except PermissionError:
+                    raise uncertain('Herdr Owner socket permission denied before sending. '
+                                    'Check access from the lead terminal and reconcile any pending claim.') from None
                 conn.sendall(json.dumps(req).encode() + b'\n')
                 with conn.makefile('rb') as stream:
                     limit = 4 * 1024 * 1024
@@ -455,7 +459,11 @@ def start(folder, project, task, stamp, workspace, path=None):
     changed = mark_started(folder, stamp)
     if lead:
         return outcome('Task has a verified lead checkout.', changed=True, checkout=lead)
-    return outcome('Task is open for unbound work in the current environment.', changed=changed)
+    message = 'Task is open for unbound work in the current environment.'
+    if os.environ.get('HERDR_ENV') or os.environ.get('HC_TERMINAL_ID') or os.environ.get('HSTACK_OWNER'):
+        message += (' Before managed delegation, confirm a Git checkout with the user and '
+                    'repeat task start with --here in that checkout. Verify the returned checkout.')
+    return outcome(message, changed=changed)
 
 
 def attach(folder, project, task, workspace, path):

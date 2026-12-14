@@ -2,6 +2,10 @@
 
 Read every applicable entry before migrating. The current record definitions and CLI checks govern the final shape.
 
+## 0.22.3 (2026-12-14)
+
+- Managed handoff now distinguishes an unbound task, a pending claim and a missing Herdr terminal ID. No effect on records. Keep existing grants. For an open unbound task, follow [Managed work in Herdr](../../../README.md#managed-work-in-herdr) before delegating.
+
 ## 0.22.2 (2026-12-14)
 
 - Managed workers accept local Herdr terminal IDs containing digits and lowercase letters. No effect on records. Update the sidebar service on each Core host and restart Codex leads as described in [Managed work in Herdr](../../../README.md#managed-work-in-herdr). Existing task claims stay in place.

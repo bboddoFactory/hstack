@@ -7,6 +7,7 @@ import json
 import os
 from pathlib import Path
 import re
+import shlex
 import stat
 import subprocess
 import sys
@@ -38,8 +39,9 @@ def parser_for(action):
     parser = argparse.ArgumentParser(prog=f"hstack agent {action}", allow_abbrev=False)
     if action == "run":
         parser.description = (
-            "Start a delegate. In Herdr, submit once to the target service and return its "
-            "worker receipt. Outside Herdr and for --eval, stream the headless provider output."
+            "Start a delegate. Herdr requires a lead terminal and a bound checkout. "
+            "Submit once to the target service and return its worker receipt. "
+            "Outside Herdr and for --eval, stream the headless provider output."
         )
         parser.add_argument("--family", required=True, type=str.lower,
                             choices=sorted(CODEX_FAMILIES | CLAUDE_FAMILIES))
@@ -234,6 +236,11 @@ def managed(owner, request_id, operation, payload, *, dry_run, plan):
         return 0
     try:
         reply = submit_worker(owner, request_id, op=operation, **payload)
+    except PermissionError:
+        emit("uncertain", request_id=request_id,
+             message="Sidebar access failed with a permission error. Check the lead's access "
+                     "to the Owner and reconcile the same request ID before proceeding.")
+        return 1
     except (OSError, ValueError, KeyError, TypeError, ImportError, SyntaxError):
         reply = None
     if isinstance(reply, dict) and reply.get("ok") is True:
@@ -321,8 +328,20 @@ def run(args):
                 project_id = lifecycle.project_id(store, key)
                 workspace = lifecycle.load_workspace(folder, project_id)
                 binding = lifecycle.binding(workspace, "lead")
-                if not binding or workspace.get("pending"):
-                    raise AgentError("verify the lead checkout before delegating")
+                if workspace.get("pending"):
+                    raise AgentError("a checkout claim is pending. Reconcile the original request before delegating")
+                if not binding:
+                    command = shlex.join(["hstack", "task", "start", key, task, "--here"])
+                    message = (
+                        "This task is open but unbound. Managed delegation requires a lead checkout. "
+                        "After confirming the intended Git checkout with the user, run "
+                        f"this command and verify the returned checkout before retrying: {command}"
+                    )
+                    try:
+                        lead_terminal()
+                    except AgentError as error:
+                        raise AgentError(f"{error} {message}") from None
+                    raise AgentError(message)
                 for field, value in (("task", task), ("project", project_id),
                                      ("grant", binding["grant"]), ("checkout", binding["checkout"])):
                     if getattr(args, field) not in (None, value):

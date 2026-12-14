@@ -18,6 +18,10 @@ Each seat names one Codex model and one Claude model, so a product that is unava
 
 Use a fresh independent session per assignment through `hstack agent run`. Check the installed CLI and provider first. In Herdr use supervised interactive workers. If dispatch is unavailable or delivery uncertain, reconcile the original request before continuing. Never start a replacement headless worker. Outside Herdr and for evaluations keep headless execution. Do not use built-in subagents or plugin agent definitions. Respect subscription limits and obtain explicit approval before using a separately billed model.
 
+Before a managed call, including a read-only review, check that the lead runs in the intended Herdr terminal with its own `HC_TERMINAL_ID`. For a Codex lead missing that ID, resume with `codex --no-daemon resume <session-id>` in that terminal. Never supply an ID from another process.
+
+A task can be doing and still unbound. If it has no lead checkout, ask the user to choose one before delegating. In the confirmed Git checkout, verify `hstack project resolve --registered`, run `hstack task start <project> <task> --here` and check the returned lead path. If a claim is pending, reconcile the original claim. If the checkout is occupied, the service is unavailable or the user prefers to stay unbound, pause delegation. Preserve existing ownership. If sandbox access to the Owner socket is denied, request permission only for the intended command. Reconcile any uncertain result with its original request ID. Never use `--eval` to bypass the managed checks.
+
 The lead provides a request, report destination, permitted actions and a short assignment for the request list. Keep full prompts private. The runner supplies shared instructions, task context, identity and reporting rules. The skill selects family and effort. Resolve the newest available version within that family on the execution host. Preserve Claude aliases and the existing outage policy.
 
 ## Interactive work

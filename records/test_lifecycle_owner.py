@@ -138,6 +138,29 @@ class ManagedLifecycle(unittest.TestCase):
     def start(self, *options, **kwargs):
         return json.loads(self.call('task', 'start', 'shop', 'bread', *options, **kwargs))
 
+    def test_owner_socket_access_denied_does_not_claim(self):
+        # Simulate a sandbox that can read the endpoint but cannot connect.
+        (self.cwd / 'sitecustomize.py').write_text(
+            'import socket\ndef deny(*args): raise PermissionError()\n'
+            'socket.socket.connect = deny\n')
+        self.env['PYTHONPATH'] = str(self.cwd)
+        result = self.start('--here', returncode=1)
+        self.assertIn('permission', result['message'])
+        self.assertFalse(self.workspace.exists())
+        self.assertFalse(self.owner.calls)
+
+    def test_primary_planning_can_explicitly_bind_before_managed_handoff(self):
+        self.env['HERDR_ENV'] = '1'
+        unbound = self.start()
+        self.assertIn('managed', unbound['message'])
+        self.assertFalse(self.workspace.exists())
+        self.assertFalse(self.owner.calls)
+        bound = self.start('--here')
+        self.assertEqual(bound['checkout']['checkout'], 'primary')
+        self.assertEqual(self.start('--here')['outcome'], 'already_satisfied')
+        self.assertEqual(list(self.owner.claims), ['primary'])
+        self.assertEqual((self.task / 'log.md').read_text().count('started by hstack'), 1)
+
     def test_linked_start_claims_only_that_checkout_and_records_one_start(self):
         linked = self.base / 'feature'
         self.git(self.cwd, 'worktree', 'add', '-qb', 'feature', str(linked))

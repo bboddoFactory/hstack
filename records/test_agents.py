@@ -78,6 +78,8 @@ def submit(owner, request, **payload):
             Path(os.environ["FIXTURE_REPORT"]).write_text("Unexpected legacy launch.")
             return {"ok": True, "worker": "t45"}
         return {"ok": False}
+    if os.environ.get("FIXTURE_REPLY") == "denied":
+        raise PermissionError()
     if os.environ.get("FIXTURE_REPLY") == "lost":
         raise TimeoutError()
     return {"ok": True, "worker": os.environ.get("FIXTURE_WORKER", "t45")}
@@ -137,6 +139,38 @@ def submit(owner, request, **payload):
         self.assertEqual(argv[argv.index("--sandbox") + 1], "workspace-write")
         self.assertIn("--json", argv)
         self.assertFalse(any("dangerously" in arg for arg in argv))
+
+    def test_unbound_onboarding_requires_terminal_then_explicit_claim(self):
+        self.install_fixture_owner()
+        self.env.update(HERDR_ENV="1", HSTACK_RECORDS=str(self.base / "store"))
+        del self.env["HC_TERMINAL_ID"]
+        project = self.base / "store/shop"
+        task = project / "tasks/onboarding"
+        seat = task / "research/handoff"
+        seat.mkdir(parents=True)
+        (project / "project.json").write_text(json.dumps({"id": PROJECT}))
+        (task / "task.md").write_text("---\nstate: doing\nkind: onboarding\n---\n# Onboard\n")
+        self.request = self.request.rename(seat / "request.md")
+        self.report = seat / "report.md"
+        workspace = task / "workspace.json"
+        hint = "hstack task start shop onboarding --here"
+        missing = self.run_agent(code=1).stderr
+        self.assertIn("HC_TERMINAL_ID", missing)
+        self.assertIn("--no-daemon", missing)
+        self.assertIn(hint, missing)
+        self.env["HC_TERMINAL_ID"] = "t3s"
+        for flags in [(), ("--dry-run",), self.binding()]:
+            failure = self.run_agent(*flags, code=1)
+            self.assertIn(hint, failure.stderr)
+            self.assertFalse(workspace.exists())
+        pending = dict(role="lead", project=PROJECT, target="local", checkout="c1",
+                       path=str(self.base), request=LAUNCH)
+        workspace.write_text(json.dumps(dict(lead={}, checkouts=[], pending=pending)))
+        failure = self.run_agent(code=1)
+        self.assertIn("pending", failure.stderr)
+        self.assertNotIn("--here", failure.stderr)
+        self.assertFalse(self.output.exists())
+        self.assertFalse(self.report.exists())
 
     def test_scoped_request_infers_grant_and_checks_close_before_issuance(self):
         self.install_fixture_owner()
@@ -198,6 +232,16 @@ def submit(owner, request, **payload):
         self.assertFalse(self.report.exists())
         [call] = json.loads(self.output.read_text())
         self.assertEqual(call["version"], 2)
+
+    def test_owner_permission_error_preserves_uncertain_request(self):
+        self.install_fixture_owner()
+        self.env["FIXTURE_REPLY"] = "denied"
+        reply = json.loads(self.run_agent(*self.binding(), code=1).stdout)
+        self.assertEqual(reply["state"], "uncertain")
+        self.assertIn("permission", reply["message"])
+        [call] = json.loads(self.output.read_text())
+        self.assertEqual(call["id"], reply["request_id"])
+        self.assertFalse(self.report.exists())
 
     def test_lost_managed_reply_never_starts_a_headless_replacement(self):
         self.install_fixture_owner()
