@@ -80,7 +80,7 @@ def submit(owner, request, **payload):
         return {"ok": False}
     if os.environ.get("FIXTURE_REPLY") == "lost":
         raise TimeoutError()
-    return {"ok": True, "worker": "t45"}
+    return {"ok": True, "worker": os.environ.get("FIXTURE_WORKER", "t45")}
 """)
 
     def binding(self):
@@ -88,6 +88,26 @@ def submit(owner, request, **payload):
 
     def accept_worker(self, worker, *args, code=0):
         return self.call("accept", worker, "--launch", LAUNCH, "--report", str(self.report), *args, code=code)
+
+    def test_local_alphanumeric_lead_and_worker(self):
+        self.install_fixture_owner()
+        self.env.update(HC_TERMINAL_ID="t3s", FIXTURE_WORKER="ta0")
+        launch = json.loads(self.run_agent(*self.binding()).stdout)
+        self.assertEqual(launch["worker"], "ta0")
+        self.report.write_text("Reviewed.\n\ndone\n")
+        self.accept_worker("ta0")
+        start, stop = json.loads(self.output.read_text())
+        self.assertEqual((start["lead"], stop["lead"], stop["worker"]), ("t3s", "t3s", "ta0"))
+
+    def test_missing_or_invalid_lead_never_dispatches(self):
+        self.install_fixture_owner()
+        self.env["HERDR_ENV"] = "1"
+        del self.env["HC_TERMINAL_ID"]
+        self.assertIn("--no-daemon", self.run_agent(*self.binding(), code=1).stderr)
+        for address in ("remote/t3s", "t", "tA", "t1-2", "t1\n"):
+            self.env["HC_TERMINAL_ID"] = address
+            self.run_agent(*self.binding(), code=1)
+        self.assertFalse(self.output.exists())
 
     def test_dry_run_resolves_family_without_launch_or_report_write(self):
         plan = json.loads(self.run_agent("--dry-run").stdout)

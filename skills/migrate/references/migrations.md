@@ -2,6 +2,10 @@
 
 Read every applicable entry before migrating. The current record definitions and CLI checks govern the final shape.
 
+## 0.22.2 (2026-12-14)
+
+- Managed workers accept local Herdr terminal IDs containing digits and lowercase letters. No effect on records. Update the sidebar service on each Core host and restart Codex leads as described in [Managed work in Herdr](../../../README.md#managed-work-in-herdr). Existing task claims stay in place.
+
 ## 0.22.1 (2026-12-14)
 
 - This patch corrects session identification and managed worker verification. No record conversion is needed from 0.22.0. For older projects, also follow the entries below.

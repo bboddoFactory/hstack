@@ -13,6 +13,7 @@ import sys
 import uuid
 
 from identity import valid_key
+from lifecycle import TERMINAL
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -22,7 +23,6 @@ EFFORTS = {
     "claude": {"low", "medium", "high", "xhigh", "max"},
     "codex": {"minimal", "low", "medium", "high", "xhigh", "max"},
 }
-TERMINAL = re.compile(r"t[0-9]{1,30}")
 REQUEST_ID = re.compile(r"[0-9a-f]{32}")
 MAX_MARKDOWN = 256 * 1024
 REPORT_STATUS = re.compile(r"done|(done-with-concerns|needs-context|blocked)(?:[\s:—.-].*)?")
@@ -139,6 +139,11 @@ def herdr_context():
 
 def lead_terminal():
     lead = os.environ.get("HC_TERMINAL_ID", "")
+    if not lead and os.environ.get("HERDR_ENV"):
+        raise AgentError(
+            "HC_TERMINAL_ID is missing. Run inside the Herdr lead terminal. "
+            "For Codex, start or resume the lead with codex --no-daemon."
+        )
     if not TERMINAL.fullmatch(lead):
         raise AgentError("a managed worker requires a local Herdr lead terminal")
     return lead
