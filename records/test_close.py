@@ -1,4 +1,4 @@
-"""Close contracts, exercised with an isolated records store and a synthetic Owner."""
+"""Close contracts, exercised with an isolated records store without a running Owner."""
 
 import json
 import os
@@ -7,7 +7,6 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
-from types import SimpleNamespace
 from unittest.mock import patch
 
 REPO = Path(__file__).resolve().parents[1]
@@ -147,126 +146,21 @@ class CloseTests(unittest.TestCase):
         self.assertEqual(len(self.history.read_text().splitlines()), 1)
         self.assertEqual(len(self.log.read_text().splitlines()), 2)
 
-
-class ManagedCloseTests(unittest.TestCase):
-    def setUp(self):
-        self.temp = tempfile.TemporaryDirectory()
-        self.addCleanup(self.temp.cleanup)
-        self.root = Path(self.temp.name)
-        self.project = self.root / 'demo'
-        self.work = self.project / 'tasks/sample'
-        self.work.mkdir(parents=True)
-        self.task = self.work / 'task.md'
-        self.task.write_text('---\nstate: doing\nclose-review: required\n---\n\n# Managed task\n')
-        self.project_id = '12456df8-f8ad-4dcb-b17a-20167558336c'
-        (self.project / 'project.json').write_text(json.dumps({'id': self.project_id}))
-        self.bindings = [dict(project=self.project_id, target='local', checkout=role, role=role,
-                              grant=digit * 32, path=str(self.root / role))
-                         for role, digit in [('lead', '1'), ('attached', '2')]]
-        self.workspace = self.work / 'workspace.json'
-        self.workspace.write_text(json.dumps(dict(lead={'provider': None, 'session': None}, checkouts=self.bindings)))
-        self.calls = []
-        self.stop_reply = {binding['grant']: True for binding in self.bindings}
-        self.fail_release = set()
-        fake = SimpleNamespace(
-            LifecycleError=ServiceError, uncertain=ServiceError, Owner=lambda: SimpleNamespace(target='local'),
-            parse_workspace=json.loads, request_grant=self.request, verify_grant=self.verify,
-            release_claims=self.release_claims, load_workspace=lambda *_: json.loads(self.workspace.read_text()),
-            reconcile=self.reconcile,
-        )
-        override = patch.object(closure, 'lifecycle_module', return_value=fake)
-        override.start()
-        self.addCleanup(override.stop)
-
-    def request(self, owner, operation, binding, task):
-        self.assertEqual(operation, 'stopWorkers')
-        self.assertEqual(owner.target, binding['target'])
-        self.assertEqual(task, 'sample')
-        self.assertIn(binding, self.bindings)
-        self.assertIn('state: doing', self.task.read_text())
-        self.calls.append(('stop', binding['grant']))
-        configured = self.stop_reply[binding['grant']]
-        if configured is None:
-            raise ServiceError('service reply lost')
-        return dict(ok=True, state='stopped', fenced=True, grant=binding['grant'],
-                    outstanding=[] if configured else ['task work'])
-
-    def verify(self, owner, binding, task):
-        self.assertEqual(owner.target, binding['target'])
-        self.assertEqual(task, 'sample')
-        self.assertIn(binding, self.bindings)
-        self.calls.append(('verify', binding['grant']))
-
-    def release_claims(self, workspace, task):
-        self.assertEqual(task, 'sample')
-        self.assertIn('state: cancelled', self.task.read_text())
-        self.assertTrue((self.project / 'history.md').exists())
-        self.assertTrue((self.work / 'log.md').exists())
-        [binding] = workspace['checkouts']
-        self.assertIn(binding, self.bindings)
-        self.calls.append(('release', binding['grant']))
-        if binding['grant'] in self.fail_release:
-            raise ServiceError('service reply lost')
-
-    def reconcile(self, folder, workspace, owner, task):
-        self.assertEqual(task, 'sample')
-        self.assertEqual(owner.target, 'local')
-        self.assertTrue((self.work / 'close.json').is_file())
-        self.calls.append(('reconcile', workspace['pending']['request']))
-        self.workspace.write_text(json.dumps(dict(lead=workspace['lead'], checkouts=self.bindings)))
-
-    def run_close(self, *options):
-        return closure.close(self.root, 'demo', 'sample', 'cancelled', 'Stopped.',
-                             (*options, '--findings', FINDINGS), lambda: '2026-12-10 11:12')
-
-    def test_cancellation_retries_unknown_workers_and_only_pending_releases(self):
-        token = self.run_close('--preview')['confirmation']
-        self.assertEqual(self.calls, [])
-        attached = self.bindings[1]['grant']
-        lead = self.bindings[0]['grant']
-        self.stop_reply[attached] = None
-        with self.assertRaisesRegex(closure.CloseError, 'task is open'):
-            self.run_close('--confirm', token)
-        self.assertIn('state: doing', self.task.read_text())
-        self.assertFalse((self.project / 'history.md').exists())
-        self.assertFalse(any(op == 'release' for op, _ in self.calls))
-        with closure.maps.directory(self.work) as folder:
-            with self.assertRaisesRegex(closure.CloseError, 'resume that close'):
-                closure.refuse_admission(folder)
-        self.stop_reply[attached] = False
-        with self.assertRaisesRegex(closure.CloseError, 'outstanding work'):
-            self.run_close('--confirm', token)
-        self.stop_reply[attached] = True
-        self.fail_release.add(attached)
-        with self.assertRaisesRegex(closure.CloseError, 'release is pending'):
-            self.run_close('--confirm', token)
-        journal = json.loads((self.work / 'close.json').read_text())
-        self.assertEqual(journal['released'], [lead])
-        self.fail_release.clear()
-        self.calls.clear()
-        self.run_close('--confirm', token)
-        self.assertEqual(self.calls, [('release', attached)])
-        self.calls.clear()
-        self.run_close('--confirm', token)
-        self.assertEqual(self.calls, [])
-
-    def test_pending_checkout_is_reconciled_before_new_agreement_and_shutdown(self):
-        lead, attached = self.bindings
-        pending = {key: value for key, value in attached.items() if key != 'grant'} | {'request': '3' * 32}
-        self.workspace.write_text(json.dumps(dict(lead={'provider': None, 'session': None},
-                                                  checkouts=[lead], pending=pending)))
-        preview = self.run_close('--preview')
-        self.assertTrue(preview['checkouts'][1]['pending'])
-        self.assertEqual(self.calls, [])
-        with self.assertRaisesRegex(closure.CloseError, 'fresh agreement'):
-            self.run_close('--confirm', preview['confirmation'])
-        self.assertEqual(self.calls, [('reconcile', pending['request'])])
-        self.assertIn('state: doing', self.task.read_text())
-        with self.assertRaisesRegex(closure.CloseError, 'evidence changed'):
-            self.run_close('--confirm', preview['confirmation'])
-        self.run_close('--confirm', self.run_close('--preview')['confirmation'])
-        self.assertIn('state: cancelled', self.task.read_text())
-
-
-class ServiceError(Exception):
-    pass
+    def test_unreconciled_legacy_workspace_preserved_on_close_and_cancel(self):
+        project_id = '12456df8-f8ad-4dcb-b17a-20167558336c'
+        (self.project / 'project.json').write_text(json.dumps({'id': project_id}))
+        row = dict(project=project_id, target='local', checkout='old', role='lead',
+                   path=str(self.temp / 'shop'))
+        for key in ('grant', 'request'):
+            workspace = dict(lead={}, checkouts=[])
+            if key == 'grant':
+                workspace['checkouts'].append(dict(row, grant='1' * 32))
+            else:
+                workspace['pending'] = dict(row, request='2' * 32)
+            (self.work / 'workspace.json').write_text(json.dumps(workspace))
+            before = self.snapshot()
+            result = self.cli('task', 'start', 'demo', 'sample', code=1)
+            self.assertIn('0.22', result.stderr)
+            for outcome in ('done', 'cancelled'):
+                self.assertIn('0.22', self.preview(outcome, 'Check migration.', code=1))
+            self.assertEqual(self.snapshot(), before)

@@ -14,6 +14,7 @@ from pathlib import Path, PurePosixPath
 
 import identity
 import maps
+import lifecycle
 
 
 FILENAME = 'close.json'
@@ -228,7 +229,7 @@ def lint_pair(path, header=None):
 
 
 def refuse_admission(folder):
-    """Call with the lifecycle records lock already held, before assigning or attaching."""
+    """Call with the lifecycle records lock already held, before starting a task."""
     stored, _ = read_record(folder, FILENAME)
     if stored['text'] is not None:
         raise CloseError('task has a close operation; resume that close before admitting work')
@@ -241,13 +242,6 @@ def optional_module(name):
         if exc.name != name:
             raise
         return None
-
-
-def lifecycle_module():
-    lifecycle = optional_module('lifecycle')
-    if lifecycle is None:
-        raise CloseError('managed task checkout ownership could not be verified')
-    return lifecycle
 
 
 class CloseRecords:
@@ -284,17 +278,18 @@ class CloseRecords:
 
     def review(self, project, folder, header, request):
         workspace, _ = read_record(folder, 'workspace.json')
-        grants, pending = checkout_grants(workspace['text'], request['projectId'])
-        require_grants(grants, request['projectId'])
-        if pending and request['outcome'] == 'done':
-            raise CloseError('a checkout claim is pending reconciliation')
+        if workspace['text'] is not None:
+            try:
+                lifecycle.require_standalone(lifecycle.parse_workspace(workspace['text']))
+            except lifecycle.LifecycleError as exc:
+                raise CloseError(str(exc)) from exc
         documents = evidence(project, request['findings'])
         handoff = self.handoff_revision(folder, request['outcome'])
         info = os.fstat(folder)
         revision = hashlib.sha256(encode([
             request, header.text, documents, workspace['revision'], handoff, info.st_dev, info.st_ino,
         ])).hexdigest()
-        return revision, grants, pending
+        return revision
 
     def handoff_revision(self, folder, outcome):
         if outcome != 'done':
@@ -324,61 +319,31 @@ class CloseRecords:
             _, header, journal, project_id = self.current(folder)
             request = self.request(journal['projectId'] if journal and header.state in OUTCOMES else project_id,
                                    *request_args)
+            if journal and any(row['grant'] not in journal['released'] for row in journal['grants']):
+                raise CloseError('Finish the pending Hstack 0.22 close on the original host first')
             if header.state in OUTCOMES:
                 if (preview or not journal or any(journal[key] != value for key, value in request.items())
                         or journal['confirmation'] != confirmation):
                     raise CloseError('task is already closed; retry only the original confirmed close')
                 self.repair_entries(project, folder, journal)
-                prepared = None
-            else:
-                if journal and journal['outcome'] != request['outcome']:
-                    raise CloseError('task has a prepared close with a different outcome')
-                revision, grants, pending = self.review(project, folder, header, request)
-                if preview:
-                    preview_rows = grants + ([pending] if pending else [])
-                    return dict(confirmation=revision, checkouts=[
-                        {key: binding[key] for key in ('target', 'checkout', 'role', 'path')}
-                        | {'pending': binding is pending} for binding in preview_rows])
-                if revision != confirmation:
-                    raise CloseError('close evidence changed; preview again and get fresh agreement')
-                if not journal:
-                    journal = dict(version=1, operation=str(uuid.uuid4()), stamp=now(), released=[])
-                journal.update(request, confirmation=confirmation, grants=grants)
-                write_journal(folder, journal)
-                if pending:
-                    reconcile_pending(folder, journal)
-                    raise CloseError('a pending checkout was reconciled; preview again and get fresh agreement')
-                prepared = journal
-
-        if prepared is not None:
-            if journal['outcome'] == 'cancelled':
-                stop_workers(journal)
-            with self.locked() as (project, folder):
-                text, header, current, project_id = self.current(folder)
-                if current is None or any(current[key] != val for key, val in journal.items() if key != 'released'):
-                    raise CloseError('prepared close changed; retry with current agreement')
-                if header.state not in OUTCOMES:
-                    revision, grants, pending = self.review(project, folder, header, request)
-                    if (revision != confirmation or grants != journal['grants'] or pending
-                            or project_id != journal['projectId']):
-                        raise CloseError('close evidence changed; preview again and get fresh agreement')
-                    write_record(folder, 'task.md', header.commit(text, journal['operation'], journal['outcome']))
-                self.repair_entries(project, folder, journal)
-        self.release(journal)
-
-    def release(self, journal):
-        for binding in journal['grants']:
-            grant = binding['grant']
-            if grant in journal['released']:
-                continue
-            release_grant(journal, binding)
-            with self.locked() as (_, folder):
-                _, header, current, _ = self.current(folder)
-                if current is None or header.state != journal['outcome'] or current['operation'] != journal['operation']:
-                    raise CloseError('committed close changed during grant release')
-                if grant not in current['released']:
-                    current['released'].append(grant)
-                    write_journal(folder, current)
+                return
+            if journal and journal['outcome'] != request['outcome']:
+                raise CloseError('task has a prepared close with a different outcome')
+            revision = self.review(project, folder, header, request)
+            if preview:
+                return dict(confirmation=revision, checkouts=[])
+            if revision != confirmation:
+                raise CloseError('close evidence changed; preview again and get fresh agreement')
+            if not journal:
+                journal = dict(version=1, operation=str(uuid.uuid4()), stamp=now(), released=[], grants=[])
+            journal.update(request, confirmation=confirmation)
+            write_journal(folder, journal)
+            text, header, current, project_id = self.current(folder)
+            if (current != journal or project_id != journal['projectId']
+                    or self.review(project, folder, header, request) != confirmation):
+                raise CloseError('close evidence changed; preview again and get fresh agreement')
+            write_record(folder, 'task.md', header.commit(text, journal['operation'], journal['outcome']))
+            self.repair_entries(project, folder, journal)
 
 
 def append_once(folder, name, line, marker):
@@ -392,54 +357,6 @@ def write_journal(folder, journal):
     write_record(folder, FILENAME, json.dumps(journal, ensure_ascii=False, indent=2) + '\n')
 
 
-def checkout_grants(workspace, project_id):
-    if workspace is None:
-        return [], None
-    lifecycle = lifecycle_module()
-    try:
-        data = lifecycle.parse_workspace(workspace)
-    except lifecycle.LifecycleError as exc:
-        raise CloseError(str(exc)) from exc
-    pending = data.get('pending')
-    if pending and pending['project'] != project_id:
-        raise CloseError('pending checkout owner does not match the task project')
-    return data['checkouts'], pending
-
-
-def reconcile_pending(folder, journal):
-    lifecycle = lifecycle_module()
-    try:
-        workspace = lifecycle.load_workspace(folder, journal['projectId'])
-        lifecycle.reconcile(folder, workspace, lifecycle.Owner(), journal['task'])
-    except lifecycle.LifecycleError as exc:
-        raise CloseError(f'pending checkout needs reconciliation: {exc}') from exc
-
-
-def stop_workers(journal):
-    if not journal['grants']:
-        return
-    lifecycle = lifecycle_module()
-    try:
-        owner = lifecycle.Owner()
-        for binding in journal['grants']:
-            lifecycle.verify_grant(owner, binding, journal['task'])
-        for binding in journal['grants']:
-            reply = lifecycle.request_grant(owner, 'stopWorkers', binding, journal['task'])
-            if (reply['ok'] is not True or reply.get('state') != 'stopped' or reply.get('grant') != binding['grant']
-                    or reply.get('fenced') is not True or reply.get('outstanding') != []):
-                raise lifecycle.uncertain('shutdown or outstanding work could not be verified')
-    except lifecycle.LifecycleError as exc:
-        raise CloseError(f'worker shutdown is incomplete; task is open and grants are retained: {exc}') from exc
-
-
-def release_grant(journal, binding):
-    lifecycle = lifecycle_module()
-    try:
-        lifecycle.release_claims({'checkouts': [binding]}, journal['task'])
-    except lifecycle.LifecycleError as exc:
-        raise CloseError(f'task is closed; matching checkout grant release is pending: {exc}') from exc
-
-
 def close(store, project, task, outcome, result, options, now):
     if outcome not in OUTCOMES:
         raise CloseError('outcome must be done or cancelled')
@@ -448,7 +365,7 @@ def close(store, project, task, outcome, result, options, now):
     preview = len(options) == 3 and options[0] == '--preview'
     confirmed = (len(options) == 4 and options[0] == '--confirm' and TOKEN.fullmatch(options[1]))
     if not (preview or confirmed) or options[-2] != '--findings':
-        raise CloseError('close needs explicit confirmation and findings; see hstack task close --help')
+        raise CloseError('close needs explicit confirmation and findings; see records.py usage')
     if not identity.valid_key(project) or not identity.valid_key(task):
         raise CloseError('project and task must be individual record folder names')
     findings = parse_json(options[-1])

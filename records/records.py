@@ -5,9 +5,7 @@ Usage:
   records.py new-project <project> "<summary>" [--here]
   records.py opt-out     <project>
   records.py new-task    <project> <work-name> "<title>"
-  records.py start       <project> <work-name> [--here | --checkout <path>]
-  records.py resume      <project> <work-name>
-  records.py attach      <project> <work-name> <path | --here>
+  records.py start       <project> <work-name>
   records.py log         <project> <work-name> "<text>"
   records.py close       <project> <work-name> done|cancelled "<result>" (--preview | --confirm <confirmation>) --findings <JSON>
   records.py decide      <project> "<decision>"
@@ -20,7 +18,7 @@ Usage:
   records.py story-select <project> <outcome> <work-name> "<title>"
   records.py resolve [--registered]
 Records root: run records.py where. resolve prints the current folder's project name.
-bin/hstack is the command in front of these operations.
+Run with python3. Use records.py without arguments to see these commands.
 lint prints one line per problem, "<path>: <problem>", and exits 2 if there is any.
 Other commands exit 1 with a message on stderr and write nothing when they refuse.
 """
@@ -929,43 +927,17 @@ def close(project, work, outcome, result, *options):
         print(json.dumps(preview))
 
 
-def task_lifecycle(cmd, args):
-    try:
-        if len(args) < 2:
-            raise Refuse(f'{cmd} needs a project and task')
-        project, task, *options = args
-        path = None
-        if cmd in ('start', 'attach') and options == ['--here']:
-            path = Path.cwd()
-        elif cmd == 'start' and len(options) == 2 and options[0] == '--checkout' and options[1]:
-            path = options[1]
-        elif cmd == 'attach' and len(options) == 1 and options[0] and not options[0].startswith('-'):
-            path = options[0]
-        elif options or cmd == 'attach':
-            raise Refuse(f'wrong arguments for {cmd}; see usage')
-        store = root()
-        with lifecycle.task_records(store, project, task) as folder:
-            if lifecycle.read_task(folder)[2][1] in ('done', 'cancelled'):
-                raise Refuse('task is closed')
-            if cmd in ('start', 'attach'):
-                closure.refuse_admission(folder)
-            metadata = lifecycle.project_metadata(store, project)
-            owner = metadata.get('id')
-            workspace = lifecycle.load_workspace(folder, owner)
-            if cmd == 'start':
-                result = lifecycle.start(folder, metadata, task, now(), workspace, path)
-            elif cmd == 'attach':
-                result = lifecycle.attach(folder, owner, task, workspace, path)
-            else:
-                result = lifecycle.resume(folder, task, now(), workspace)
-    except lifecycle.LifecycleError as error:
-        result = dict(outcome=error.outcome, message=str(error))
-    except FileNotFoundError:
-        result = dict(outcome='blocked', message='local task records were not found or became unavailable')
-    except (Refuse, identity.IdentityError, maps.MapError, OSError) as error:
-        result = dict(outcome='blocked', message=str(error))
-    print(json.dumps(result))
-    return 0 if result['outcome'] in ('completed', 'already_satisfied') else 1
+def start_task(project, task):
+    store = root()
+    with lifecycle.task_records(store, project, task) as folder:
+        if lifecycle.read_task(folder)[2][1] in ('done', 'cancelled'):
+            raise Refuse('task is closed')
+        closure.refuse_admission(folder)
+        workspace = lifecycle.load_workspace(folder, lifecycle.project_id(store, project))
+        lifecycle.require_standalone(workspace)
+        changed = lifecycle.mark_started(folder, now())
+    print(json.dumps(dict(outcome='completed' if changed else 'already_satisfied',
+                          message='Task is open for work.')))
 
 
 def onboarding_status(*options):
@@ -1249,9 +1221,12 @@ def main(argv):
                 return 1
             return lint(args[:i], project, targets)
         return lint(args) if args else 1
-    if cmd in ('start', 'resume', 'attach'):
-        return task_lifecycle(cmd, args)
     try:
+        if cmd == 'start':
+            if len(args) != 2:
+                raise Refuse('start requires only a project and task')
+            start_task(*args)
+            return 0
         if cmd == 'where' and not args:
             print(root())
             return 0

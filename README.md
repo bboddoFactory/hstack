@@ -33,7 +33,7 @@ The plugin version is in [`.claude-plugin/plugin.json`](.claude-plugin/plugin.js
    claude plugin install hstack@hstack
    ```
 
-3. Claude Code loads [`always/`](always/) through the plugin's SessionStart hook at startup, on resume, on `/clear`, and after compaction. Let the plugin load these rules. If an older setup added an hstack include to `~/.claude/CLAUDE.md`, remove that include to avoid loading it twice. The plugin also registers the per-turn reminder and the Stop hook that checks recent record changes in the current project. Linked Git worktrees use the main repository name. If the project cannot be identified, the hook skips the scan. Use `hstack records lint` for explicit checks across projects.
+3. Claude Code loads [`always/`](always/) through the plugin's SessionStart hook at startup, on resume, on `/clear`, and after compaction. Let the plugin load these rules. If an older setup added an hstack include to `~/.claude/CLAUDE.md`, remove that include to avoid loading it twice. The plugin also registers the per-turn reminder and the Stop hook that checks recent record changes in the current project. Linked Git worktrees use the main repository name. If the project cannot be identified, the hook skips the scan. Use `python3 records/records.py lint` for explicit checks across projects.
 
 4. After installing or updating the plugin, open a fresh Claude Code session and check that it recognises `/hstack:define`. Update the installed copy when the source changes.
 5. Turn off Claude Code's auto memory (`/memory`, or `"autoMemoryEnabled": false` in `~/.claude/settings.json`). hstack keeps its rules in its own files and the course of work in work item records; rules piling up in memory become a second copy that Codex never sees.
@@ -77,7 +77,7 @@ codex plugin add hstack@hstack --json
 codex plugin list --json
 ```
 
-Codex runs the plugin's hooks as Claude Code does: [`always/`](always/) at session start, the per-turn reminder, and the Stop hook that checks recent record changes in the current project. Linked Git worktrees use the main repository name. If the project cannot be identified, the hook skips the scan. Use `hstack records lint` for explicit checks across projects. Open Codex interactively once and trust the hstack hooks. Until then they are skipped silently. To check, ask in a fresh session whether `always/1-role.md` and `[hstack reminder]` are in the context. If an older setup put hstack rules into `~/.codex/AGENTS.md` or registered `hooks/remind.sh` in `~/.codex/hooks.json`, remove them to avoid loading twice.
+Codex runs the plugin's hooks as Claude Code does: [`always/`](always/) at session start, the per-turn reminder, and the Stop hook that checks recent record changes in the current project. Linked Git worktrees use the main repository name. If the project cannot be identified, the hook skips the scan. Use `python3 records/records.py lint` for explicit checks across projects. Open Codex interactively once and trust the hstack hooks. Until then they are skipped silently. To check, ask in a fresh session whether `always/1-role.md` and `[hstack reminder]` are in the context. If an older setup put hstack rules into `~/.codex/AGENTS.md` or registered `hooks/remind.sh` in `~/.codex/hooks.json`, remove them to avoid loading twice.
 
 Turn off Codex memories too (`memories = false` under `[features]` in `~/.codex/config.toml`), for the same reason as Claude Code's auto memory.
 
@@ -103,38 +103,29 @@ codex plugin list --json
 
 For Claude Code with the GitHub marketplace, run `claude plugin marketplace update hstack`, then `claude plugin update hstack@hstack` and `claude plugin list`. Open a fresh session and check hook trust. Updating one provider leaves the other provider unchanged.
 
-Use `hstack records where` to locate the records before making a backup. Compare each project's `hstack-version` with the installed plugin. If a project skipped releases, read **every intervening entry** in the [migration notes](skills/migrate/references/migrations.md). Run the migrate skill for existing records in the environment where they live. A blank installation can start with onboarding. Do not change a version marker by hand.
+Use `python3 records/records.py where` to locate the records before making a backup. Compare each project's `hstack-version` with the installed plugin. If a project skipped releases, read **every intervening entry** in the [migration notes](skills/migrate/references/migrations.md). Run the migrate skill for existing records in the environment where they live. A blank installation can start with onboarding. Do not change a version marker by hand.
 
-### Managed work in Herdr
+### Working with local records
 
-Install the matching sidebar service first. For Windows Desktop with WSL Core, run the following in the selected Linux distribution, along with Git, the provider CLI and the supervisor. Keep the Windows Desktop profile on Windows. Use the same Linux user for the supervisor and lead. Each Core keeps its own records and grants.
-
-The example uses the clone above and a sidebar package under `~/.local/share/herdr-sidebar`. If your installed plugin differs from the clone, use the matching plugin directory instead. Set these variables in the shell that starts each process. For a persistent setup, put them in the shell or service configuration loaded by those processes.
+Run these commands from the plugin root with `project` and `task` set to the existing record keys. The task belongs to the external records store. Starting it changes its status once and leaves Git worktrees and terminals alone.
 
 ```sh
-export PATH="$HOME/workspace/hstack/bin:$PATH"
-export HSTACK_OWNER="$HOME/.local/share/herdr-sidebar/owner"
-export HSTACK_RECORDS="${HSTACK_RECORDS:-${XDG_DATA_HOME:-$HOME/.local/share}/hstack/projects}"
-command -v hstack
-hstack records where
-hc server status
-python3 -c 'import json,os,pathlib; cfg=json.loads((pathlib.Path(os.environ["HSTACK_OWNER"])/"settings.json").read_text()); print(cfg["target"],cfg["package"])'
+python3 records/records.py resolve
+python3 records/records.py list "$project"
+python3 records/records.py start "$project" "$task"
 ```
 
-Compare the printed target with `core.id`. Stop on a mismatch. Check the same values inside a newly opened Herdr terminal before starting the agent. A variable exported only in a separate setup shell may be missing there. Run the next checks from the intended project checkout.
+To resume, read the task and its recent log. Check the target repository, branch and concurrent edits before writing. Use the Herdr skill when you need to operate a terminal or workspace.
 
-- Check `hstack project resolve --registered` and `hstack task list <project>`. Confirm project ownership before binding a new folder. Registration creates no terminal.
-- Use `hstack task start --help` before selecting a checkout. Ask before moving work from the primary checkout. Verify the assigned location before editing. Use `hstack task attach` for an additional checkout and `hstack task resume` for the original lead.
-- Start a manual Codex lead with `codex --no-daemon` or `codex --no-daemon resume <session-id>` in its assigned Herdr terminal. This keeps tool calls under the lead process and preserves `HC_TERMINAL_ID`. The updated sidebar supplies the flag for direct Codex launches. If the terminal ID is missing, restart the lead there. Never borrow another terminal’s ID.
-- An onboarding task can be `doing` without a checkout. Even read-only managed readers need a verified lead. With the user's agreement, run `hstack task start <project> <task> --here` from the intended registered Git checkout and verify the returned lead path. Reuse the open task. If the checkout is occupied or pending, stop and reconcile ownership. See [managed delegation](docs/agent-calls.md#how-to-call).
-- Run `hstack agent run --help` for a supervised assignment. Keep its request and report together in the task. The CLI infers the claim from the request location. Check actual delivery and the report before `hstack agent accept`. Reconcile an uncertain launch with the original request ID.
-- For either close outcome, preview the five findings with `hstack task close --preview` and review the actual checkout status. Get explicit approval in conversation before confirming the same inputs. Retry with the original confirmation after an interrupted commit. Keep checkout removal separate.
+Before upgrading a host that used managed checkouts, inspect active assignments on that host with the previous installation. Keep the original records and installation available until the grants have been reconciled. A pending or active legacy checkout blocks transitions on that task. Never delete an ownership file to bypass this check.
+
+Preview a close with the five findings and review the changes with the user. Confirm the same inputs only after explicit approval. Retain worktrees and tabs.
 
 ## Work items and the board
 
 Open a session in the project folder and describe the work. Before work that leaves anything (changed code or files, a decision to keep, a delegation), the main asks whether to open a work item; you decide, and work done without one keeps no records. Work can start at any stage when the records already hold the answers it needs. [Work frame](always/work-frame.md)
 
-Run `~/workspace/hstack/bin/hstack records where` to find the records root. hstack looks for `HSTACK_RECORDS` first, then `$XDG_DATA_HOME/hstack/projects`, and defaults to `~/.local/share/hstack/projects`. Each project has a folder there, outside its code repository. [Project record folder](records/project.md)
+Run `python3 ~/workspace/hstack/records/records.py where` to find the records root. hstack looks for `HSTACK_RECORDS` first, then `$XDG_DATA_HOME/hstack/projects`, and defaults to `~/.local/share/hstack/projects`. Each project has a folder there, outside its code repository. [Project record folder](records/project.md)
 
 | Record | What it holds |
 |---|---|

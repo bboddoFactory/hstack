@@ -46,7 +46,7 @@ Only these names at the top of `tasks/<work-name>/`:
 | Name | What |
 |---|---|
 | `task.md` | this file |
-| `workspace.json` | Optional CLI-managed lead provider and conversation identity, verified checkout grants and pending recovery. The owning project UUID and task identify one lead and zero or more attached checkouts. Treat grants as private. |
+| `workspace.json` | Private legacy 0.22 ownership data. Preserve historical files. Reconcile pending or active claims on the original host before transitioning an open task. |
 | `close.json` | CLI-managed consent, five document findings and recovery for one proposed outcome. Only the state in task.md commits the result. |
 | `log.md` | progress, append only |
 | `layers.md` | only when the work is split into layers |
@@ -54,4 +54,4 @@ Only these names at the top of `tasks/<work-name>/`:
 | `pages/<name>/` | browser pages and comparison boards (created by explain new) |
 | `files/` | anything else made during the work, English kebab-case names |
 
-`hstack records lint` checks the rules above.
+`records.py lint` checks the rules above.

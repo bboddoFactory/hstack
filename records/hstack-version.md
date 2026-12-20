@@ -15,4 +15,4 @@ Path: `<records-root>/<project>/hstack-version`. One per project. Created with t
 - One line, `MAJOR.MINOR.PATCH`, nothing else.
 - Only migrate changes it, after lint is clean.
 
-`hstack records lint` checks the rules above.
+`records.py lint` checks the rules above.

@@ -9,9 +9,9 @@ Work items exist for the log: when who did what and why stays findable. Records 
 
 ## Starting work
 
-Registering a task creates only its records. Check the current project and task through the CLI before starting or resuming. Continue the existing task when bound. Report an active lead's location and switch or relay only on request. Stop on ambiguous identity.
+Registering a task creates only its records. Resolve the current project and list its open tasks. Stop on ambiguous identity. Use `start` to mark the selected task as doing. To resume it, read its task file and recent log. A task can span repositories and stays open when a terminal closes.
 
-In the primary checkout, investigation, design and external records can proceed unbound. Bind on explicit request or when starting in a linked checkout. Before the first repository edit, including experiments or delegated edits, offer a separate worktree when possible. Respect a decision to stay. Confirm ownership before writing. A task has one lead and can attach more checkouts. Each checkout serves at most one open task.
+Before the first repository edit, including experiments or delegated edits, offer a separate worktree when possible. Respect a decision to stay. Verify the intended directory and branch before writing. Check for concurrent work independently of task status.
 
 Read this project's open task summaries at lead entry. Compare scope before confirming a spec, shared contracts before design and change targets before implementation. Refresh changed peers and reconsider relevance when local scope changes. Independent edits can continue silently. Flag duplicate effort and consequential uncertainty. Pause only conflicting work. Use records first. Ask before contacting another lead.
 
@@ -27,7 +27,7 @@ Read this project's open task summaries at lead entry. Compare scope before conf
 `<hstack-root>` is the hstack plugin folder, printed at session start as `hstack root:`. This section holds when records are read and written; each file's shape is in its definition, `<hstack-root>/records/<kind>.md`.
 
 **Where and with what**
-- Use the paired CLI at `<hstack-root>/bin/hstack` for projects, tasks and records. Run known commands directly. For unfamiliar operations start with `hstack --help`, then the group and action help. The CLI resolves the external records root, registers projects and tasks, lists work, logs progress, records decisions and closes tasks. Read the record definition before editing narrative files. Stop checks recent changes in this project. Explicitly lint other projects you edited.
+- Run `python3 <hstack-root>/records/records.py` for project and task records. Run it without arguments for usage. Use `resolve` for the current project, `list` for work items and `where` for the records root. Read the record definition before editing narrative files. Stop checks recent changes in this project. Explicitly lint other projects you edited.
 
 **When to read**
 - Picking up a work item: its task.md and the end of its log.md.
@@ -45,4 +45,4 @@ Read this project's open task summaries at lead entry. Compare scope before conf
 **Closing**
 - **Review before closing.** Before closing work that touched something costly to undo (stored data, security, what is sent or published) or added a flow a person goes through, say in one line whether to review it first; otherwise say in one line that it closes without review.
 - For either outcome present five findings in conversation. Check Product direction, Story Map journeys and delivery, Project Map evidence on the merged baseline, Interaction decisions and Conventions. Give an update reference or a specific reason for no change for each, including missing documents. Check deferred verification, local changes and merge state for every bound checkout.
-- Ask the user to confirm done or cancelled. Silence or refusal leaves the task open. Use the CLI with the reviewed findings, verify History, Log and release of the matching claims. Retain the checkouts and tabs. Removal requires its own request and fresh checks.
+- Ask the user to confirm done or cancelled. Silence or refusal leaves the task open. Use `close --preview` with the reviewed findings, then `--confirm` with the returned token and unchanged arguments after approval. Verify History, Log and task status. Retain the checkouts and tabs. Removal requires its own request and fresh checks.

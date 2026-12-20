@@ -2,7 +2,7 @@
 """Stop hook: lint changed records in the current project.
 
 The hook uses cwd from its JSON input, or its process cwd, to find the project.
-Changes since the last successful check for this project and session go to `hstack records lint`.
+Changes since the last successful check for this project and session go to `records.py lint`.
 Modification times indicate when a file changed, regardless of who changed it.
 HSTACK_CHECK_STATE stores checkpoints (default ~/.cache/hstack/records-check).
 """
@@ -20,7 +20,7 @@ from pathlib import Path
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 DEFINITIONS = os.path.join(os.path.dirname(HERE), 'records')
-CLI = os.path.join(os.path.dirname(HERE), 'bin', 'hstack')
+CLI = os.path.join(DEFINITIONS, 'records.py')
 FREE = {'files', 'pages', '.raw', 'eval'}
 
 
@@ -29,12 +29,12 @@ def current_project(data):
     if not isinstance(cwd, str) or not cwd:
         return None
     try:
-        result = subprocess.run([sys.executable, CLI, 'project', 'resolve', '--registered'],
+        result = subprocess.run([sys.executable, CLI, 'resolve', '--registered'],
                                 cwd=cwd, capture_output=True, text=True)
         name = result.stdout.removesuffix('\n')
         if result.returncode or not name or name.startswith('.') or os.path.basename(name) != name or '\n' in name:
             return None
-        root = subprocess.run([sys.executable, CLI, 'records', 'where'], cwd=cwd, capture_output=True, text=True)
+        root = subprocess.run([sys.executable, CLI, 'where'], cwd=cwd, capture_output=True, text=True)
         if root.returncode or not root.stdout:
             return None
         project = (Path(cwd) / root.stdout.removesuffix('\n')).resolve() / name
@@ -159,7 +159,7 @@ def main():
     try:
         files, removed, present = scan(project, since, previous)
         if files or removed:
-            args = [sys.executable, CLI, 'records', 'lint', *files]
+            args = [sys.executable, CLI, 'lint', *files]
             if removed:
                 args += ['--deleted', project, *removed]
             result = subprocess.run(args, capture_output=True, text=True)

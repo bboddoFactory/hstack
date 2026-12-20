@@ -22,4 +22,4 @@ Path: `<records-root>/<project>/conventions.md`. One per project. Created when t
 - Never write secret values. Commands and paths that can change are re-checked when used.
 - Personal standards stay here; do not add them or links to them to the project's AGENTS.md, CLAUDE.md, or other files in the code repository.
 
-`hstack records lint` checks the rules above.
+`records.py lint` checks the rules above.

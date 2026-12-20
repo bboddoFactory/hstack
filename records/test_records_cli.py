@@ -16,11 +16,13 @@ STAMP = r'\d{4}-\d{2}-\d{2} \d{2}:\d{2}'
 
 class Cli(unittest.TestCase):
     def setUp(self):
-        self.root = tempfile.mkdtemp(prefix='records-')
+        temp = tempfile.TemporaryDirectory(prefix='records-')
+        self.addCleanup(temp.cleanup)
+        self.root = temp.name
 
     def run_cli(self, *args):
         return subprocess.run([sys.executable, CLI, *args], capture_output=True, text=True,
-                              env={**os.environ, 'HSTACK_RECORDS': self.root})
+                              env={**os.environ, 'HSTACK_RECORDS': self.root}, cwd=getattr(self, 'cwd', None))
 
     def ok(self, *args):
         r = self.run_cli(*args)
@@ -28,7 +30,8 @@ class Cli(unittest.TestCase):
         return r
 
     def read(self, *parts):
-        return open(os.path.join(self.root, *parts), encoding='utf-8').read()
+        with open(os.path.join(self.root, *parts), encoding='utf-8') as stream:
+            return stream.read()
 
     def lint_clean(self, project):
         r = self.run_cli('lint', os.path.join(self.root, project))
@@ -42,6 +45,28 @@ class Cli(unittest.TestCase):
         args = ('close', project, task, outcome, result)
         token = json.loads(self.ok(*args, '--preview', '--findings', FINDINGS).stdout)['confirmation']
         self.ok(*args, '--confirm', token, '--findings', FINDINGS)
+
+
+class Standalone(Cli):
+    def test_start_needs_no_owner_or_onboarding_and_creates_no_claim(self):
+        self.project_with_task()
+        from unittest.mock import patch
+        repo = os.path.join(self.root, 'source')
+        tree = os.path.join(self.root, 'linked')
+        subprocess.run(['git', 'init', '-q', repo], check=True)
+        subprocess.run(['git', '-C', repo, '-c', 'user.name=Test', '-c', 'user.email=test@example.invalid',
+                        'commit', '-qm', 'base', '--allow-empty'], check=True)
+        subprocess.run(['git', '-C', repo, 'worktree', 'add', '-q', '--detach', tree], check=True)
+        self.cwd = tree
+        with patch.dict(os.environ, HERDR_ENV='1', HSTACK_OWNER=os.path.join(self.root, 'absent')):
+            for _ in range(2):
+                self.ok('start', 'bakery', 'reserve-cancel')
+            self.assertEqual(self.read('bakery', 'tasks', 'reserve-cancel', 'log.md').count('started by hstack'), 1)
+            self.assertIn('state: doing', self.read('bakery', 'tasks', 'reserve-cancel', 'task.md'))
+            self.assertFalse(os.path.exists(os.path.join(
+                self.root, 'bakery', 'tasks', 'reserve-cancel', 'workspace.json')))
+            self.close_task('bakery', 'reserve-cancel', 'done', 'Verified reservation cancellation.')
+            self.lint_clean('bakery')
 
 
 class NewProject(Cli):

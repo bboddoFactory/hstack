@@ -15,7 +15,7 @@ Path: `<records-root>/<project>/history.md`. One per project. Created when the f
 ## Rules
 
 - Only these three kinds of line; no title, no other text. The `done:`, `cancelled:`, `decision:` tag lets a search find each kind.
-- `hstack task close` adds the `done:` or `cancelled:` line; `hstack project decide` adds a `decision:` line.
+- `records.py close` adds the `done:` or `cancelled:` line; `records.py decide` adds a `decision:` line.
 - `done` and `cancelled` lines link the work item's task.md, and the file exists.
 - Take the time from the clock (`TZ=Asia/Seoul date '+%Y-%m-%d %H:%M'`). Append only; never edit old lines.
 - Each line reads on its own: say what it is about, not "that one".
@@ -28,4 +28,4 @@ Path: `<records-root>/<project>/history.md`. One per project. Created when the f
 | The current goal and principles | product.md (history.md only notes that they changed) |
 | Standards to keep | conventions.md |
 
-`hstack records lint` checks the rules above.
+`records.py lint` checks the rules above.

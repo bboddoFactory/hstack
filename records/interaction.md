@@ -41,6 +41,6 @@ Not here: why something changed and how it went (the work item's log); purpose, 
 whom and the feeling words (product.md); a work item's spec (task.md); project
 standards that are not about what a person meets (conventions.md).
 
-`hstack records lint` checks the names, sections and line shapes in this
+`records.py lint` checks the names, sections and line shapes in this
 definition and the two it links. When it reports a file or section the template does
 not have, the main proposes an existing place for it, and the user decides.
