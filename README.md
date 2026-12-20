@@ -103,7 +103,7 @@ codex plugin list --json
 
 For Claude Code with the GitHub marketplace, run `claude plugin marketplace update hstack`, then `claude plugin update hstack@hstack` and `claude plugin list`. Open a fresh session and check hook trust. Updating one provider leaves the other provider unchanged.
 
-Use `python3 records/records.py where` to locate the records before making a backup. Compare each project's `hstack-version` with the installed plugin. If a project skipped releases, read **every intervening entry** in the [migration notes](skills/migrate/references/migrations.md). Run the migrate skill for existing records in the environment where they live. A blank installation can start with onboarding. Do not change a version marker by hand.
+Use `python3 records/records.py where` to locate the records before making a backup. Compare each project's `hstack-version` with the installed plugin. If a project skipped releases, read **every intervening entry** in the [migration notes](skills/migrate/references/migrations.md). Run the migrate skill for existing records in the environment where they live. Onboarding is optional. Invoke `$hstack:onboarding` or ask to onboard your project in your own words. Existing projects can refresh their records the same way. Missing records never trigger an onboarding offer at session startup. Do not change a version marker by hand.
 
 ### Working with local records
 

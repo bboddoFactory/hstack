@@ -61,4 +61,4 @@ When "this too" or "drop that" comes up mid-work, hold it against the spec.
 
 ## A project with no records
 
-One project covers a product or repository. Establish its lasting purpose, users, value and principles with the user following records/product.md. Use onboarding when accepted. Record supported and proposed journeys in the Story Map. Resolve open decisions in conversation or propose an explicit task when further work is warranted.
+One project covers a product or repository. Establish its lasting purpose, users, value and principles with the user following records/product.md. Record supported and proposed journeys in the Story Map. Resolve open decisions in conversation or propose an explicit task when further work is warranted.

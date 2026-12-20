@@ -8,6 +8,11 @@ import unittest
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
+if __package__:
+    from .identity import Location
+else:
+    from identity import Location
+
 
 ROOT = Path(__file__).resolve().parents[1]
 PRODUCT = '''---
@@ -79,7 +84,7 @@ class Onboarding(unittest.TestCase):
         return result.stdout if not code else result.stderr
 
     def status(self, *args, **kwargs):
-        return json.loads(self.cli('onboarding', 'status', *args, **kwargs))
+        return json.loads(self.cli('onboarding-status', *args, direct=True, **kwargs))
 
     def hook(self, source, *, runtime='CLAUDE', **fields):
         event = dict(hook_event_name='SessionStart', source=source, cwd=str(self.source), session_id='fixture-lead')
@@ -97,14 +102,14 @@ class Onboarding(unittest.TestCase):
             revision = json.loads(self.cli('records', 'read', 'bakery', path))['revision']
             self.cli('records', 'write', 'bakery', path, '--revision', revision, data=text)
 
-    def test_automatic_offer_is_read_only_and_limited_to_known_lead_startup(self):
+    def test_session_start_never_offers_onboarding(self):
         self.assertEqual(self.status()['onboarding'], 'start')
         self.assertEqual(self.status()['gaps'], ['Product', 'Story Map', 'Project Map'])
         for runtime in ('CLAUDE', 'CODEX'):
             with self.subTest(runtime=runtime):
                 output = self.hook('startup', runtime=runtime, role='lead')
                 self.assertIn(f'"runtime": "{runtime.lower()}"', output)
-                self.assertIn('Onboarding eligibility:', output)
+                self.assertNotIn('onboard', output.lower())
                 for source in ('clear', 'resume', 'compact'):
                     self.assertNotIn('Onboarding eligibility:', self.hook(source, runtime=runtime, role='lead'))
         self.assertIn('"role": "unknown"', self.hook('startup'))
@@ -114,20 +119,35 @@ class Onboarding(unittest.TestCase):
         self.assertFalse(self.store.exists())
         self.assertFalse(list(self.source.iterdir()))
 
-    def test_skip_and_opt_out_are_distinct_and_manual_begin_reuses_identity(self):
-        self.assertIn('rest of this session', self.cli('onboarding', 'skip'))
-        self.assertEqual(self.status('--skipped')['reason'], 'session-skip')
-        self.assertEqual(self.status()['onboarding'], 'start')
-        self.assertFalse(self.store.exists())
-        self.cli('project', 'opt-out', 'bakery')
+    def test_startup_does_not_query_onboarding_even_with_an_open_task(self):
+        self.cli('onboarding-begin', direct=True)
+        # Fail if startup queries readiness, including a silent read.
+        probe = self.base / 'probe'
+        probe.mkdir()
+        (probe / 'sitecustomize.py').write_text(
+            "import sys\n"
+            "def trace(frame, event, arg):\n"
+            "    if event == 'call' and frame.f_globals.get('__name__') == 'onboarding':\n"
+            "        raise AssertionError('unexpected onboarding query')\n"
+            "sys.setprofile(trace)\n")
+        self.env['PYTHONPATH'] = str(probe)
+        for source in ('startup', 'clear', 'resume', 'compact'):
+            for role in ('lead', 'delegate'):
+                out = self.hook(source, role=role)
+                self.assertNotIn('onboard', out.lower())
+
+    def test_explicit_request_reuses_legacy_opt_out_identity(self):
+        self.project.mkdir(parents=True)
+        (self.project / 'project.json').write_text(json.dumps({
+            'id': '12456df8-f8ad-4dcb-b17a-20167558336c', 'onboarding': 'disabled',
+            'onboarding_only': True, 'bindings': [Location.at('folder', self.source).binding()]}))
         self.assertEqual([entry.name for entry in self.project.iterdir()], ['project.json'])
-        self.assertEqual(self.status()['reason'], 'project-opt-out')
         self.assertNotIn('Onboarding eligibility:', self.hook('startup', role='lead'))
-        self.assertEqual(self.status('--manual')['onboarding'], 'start')
+        self.assertEqual(self.status()['onboarding'], 'start')
         metadata = self.project / 'project.json'
         previous = json.loads(metadata.read_text())
-        self.cli('onboarding', 'begin')
-        self.assertEqual(self.status('--manual')['task'], 'onboarding')
+        self.cli('onboarding-begin', direct=True)
+        self.assertEqual(self.status()['task'], 'onboarding')
         current = json.loads(metadata.read_text())
         self.assertEqual(current['id'], previous['id'])
         self.assertEqual(current['onboarding'], 'disabled')
@@ -140,7 +160,7 @@ class Onboarding(unittest.TestCase):
 
     def test_concurrent_begin_creates_one_task_and_open_task_has_priority(self):
         with ThreadPoolExecutor(max_workers=2) as workers:
-            results = list(workers.map(lambda _: json.loads(self.cli('onboarding', 'begin')), range(2)))
+            results = list(workers.map(lambda _: json.loads(self.cli('onboarding-begin', direct=True)), range(2)))
         self.assertCountEqual([item['onboarding'] for item in results], ['start', 'resume'])
         self.assertEqual({item['task'] for item in results}, {'onboarding'})
         self.assertEqual(len((self.task / 'log.md').read_text().splitlines()), 1)
@@ -151,8 +171,7 @@ class Onboarding(unittest.TestCase):
         self.assertEqual(self.status()['onboarding'], 'resume')
         self.cli('task', 'close', 'bakery', 'onboarding', 'cancelled', 'Owner stopped onboarding.')
         self.assertEqual(self.status()['onboarding'], 'complete')
-        self.assertEqual(self.status('--manual')['onboarding'], 'start')
-        resumed = json.loads(self.cli('onboarding', 'begin'))
+        resumed = json.loads(self.cli('onboarding-begin', direct=True))
         self.assertEqual(resumed['task'], 'onboarding-2')
         self.assertIn('state: cancelled', (self.task / 'task.md').read_text())
 
@@ -162,13 +181,13 @@ class Onboarding(unittest.TestCase):
         product = self.project / 'product.md'
         before = (product.read_bytes(), (self.task / 'task.md').read_bytes())
         self.assertEqual(self.status()['onboarding'], 'resume')
-        self.assertEqual(json.loads(self.cli('onboarding', 'begin'))['onboarding'], 'resume')
+        self.assertEqual(json.loads(self.cli('onboarding-begin', direct=True))['onboarding'], 'resume')
         self.assertEqual((product.read_bytes(), (self.task / 'task.md').read_bytes()), before)
         self.assertIn('independent handoff evidence', self.cli('task', 'close', 'bakery', 'onboarding',
                                                                'done', 'Missing evidence.', code=1))
 
     def test_done_requires_reviewed_independent_handoffs_and_complete_records(self):
-        self.cli('onboarding', 'begin')
+        self.cli('onboarding-begin', direct=True)
         task = self.task / 'task.md'
         log = self.task / 'log.md'
         before = (task.read_bytes(), log.read_bytes())
@@ -178,25 +197,25 @@ class Onboarding(unittest.TestCase):
                     'evidence': ['product.md#goal'], 'unresolved': ['Pickup windows'], 'result': 'pass'}
         second = question | {'question': 'What remains unverified?', 'evidence': ['map/overview.md#coverage']}
         evidence = {'lead_session': 'fixture-lead', 'scenarios': [question]}
-        handoff = ('onboarding', 'handoff', 'bakery', 'onboarding')
-        self.cli(*handoff, data=json.dumps(evidence))
-        self.assertIn('two distinct passing', self.cli(*handoff, '--check', code=1))
+        handoff = ('onboarding-handoff', 'bakery', 'onboarding')
+        self.cli(*handoff, direct=True, data=json.dumps(evidence))
+        self.assertIn('two distinct passing', self.cli(*handoff, '--check', direct=True, code=1))
         evidence['scenarios'] = [question, second | {'result': 'fail'}]
-        self.cli(*handoff, data=json.dumps(evidence))
+        self.cli(*handoff, direct=True, data=json.dumps(evidence))
         self.assertIn('two distinct passing', self.cli('close', *close[2:], direct=True, code=1))
         invalid = second | {'reader_session': ' fixture-lead '}
-        self.assertIn('independent of the lead', self.cli(*handoff, code=1,
+        self.assertIn('independent of the lead', self.cli(*handoff, direct=True, code=1,
                       data=json.dumps(evidence | {'scenarios': [question, invalid]})))
-        self.assertIn('distinct questions', self.cli(*handoff, code=1,
+        self.assertIn('distinct questions', self.cli(*handoff, direct=True, code=1,
                       data=json.dumps(evidence | {'scenarios': [question, question]})))
-        self.assertIn('two distinct passing', self.cli(*handoff, '--check', code=1))
+        self.assertIn('two distinct passing', self.cli(*handoff, '--check', direct=True, code=1))
         evidence['scenarios'] = [question, second]
-        self.cli(*handoff, data=json.dumps(evidence))
+        self.cli(*handoff, direct=True, data=json.dumps(evidence))
         self.assertIn('records are incomplete', self.cli(*close, code=1))
         self.assertEqual((task.read_bytes(), log.read_bytes()), before)
         self.assertFalse((self.project / 'history.md').exists())
         self.fill_records()
-        self.assertIn('ready for closure', self.cli(*handoff, '--check'))
+        self.assertIn('ready for closure', self.cli(*handoff, '--check', direct=True))
         self.cli(*close)
         self.assertIn('state: done', task.read_text())
         self.assertEqual(len((self.project / 'history.md').read_text().splitlines()), 1)

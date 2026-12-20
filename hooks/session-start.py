@@ -1,4 +1,4 @@
-"""Report fresh local context and, for an identified lead, a read-only offer."""
+"""Report local session context without checking project readiness."""
 import json
 import os
 import socket
@@ -10,8 +10,6 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'records'))
 import identity
 import lifecycle
 import maps
-import onboarding
-import records
 
 
 def session_host(event):
@@ -82,7 +80,7 @@ def context(event):
     session_id = event.get('session_id')
     runtime, identified = session_host(event)
     role = session_role(event, identified)
-    store = Path(records.root())
+    store = Path(identity.records_root())
     cwd = Path(raw_cwd).resolve(strict=True)
     project = worktree = None
     try:
@@ -101,19 +99,7 @@ def context(event):
         role = 'lead'
     context = {'runtime': runtime, 'host': socket.gethostname(), 'project': project,
                'worktree': worktree, 'task': task, 'role': role}
-    message = 'Current hstack session context: ' + json.dumps(context, ensure_ascii=False)
-    if (source == 'startup' and role == 'lead' and isinstance(session_id, str) and session_id.strip()):
-        try:
-            result = onboarding.status(store, cwd)
-        except (identity.IdentityError, maps.MapError, onboarding.OnboardingError, OSError):
-            return message
-        if result['onboarding'] in ('start', 'resume'):
-            message += ('\nOnboarding eligibility: ' + json.dumps(result, ensure_ascii=False)
-                        + '\nWhen the request concerns this project, offer to start or resume onboarding, '
-                          'skip this session, or stop automatic offers for this project. Wait for acceptance '
-                          'before opening a task or inspecting project material. Keep a session skip in '
-                          'conversation context. Permanent opt-out requires the user to choose it explicitly.')
-    return message
+    return 'Current hstack session context: ' + json.dumps(context, ensure_ascii=False)
 
 
 if __name__ == '__main__':

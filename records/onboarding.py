@@ -1,4 +1,4 @@
-"""Read-only onboarding eligibility and local task handoff evidence."""
+"""Requested onboarding status and local task handoff evidence."""
 import json
 import os
 import re
@@ -102,19 +102,14 @@ def project_gaps(project, *, require_current_product=False):
     return gaps
 
 
-def status(store, cwd, *, manual=False, skipped=False):
-    if skipped and not manual:
-        return {'onboarding': 'suppressed', 'reason': 'session-skip'}
+def status(store, cwd):
     key = identity.resolve(store, cwd)
     project = store / key
-    metadata = identity.read(project / identity.METADATA)
     outcome = {'project': key}
-    if not manual and metadata and metadata.get('onboarding') == 'disabled':
-        return outcome | {'onboarding': 'suppressed', 'reason': 'project-opt-out'}
     if work := open_task(project):
         return outcome | {'onboarding': 'resume', 'task': work}
     gaps = project_gaps(project)
-    return outcome | {'onboarding': 'start' if gaps or manual else 'complete', 'gaps': gaps}
+    return outcome | {'onboarding': 'start' if gaps else 'complete', 'gaps': gaps}
 
 
 def begin(store, cwd, stamp, initialize_project):

@@ -6,7 +6,7 @@ Path: `<records-root>/<project>/`. One folder per product or repository. Only th
 
 | Name | Definition |
 |---|---|
-| `project.json` | CLI-managed stable identity, local checkout hints and onboarding preference |
+| `project.json` | CLI-managed stable identity, local checkout hints and legacy preferences |
 | `story-map.md` | [Story Map](story-map.md) |
 | `map/` | [Project Map](map.md) |
 | `product.md` | [product.md](product.md) |
@@ -22,4 +22,4 @@ Path: `<records-root>/<project>/`. One folder per product or repository. Only th
 
 Keep project metadata in the executing environment's records root. Preserve the directory name for existing links and use the stable ID for identity. The same folder name on another checkout does not establish a match. A sanitized remote can suggest a candidate. Ask for a choice if the association is unclear. Never put project markers or credentials in the source checkout.
 
-An explicit permanent onboarding opt-out before registration may leave just `project.json`. A session skip leaves nothing. Manual onboarding reuses a confirmed ID. Older records may lack this file.
+Older projects can contain only `project.json` after opting out of automatic offers. Preserve that ID when registering or explicitly onboarding. Older records may lack this file.

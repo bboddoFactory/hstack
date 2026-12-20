@@ -5,10 +5,10 @@ class Preflight(unittest.TestCase):
     def test_resume(self):
         groups=json.loads((ROOT/'hooks/hooks.json').read_text())['hooks']['SessionStart']
         self.assertTrue(any('resume' in group.get('matcher','') for group in groups))
-    def test_offer_has_no_side_effects(self):
+    def test_explicit_status_has_no_side_effects(self):
         with tempfile.TemporaryDirectory() as d:
             env=dict(HOME=d,HSTACK_RECORDS=d+'/absent',PATH=os.environ['PATH'])
-            result=subprocess.run([ROOT/'bin/hstack','onboarding','status','--manual'],env=env,cwd=d,text=True,capture_output=True)
+            result=subprocess.run([os.sys.executable,ROOT/'records/records.py','onboarding-status'],env=env,cwd=d,text=True,capture_output=True)
             self.assertEqual(result.returncode,0,result.stderr)
             self.assertIn('onboard',result.stdout.lower())
             self.assertFalse(list(Path(d).iterdir()))
@@ -59,11 +59,11 @@ class Preflight(unittest.TestCase):
                 context = json.loads(text.splitlines()[0].split(': ',1)[1])
                 return context['runtime'], context['role'], 'Onboarding eligibility:' in text
             codex = f'rollout-2026-12-14T09-10-40-{sid}.jsonl'
-            self.assertEqual(read(codex), ('codex','lead',True))
-            self.assertEqual(read('rollout-parent_' + sid + '.jsonl'), ('codex','lead',True))
+            self.assertEqual(read(codex), ('codex','lead',False))
+            self.assertEqual(read('rollout-parent_' + sid + '.jsonl'), ('codex','lead',False))
             self.assertEqual(read(codex, {'HSTACK_ROLE':'delegate'}), ('codex','delegate',False))
             self.assertEqual(read(codex, agent_id='child'), ('codex','delegate',False))
             self.assertEqual(read(codex, {'HSTACK_ROLE':'unexpected'}), ('codex','unknown',False))
-            self.assertEqual(read(sid+'.jsonl', {'CODEX_THREAD_ID':'inherited'}), ('claude','lead',True))
+            self.assertEqual(read(sid+'.jsonl', {'CODEX_THREAD_ID':'inherited'}), ('claude','lead',False))
             self.assertEqual(read('rollout-other.jsonl'), ('unknown','unknown',False))
             self.assertEqual(read(codex, {'HSTACK_ROLE':'lead'}, role='delegate'), ('codex','unknown',False))

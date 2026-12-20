@@ -20,6 +20,10 @@ class IdentityError(Exception):
     pass
 
 
+def records_root():
+    return os.environ.get('HSTACK_RECORDS') or os.path.join(os.environ.get('XDG_DATA_HOME') or os.path.expanduser('~/.local/share'), 'hstack', 'projects')
+
+
 def valid_key(key):
     return bool(key) and not key.startswith('.') and not any(c in key for c in '/\\\r\n\0')
 
@@ -130,7 +134,7 @@ def store_lock(root):
     if os.name != 'posix':
         raise IdentityError('Run this project operation on the Mac or WSL Core host.')
     import fcntl
-    # Lock the store directory itself so first registration and opt-out cannot race.
+    # Lock the store directory itself so first registration and onboarding cannot race.
     root.mkdir(parents=True, exist_ok=True)
     fd = os.open(root, os.O_RDONLY | os.O_DIRECTORY)
     try:

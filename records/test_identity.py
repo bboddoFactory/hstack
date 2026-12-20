@@ -1,6 +1,11 @@
 import json, os, subprocess, tempfile, unittest
 from pathlib import Path
 
+if __package__:
+    from .identity import Location
+else:
+    from identity import Location
+
 CLI = Path(__file__).resolve().parents[1] / 'bin/hstack'
 
 
@@ -19,9 +24,12 @@ class Identity(unittest.TestCase):
         self.assertEqual(p.returncode,0,p.stdout+p.stderr)
         return p.stdout.strip()
 
-    def test_suppress_only_and_reuse(self):
-        self.run_at(self.src,'project','opt-out','demo')
+    def test_registration_reuses_legacy_opt_out_identity(self):
         project = self.records/'demo'
+        project.mkdir(parents=True)
+        (project/'project.json').write_text(json.dumps({
+            'id': '12456df8-f8ad-4dcb-b17a-20167558336c', 'onboarding': 'disabled',
+            'onboarding_only': True, 'bindings': [Location.at('folder', self.src).binding()]}))
         self.assertEqual([p.name for p in project.iterdir()],['project.json'])
         def info():
             return json.loads((project/'project.json').read_text())

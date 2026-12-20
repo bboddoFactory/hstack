@@ -62,7 +62,6 @@ Before using one, say in one line which and why.
 | Changing hstack itself | change-hstack |
 | A problem in hstack itself turns up while working | report-issue |
 | Inspect or operate Herdr panes, tabs, Spaces, worktrees or agents, including a relative pane request | herdr |
-| The user accepts onboarding or requests it directly | onboarding |
 | Only when the user calls it | understand, brief, migrate, red-team |
 
 ## Finding project knowledge

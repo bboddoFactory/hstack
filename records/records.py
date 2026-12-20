@@ -3,7 +3,9 @@
 
 Usage:
   records.py new-project <project> "<summary>" [--here]
-  records.py opt-out     <project>
+  records.py onboarding-status
+  records.py onboarding-begin
+  records.py onboarding-handoff <project> <work-name> [--check]  (JSON on stdin when saving)
   records.py new-task    <project> <work-name> "<title>"
   records.py start       <project> <work-name>
   records.py log         <project> <work-name> "<text>"
@@ -38,6 +40,7 @@ from zoneinfo import ZoneInfo
 sys.dont_write_bytecode = True
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import closure, identity, lifecycle, maps, stories, onboarding
+from identity import records_root as root
 
 PROBLEMS = []
 
@@ -634,10 +637,6 @@ def product_template(summary_line, title, goal=''):
     return f'---\n{summary_line}\n---\n\n# {title}' + stories.product_template({'Goal': goal})
 
 
-def root():
-    return os.environ.get('HSTACK_RECORDS') or os.path.join(os.environ.get('XDG_DATA_HOME') or os.path.expanduser('~/.local/share'), 'hstack', 'projects')
-
-
 ROOT_GITIGNORE = """\
 # Raw agent and tool output, and heavy files, stay on this computer (records/task.md)
 .raw/
@@ -802,35 +801,6 @@ def write_project_files(path, summary):
             raise Refuse(f'{name} must be a regular file')
 
 
-def opt_out(project):
-    if not identity.valid_key(project):
-        raise Refuse('project name must be a single non-hidden folder name')
-    store = Path(root())
-    path = store / project
-    cwd, repository, location = identity.context(store, Path.cwd())
-    with identity.store_lock(store):
-        previous = project_identity(path)
-        data = previous or identity.fresh()
-        projects = identity.identities(store)
-        if previous:
-            identity.require_unique(projects | {project: previous}, project)
-        if data.get('bindings'):
-            if identity.confirmed_owner(projects, cwd, repository) != project:
-                raise Refuse(f'confirm the current folder for "{project}" with project register --here')
-        else:
-            identity.bind(data, project, projects, cwd, repository, location)
-        data['onboarding'] = 'disabled'
-        if not path.exists():
-            data['onboarding_only'] = True
-            with tempfile.TemporaryDirectory(dir=store, prefix='.') as temporary:
-                staging = Path(temporary)
-                identity.write(staging, data)
-                staging.rename(path)
-        else:
-            identity.write(path, data)
-    print(f'onboarding disabled for {project}')
-
-
 def new_task(project, work, title):
     project, work, title = shared_record_project(project), kebab(work), one_line(title)
     path = project_dir(project)
@@ -940,15 +910,8 @@ def start_task(project, task):
                           message='Task is open for work.')))
 
 
-def onboarding_status(*options):
-    if options not in ((), ('--manual',), ('--skipped',)):
-        raise Refuse('onboarding status accepts --manual or --skipped')
-    print(json.dumps(onboarding.status(Path(root()), Path.cwd(), manual='--manual' in options,
-                                       skipped='--skipped' in options), ensure_ascii=False))
-
-
-def onboarding_skip():
-    print('Skip onboarding for the rest of this session. Use onboarding status --skipped for later checks in this session.')
+def onboarding_status():
+    print(json.dumps(onboarding.status(Path(root()), Path.cwd()), ensure_ascii=False))
 
 
 def onboarding_begin():
@@ -1247,10 +1210,10 @@ def main(argv):
                 raise Refuse('list takes at most one project')
             list_items(args[0] if args else None, state)
             return 0
-        commands = {'opt-out': opt_out, 'new-project': new_project, 'new-task': new_task, 'log': log, 'close': close,
+        commands = {'new-project': new_project, 'new-task': new_task, 'log': log, 'close': close,
                     'decide': decide, 'migrate': migrate, 'read': read_record, 'write': write_record,
                     'story-select': story_select, 'migrate-product': migrate_product,
-                    'onboarding-status': onboarding_status, 'onboarding-skip': onboarding_skip,
+                    'onboarding-status': onboarding_status,
                     'onboarding-begin': onboarding_begin, 'onboarding-handoff': onboarding_handoff}
         if cmd not in commands:
             raise Refuse(f'unknown command "{cmd}"')

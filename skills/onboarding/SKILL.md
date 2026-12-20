@@ -1,6 +1,6 @@
 ---
 name: onboarding
-description: "Establish or refresh a project's product direction, user journeys and verified structure with the user. Use on an accepted onboarding offer or a direct request, including for an existing project."
+description: "Use when the user explicitly invokes onboarding or asks to onboard a new or existing project, including a request to establish or refresh its product goals, personas, user journeys and project map together. Ordinary coding, review, delegation, missing records and session startup do not request onboarding."
 ---
 
 # Onboarding
@@ -11,7 +11,9 @@ description: "Establish or refresh a project's product direction, user journeys 
 
 ## Start from evidence
 
-Check `hstack onboarding status --manual` on explicit invocation and use `hstack onboarding begin` on acceptance. Resolve identity in the execution environment. Direct invocation counts as acceptance even when suggestions are suppressed. Resume its unfinished onboarding task first. Otherwise open one onboarding work item with the user's authority. Keep evidence and remaining questions there. Registration itself starts no worker and creates no checkout.
+Run `python3 <hstack-root>/records/records.py onboarding-status` from the requested project. This reads existing records without initializing them. For a status question, report the result and stop.
+
+A direct skill invocation or a clear request to onboard authorizes `python3 <hstack-root>/records/records.py onboarding-begin`. This resumes the existing task or opens one for the requested initial setup or refresh. A complete status still allows an explicit refresh. Keep evidence and remaining questions there. Registration starts no worker and creates no checkout.
 
 Read existing product, stories, maps, decisions and relevant open work first. Then inspect project materials and the actual structure needed to check them. Follow [record definitions](../../records/project.md). Separate established decisions, observed behavior, proposals and gaps. A screen can show what a product currently does without revealing whom the user intended it for. For a new project without material, begin with the user's intent.
 
@@ -27,7 +29,7 @@ Build [the overview](../../records/map.md) from verified facts, with the shortes
 
 ## Check the handoff
 
-Start or resume the onboarding task returned by the CLI. Before asking a reader, follow [How to call](../../docs/agent-calls.md#how-to-call).
+Use `python3 <hstack-root>/records/records.py start <project> <task>` with the returned keys. Before asking a reader, follow [How to call](../../docs/agent-calls.md#how-to-call).
 
 Choose several realistic requests before starting the check. Keep expected answers with the lead. Use fresh independent readers through the selected provider CLI. Provide project records and sources without this conversation, scoring instructions or expected answers. Ask each reader to cite evidence and identify uncertainty. Grant read-only access, with any required report confined to this task.
 
@@ -36,4 +38,4 @@ Choose several realistic requests before starting the check. Keep expected answe
 
 Inspect the cited sources yourself. Record the request, evidence, gaps and outcome in the onboarding task. An unsupported claim, missed material dependency, need to reconstruct the original conversation or unavailable reader leaves the check incomplete. Repair the relevant record and retry with a fresh reader. Follow the normal close review. No developer plugin is required.
 
-Use `hstack onboarding handoff --help` for the evidence format. Save the reviewed scenarios via stdin and check them with `hstack onboarding handoff <project> <task> --check`. This verifies their form. The lead checks their truth against the cited sources. Only then preview normal task closure.
+Save the reviewed JSON on stdin with `python3 <hstack-root>/records/records.py onboarding-handoff <project> <task>`. Include the main session ID in `lead_session` and at least two distinct questions in `scenarios`. Each scenario needs an independent `reader_session`, a `question`, a nonempty list of `evidence`, a list of `unresolved` points and a `result` of `pass` or `fail`. Run the same command with `--check` to verify readiness. Check the evidence against sources before previewing task closure.
