@@ -276,7 +276,7 @@ class CloseRecords:
         return dict(project=self.project, projectId=project_id, task=self.task,
                     outcome=outcome, result=result, findings=findings)
 
-    def review(self, project, folder, header, request):
+    def review(self, project, folder, task_text, request):
         workspace, _ = read_record(folder, 'workspace.json')
         if workspace['text'] is not None:
             try:
@@ -287,7 +287,8 @@ class CloseRecords:
         handoff = self.handoff_revision(folder, request['outcome'])
         info = os.fstat(folder)
         revision = hashlib.sha256(encode([
-            request, header.text, documents, workspace['revision'], handoff, info.st_dev, info.st_ino,
+            request, task_text, read_record(folder, 'log.md')[0]['revision'], documents,
+            workspace['revision'], handoff, info.st_dev, info.st_ino,
         ])).hexdigest()
         return revision
 
@@ -316,7 +317,7 @@ class CloseRecords:
 
     def run(self, request_args, preview, confirmation, now):
         with self.locked() as (project, folder):
-            _, header, journal, project_id = self.current(folder)
+            text, header, journal, project_id = self.current(folder)
             request = self.request(journal['projectId'] if journal and header.state in OUTCOMES else project_id,
                                    *request_args)
             if journal and any(row['grant'] not in journal['released'] for row in journal['grants']):
@@ -329,7 +330,7 @@ class CloseRecords:
                 return
             if journal and journal['outcome'] != request['outcome']:
                 raise CloseError('task has a prepared close with a different outcome')
-            revision = self.review(project, folder, header, request)
+            revision = self.review(project, folder, text, request)
             if preview:
                 return dict(confirmation=revision, checkouts=[])
             if revision != confirmation:
@@ -340,7 +341,7 @@ class CloseRecords:
             write_journal(folder, journal)
             text, header, current, project_id = self.current(folder)
             if (current != journal or project_id != journal['projectId']
-                    or self.review(project, folder, header, request) != confirmation):
+                    or self.review(project, folder, text, request) != confirmation):
                 raise CloseError('close evidence changed; preview again and get fresh agreement')
             write_record(folder, 'task.md', header.commit(text, journal['operation'], journal['outcome']))
             self.repair_entries(project, folder, journal)

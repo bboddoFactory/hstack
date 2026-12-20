@@ -32,7 +32,7 @@ COMMANDS = {
         'lint': ('lint', 1, None, '<project folder or record file> [...]', 'Print one line per problem; exit 2 if there is any.'),
         'read': ('read', 2, 2, '<project> <shared Markdown path>',
                  'Print JSON with text and revision. A missing file has revision "missing".'),
-        'write': ('write', 4, 4, '<project> <shared Markdown path> --revision <revision>',
+        'write': ('write', 4, 6, '<project> <shared Markdown path> --revision <revision> [--onboarding <task>]',
                   'Save Markdown from stdin and print its revision. A stale save returns the current record.'),
         'migrate': ('migrate', 1, 2, '<project> [--dry-run]', 'Move one project from the old records layout.'),
         'migrate-product': ('migrate-product', 1, 2, '<project> [--dry-run]',

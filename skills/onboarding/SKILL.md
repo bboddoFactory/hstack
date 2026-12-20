@@ -15,7 +15,11 @@ Run `python3 <hstack-root>/records/records.py onboarding-status` from the reques
 
 A direct skill invocation or a clear request to onboard authorizes `python3 <hstack-root>/records/records.py onboarding-begin`. This resumes the existing task or opens one for the requested initial setup or refresh. A complete status still allows an explicit refresh. Keep evidence and remaining questions there. Registration starts no worker and creates no checkout.
 
-Read existing product, stories, maps, decisions and relevant open work first. Then inspect project materials and the actual structure needed to check them. Follow [record definitions](../../records/project.md). Separate established decisions, observed behavior, proposals and gaps. A screen can show what a product currently does without revealing whom the user intended it for. For a new project without material, begin with the user's intent.
+Read existing product, stories, maps, decisions and relevant task files and logs, including closed tasks. Recheck earlier findings against current evidence before publishing them.
+
+Use `python3 <hstack-root>/records/records.py read <project> <path>` to obtain the revision for each document. For the first save of `story-map.md` or `map/overview.md`, send Markdown on stdin to `python3 <hstack-root>/records/records.py write <project> <path> --revision missing --onboarding <task>` with the task key returned by onboarding-begin. For existing documents, use their current revision and omit `--onboarding`. Reconcile a conflicting edit before retrying.
+
+Inspect project materials and the actual structure needed to check them. Follow [record definitions](../../records/project.md). Separate established decisions, observed behavior, proposals and gaps. A screen can show what a product currently does without revealing whom the user intended it for. For a new project without material, begin with the user's intent.
 
 ## Discover the product together
 

@@ -66,7 +66,7 @@ Before using one, say in one line which and why.
 
 ## Finding project knowledge
 
-Product holds the lasting direction. Story Map links user activities to outcomes and availability. Project Map starts at `map/overview.md` and leads to evidence about how things work. Read just the parts needed. A feature spanning the user journey and existing structure may need both maps. Task records hold progress. See always/5-records.md for when to update them.
+Product holds the lasting direction. When present, the Story Map links user activities to outcomes and availability. An existing Project Map starts at `map/overview.md` and leads to evidence about how things work. Read just the parts needed. A feature spanning the user journey and existing structure may need both maps. Task records hold progress. See always/5-records.md for when to update them.
 
 ## Two sides of work a person uses
 

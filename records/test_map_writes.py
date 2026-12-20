@@ -43,9 +43,17 @@ class SharedWrites(unittest.TestCase):
     def write(self, path, revision, body, code=0):
         return self.call('records', 'write', 'library', path, '--revision', revision, body=body, code=code)
 
-    def race(self, *drafts):
+    def begin(self):
+        self.call('task', 'create', 'library', 'onboarding', 'Onboard library')
+        self.call('task', 'start', 'library', 'onboarding')
+
+    def seed(self, path, revision, body, code=0):
+        return self.call('records', 'write', 'library', path, '--revision', revision,
+                         '--onboarding', 'onboarding', body=body, code=code)
+
+    def race(self, *drafts, write=None):
         with ThreadPoolExecutor(len(drafts)) as pool:
-            futures = [pool.submit(self.write, *draft, code=None) for draft in drafts]
+            futures = [pool.submit(write or self.write, *draft, code=None) for draft in drafts]
             return [future.result() for future in futures]
 
     def add_map(self, topic=''):
@@ -85,13 +93,42 @@ class SharedWrites(unittest.TestCase):
         self.assertIn('map/stock.md: unreachable', loser.stderr)
         self.call('records', 'lint', str(self.project))
 
+    def test_ordinary_work_cannot_seed_missing_maps(self):
+        for path, body in [('story-map.md', '# Journey\n'),
+                           ('map/overview.md', OVERVIEW.replace('[Desk](desk.md) and [Returns](returns.md).', 'Desk.'))]:
+            with self.subTest(path=path):
+                result = self.write(path, 'missing', body, code=1)
+                self.assertIn('onboarding', result.stderr)
+                self.assertFalse((self.project / path).exists())
+        self.assertFalse((self.project / 'tasks/onboarding').exists())
+
+    def test_initialization_needs_the_matching_open_task_even_when_one_map_exists(self):
+        self.add_map()
+        self.begin()
+        path = 'story-map.md'
+        body = '# Borrow a book\n'
+        self.write(path, 'missing', body, code=1)
+        self.call('records', 'write', 'library', path, '--revision', 'missing',
+                  '--onboarding', 'onboarding-2', body=body, code=1)
+        self.assertFalse((self.project / path).exists())
+        self.seed(path, 'missing', body)
+        self.write(path, self.read(path)['revision'], body + 'Delivery available.\n')
+        self.assertIn('Delivery available.', self.read(path)['text'])
+
+    def test_closed_onboarding_cannot_create_a_missing_map(self):
+        self.begin()
+        (self.project / 'tasks/onboarding/task.md').write_text('---\nstate: cancelled\n---\n# Cancelled\n')
+        self.seed('story-map.md', 'missing', '# Borrow a book\n', code=1)
+        self.assertFalse((self.project / 'story-map.md').exists())
+
     def test_create_overview_and_publish_a_nested_detail(self):
         overview = OVERVIEW.replace('[Desk](desk.md) and [Returns](returns.md).',
                                     '[Product](../product.md#goal).')
         path = 'map/overview.md'
         self.call('records', 'lint', str(self.project))
         self.assertEqual(self.read(path), {'text': None, 'revision': 'missing'})
-        self.write(path, self.read(path)['revision'], overview)
+        self.begin()
+        self.seed(path, self.read(path)['revision'], overview)
 
         detail = 'map/topics/catalogue.md'
         body = '# Catalogue\nSee [product](../../product.md).\n'
@@ -112,7 +149,8 @@ class SharedWrites(unittest.TestCase):
         path = 'story-map.md'
         revision = self.read(path)['revision']
         drafts = [(path, revision, body) for body in ('# Journeys A\n', '# Journeys B\n')]
-        results = self.race(*drafts)
+        self.begin()
+        results = self.race(*drafts, write=self.seed)
         self.assertCountEqual([result.returncode for result in results], [0, 1])
         winner = next(draft[2] for draft, result in zip(drafts, results) if result.returncode == 0)
         self.assertEqual((self.project / path).read_text(), winner)
@@ -162,7 +200,8 @@ class SharedWrites(unittest.TestCase):
     def test_shared_document_cannot_remove_a_referenced_heading(self):
         self.add_map()
         path = 'story-map.md'
-        self.write(path, self.read(path)['revision'], '# Borrow a book\n')
+        self.begin()
+        self.seed(path, self.read(path)['revision'], '# Borrow a book\n')
         overview = 'map/overview.md'
         self.write(overview, self.read(overview)['revision'],
                    OVERVIEW + '\n[Journey](../story-map.md#borrow-a-book)\n')

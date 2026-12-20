@@ -156,7 +156,7 @@ def write_record(store, project, path, revision, data, validate):
         current, mode = current_record(project_fd, path)
         if revision != current['revision']:
             raise StaleRevision(current)
-        issues = [] if path.parts[0] == 'map' else validate(path, draft)
+        issues = validate(path, draft, creating=mode is None)
         if not issues:
             issues = map_issues(project_fd, replacement=(path, draft), creating=mode is None)
         if issues:

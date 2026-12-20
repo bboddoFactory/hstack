@@ -14,7 +14,7 @@ Usage:
   records.py list        [<project>] [--state todo|doing|done|cancelled]
   records.py lint        <project folder or record file> [...]
   records.py read        <project> <shared Markdown path>
-  records.py write       <project> <shared Markdown path> --revision <revision>  (Markdown on stdin)
+  records.py write       <project> <shared Markdown path> --revision <revision> [--onboarding <task>]  (Markdown on stdin)
   records.py migrate     <project> [--dry-run]
   records.py migrate-product <project> [--dry-run]
   records.py story-select <project> <outcome> <work-name> "<title>"
@@ -713,12 +713,24 @@ SHARED_CHECKS = {'product.md': check_product_text, 'conventions.md': check_conve
                  'story-map.md': check_story_map_text}
 
 
-def write_record(project, path, option, revision):
+def write_record(project, path, option, revision, *options):
     if option != '--revision':
         raise Refuse('records write requires --revision <revision>')
     project = shared_record_project(project)
 
-    def validate(record, draft):
+    if options and (len(options) != 2 or options[0] != '--onboarding'):
+        raise Refuse('expected --onboarding <task>')
+
+    def validate(record, draft, *, creating):
+        # Called under the same store lock as the revision check and write.
+        if creating and record in (stories.STORY, maps.OVERVIEW):
+            if not options or onboarding.open_task(Path(root()) / project) != options[1]:
+                raise Refuse('Initial map creation requires the open onboarding task. '
+                             'Keep ordinary findings in the task log.')
+        elif options:
+            raise Refuse('use --onboarding only for initial map creation')
+        if record.parts[0] == 'map':
+            return []
         issues = []
         SHARED_CHECKS[record.name](Path(root(), project, record), normalize_newlines(draft),
                                    lambda file, message: issues.append((file, message)))

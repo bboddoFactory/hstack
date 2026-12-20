@@ -71,6 +71,25 @@ class CloseTests(unittest.TestCase):
         self.assertEqual(before, self.snapshot())
         self.confirmed(self.preview())
 
+    def test_review_covers_recent_work_even_without_maps(self):
+        findings = json.loads(FINDINGS)
+        for key in ('story-map', 'project-map'):
+            findings[key] = {'reason': 'Map absent. Findings kept in the task log.'}
+        evidence = json.dumps(findings)
+        token = self.preview(findings=evidence)
+        self.cli('task', 'log', 'demo', 'sample', 'New information after preview')
+        result = self.confirmed(token, findings=evidence, code=1)
+        self.assertIn('evidence changed', result.stderr)
+        self.assertFalse(self.journal.exists())
+        token = self.preview(findings=evidence)
+        with self.task.open('a') as task:
+            task.write('\nMore work after preview.\n')
+        self.assertIn('evidence changed', self.confirmed(token, findings=evidence, code=1).stderr)
+        self.confirmed(self.preview(findings=evidence), findings=evidence)
+        self.assertFalse((self.project / 'story-map.md').exists())
+        self.assertFalse((self.project / 'map').exists())
+        self.assertEqual(json.loads(self.journal.read_text())['findings'], findings)
+
     def test_findings_have_separate_scope_and_updates_must_exist(self):
         findings = json.loads(FINDINGS)
         del findings['story-map']

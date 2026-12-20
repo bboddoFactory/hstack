@@ -119,7 +119,9 @@ To resume, read the task and its recent log. Check the target repository, branch
 
 Before upgrading a host that used managed checkouts, inspect active assignments on that host with the previous installation. Keep the original records and installation available until the grants have been reconciled. A pending or active legacy checkout blocks transitions on that task. Never delete an ownership file to bypass this check.
 
-Preview a close with the five findings and review the changes with the user. Confirm the same inputs only after explicit approval. Retain worktrees and tabs.
+Ordinary work can proceed without either map. Keep discoveries in the task log for any missing map. Requested onboarding uses earlier tasks and current evidence to create the maps. Update existing maps independently when the verified structure or user journey changes.
+
+Review the task, log and actual results. Preview a close with findings for Product, Story Map, Project Map, Interaction and Conventions. For each, supply the updated document or a reason for no change, including a missing map. Confirm the same inputs only after explicit approval. Retain worktrees and tabs.
 
 ## Work items and the board
 

@@ -100,7 +100,8 @@ class Onboarding(unittest.TestCase):
                   'map/overview.md': OVERVIEW}
         for path, text in writes.items():
             revision = json.loads(self.cli('records', 'read', 'bakery', path))['revision']
-            self.cli('records', 'write', 'bakery', path, '--revision', revision, data=text)
+            options = ('--onboarding', 'onboarding') if path != 'product.md' and revision == 'missing' else ()
+            self.cli('records', 'write', 'bakery', path, '--revision', revision, *options, data=text)
 
     def test_session_start_never_offers_onboarding(self):
         self.assertEqual(self.status()['onboarding'], 'start')

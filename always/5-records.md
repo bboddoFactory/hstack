@@ -17,8 +17,9 @@ Read this project's open task summaries at lead entry. Compare scope before conf
 
 ## Shared knowledge
 
-- At definition and when scope changes, check the relevant journey. Record agreed new or changed outcomes, including needs raised in conversation before scheduling. Reuse the same row and any matching open task. A task need not belong to a row. Keep progress in the task.
-- For structural questions start at the Project Map overview and follow relevant links. Record discoveries about existing behavior and evidence gaps. Keep branch changes in task records until the merged result has been checked.
+- Check the Story Map and Project Map independently. Apply the following update rules to each existing map. If one is missing, keep relevant findings in the task and continue without creating the map or prompting for setup. Record the absence at close.
+- At definition and when scope changes, check the relevant journey in the existing Story Map. Record agreed new or changed outcomes, including needs raised in conversation before scheduling. Reuse the same row and any matching open task. A task need not belong to a row. Keep progress in the task.
+- For structural questions start at the Project Map overview when available and follow relevant links. Otherwise check the primary sources directly. Record discoveries about existing behavior and evidence gaps. Keep branch changes in task records until the merged result has been checked.
 - After merging, verify the resulting baseline and update affected Project Map pages. After deployment, check availability for the intended users before changing Story Map marks. Reconcile earlier manual changes discovered during related work, including after task closure. Leave accurate pages alone.
 - For shared Markdown use the CLI to read a revision and write against it. If another edit wins, reread and reconcile the content. Ask about conflicting meaning. Never force an old draft over a new one.
 
@@ -44,5 +45,5 @@ Read this project's open task summaries at lead entry. Compare scope before conf
 
 **Closing**
 - **Review before closing.** Before closing work that touched something costly to undo (stored data, security, what is sent or published) or added a flow a person goes through, say in one line whether to review it first; otherwise say in one line that it closes without review.
-- For either outcome present five findings in conversation. Check Product direction, Story Map journeys and delivery, Project Map evidence on the merged baseline, Interaction decisions and Conventions. Give an update reference or a specific reason for no change for each, including missing documents. Check deferred verification, local changes and merge state for every bound checkout.
-- Ask the user to confirm done or cancelled. Silence or refusal leaves the task open. Use `close --preview` with the reviewed findings, then `--confirm` with the returned token and unchanged arguments after approval. Verify History, Log and task status. Retain the checkouts and tabs. Removal requires its own request and fresh checks.
+- For either outcome review task.md, log.md, the actual changes and verification results. Present five findings in conversation. Check Product direction, Story Map journeys and delivery, Project Map evidence on the merged baseline, Interaction decisions and Conventions. Give an update reference or a specific reason for no change for each, including missing documents. Check deferred verification, local changes and merge state for every checkout used by the task.
+- Ask the user to confirm done or cancelled. Silence or refusal leaves the task open. Use `close --preview` with the reviewed findings, then `--confirm` with the returned token and unchanged arguments after approval. If work or evidence changes, repeat the review and obtain fresh approval. Verify History, Log and task status. Retain the checkouts and tabs. Removal requires its own request and fresh checks.
