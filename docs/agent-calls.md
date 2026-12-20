@@ -17,6 +17,7 @@ Each seat names one Codex model and one Claude model, so a product that is unava
 ## How to call
 
 - Every delegation is a fresh CLI headless session: `claude -p` for a Claude model, `codex exec` for a Codex model, whichever product the main is. Do not use in-tool subagents or plugin agent definitions.
+- Reuse the CLI's existing login and settings for each fresh session without copying credentials or creating a separate login environment.
 - A terminal, checkout claim, project registration and onboarding are never prerequisites for a provider call. A delegate takes its scope from the request. Leave unrelated panes and project setup alone.
 - Run it in the background and read its input from the request file; give `codex exec` `< /dev/null` so it does not wait for stdin.
 - Before the first call of a session, check that the selected CLI starts (a short call or `--help`). Finding out after handing over the work costs more.
