@@ -66,7 +66,7 @@ Code is written in the work item's worktree (docs/agent-calls.md has the place).
 
 While waiting, talk the next layer's open points and scenarios through with the user. Layers that §1 marks to be built at the same time are handed over together, each in its own worktree beside the work item's (`<work-name>-layer-<n>`), and merged into the work item's branch after the check. If the merge conflicts, the main resolves it and runs both layers' tests again.
 
-When both parallel layers have much to settle with the user and HERDR is there, propose opening a pane for each parallel layer (the herdr skill). The session in that pane takes that one layer only: it writes its layer's folder (`impl/layer-<n>/`) and log lines through `hstack task log` starting with the layer number, never task.md or layers.md; if the spec or a contract must change, it stops and tells the user. Without HERDR, or if the user does not want panes, talk the layers through one at a time in one session and only build them at the same time.
+When both parallel layers have much to settle with the user and HERDR is there, propose opening a pane for each parallel layer (the herdr skill). The session in that pane takes that one layer only: it writes its layer's folder (`impl/layer-<n>/`) and log lines through `python3 <hstack-root>/records/records.py log` starting with the layer number, never task.md or layers.md; if the spec or a contract must change, it stops and tells the user. Without HERDR, or if the user does not want panes, talk the layers through one at a time in one session and only build them at the same time.
 
 ## 5. When the implementer reports
 
