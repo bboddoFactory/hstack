@@ -85,7 +85,7 @@ After changing the source, rerun `codex plugin add hstack@hstack --json` and che
 
 #### CLIs for delegated work
 
-On a new computer, complete the normal CLI sign-in for each product you use and check access to the models. An API key can change which credentials and billing path a CLI uses. Check the current sign-in method and ask before changing sign-in or billing settings. Check installation, authentication, model access, and a successful review separately. [Calling agents](docs/agent-calls.md)
+Delegation runs directly through `codex exec` or `claude -p`, including inside Herdr. No sidebar service, terminal ID or onboarding is required. On a new computer, complete the normal CLI sign-in for each product you use and check access to the models. An API key can change which credentials and billing path a CLI uses. Check the current sign-in method and ask before changing sign-in or billing settings. Check installation, authentication, model access, and a successful review separately. [Calling agents](docs/agent-calls.md)
 
 ### Upgrading from an earlier hstack
 

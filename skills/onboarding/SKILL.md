@@ -27,9 +27,9 @@ Build [the overview](../../records/map.md) from verified facts, with the shortes
 
 ## Check the handoff
 
-Start or resume the onboarding task returned by the CLI. Before asking a reader, follow [How to call](../../docs/agent-calls.md#how-to-call). In Herdr, keep the handoff open until the managed prerequisites are satisfied.
+Start or resume the onboarding task returned by the CLI. Before asking a reader, follow [How to call](../../docs/agent-calls.md#how-to-call).
 
-Choose several realistic requests before starting the check. Keep expected answers with the lead. Use fresh independent readers through the base CLI. Provide project records and sources without this conversation, scoring instructions or expected answers. Ask each reader to cite evidence and identify uncertainty. Grant read-only access, with any required report confined to this task.
+Choose several realistic requests before starting the check. Keep expected answers with the lead. Use fresh independent readers through the selected provider CLI. Provide project records and sources without this conversation, scoring instructions or expected answers. Ask each reader to cite evidence and identify uncertainty. Grant read-only access, with any required report confined to this task.
 
 - For a new product, ask what a particular person is trying to accomplish, which journey addresses it and what assumption still needs confirmation.
 - For existing work, ask where to begin a representative change, which dependencies matter, and how to verify the behavior. Include a separate user-facing question.

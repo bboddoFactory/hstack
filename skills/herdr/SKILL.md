@@ -18,7 +18,7 @@ Check the installed command's `--help` for current usage. Running `herdr` withou
 | Inspect a split or find a neighbour | [Panes](references/panes.md) |
 | Locate or switch tabs | [Tabs](references/tabs.md) |
 | Locate a Space or a session | [Spaces](references/spaces.md) |
-| Locate a checkout or start managed work | [Worktrees](references/worktrees.md) |
+| Locate or open a worktree | [Worktrees](references/worktrees.md) |
 | Inspect an agent, relay or delegate | [Agents](references/agents.md) |
 
 ## Do what the user asked
