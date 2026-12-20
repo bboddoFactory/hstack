@@ -35,13 +35,13 @@ class CloseTests(unittest.TestCase):
         self.journal = self.work / 'close.json'
         self.history = self.project / 'history.md'
         self.log = self.work / 'log.md'
-        self.cli('project', 'register', 'demo', 'Demo.')
-        self.cli('task', 'create', 'demo', 'sample', 'Sample.')
-        self.base = ('task', 'close', 'demo', 'sample')
+        self.cli('new-project', 'demo', 'Demo.')
+        self.cli('new-task', 'demo', 'sample', 'Sample.')
+        self.base = ('close', 'demo', 'sample')
         self.args = ('done', 'Checked both paths.')
 
     def cli(self, *args, code=0):
-        result = subprocess.run([REPO / 'bin/hstack', *args], cwd=self.temp, timeout=10,
+        result = subprocess.run([REPO / 'records/records.py', *args], cwd=self.temp, timeout=10,
                                 env=dict(HOME=str(self.temp), HSTACK_RECORDS=str(self.root),
                                          PATH=os.environ['PATH'], PYTHONDONTWRITEBYTECODE='1'),
                                 capture_output=True, text=True)
@@ -77,7 +77,7 @@ class CloseTests(unittest.TestCase):
             findings[key] = {'reason': 'Map absent. Findings kept in the task log.'}
         evidence = json.dumps(findings)
         token = self.preview(findings=evidence)
-        self.cli('task', 'log', 'demo', 'sample', 'New information after preview')
+        self.cli('log', 'demo', 'sample', 'New information after preview')
         result = self.confirmed(token, findings=evidence, code=1)
         self.assertIn('evidence changed', result.stderr)
         self.assertFalse(self.journal.exists())
@@ -120,7 +120,7 @@ class CloseTests(unittest.TestCase):
         self.assertEqual(before, self.snapshot())
         self.assertEqual(self.history.read_text().count(op), 1)
         self.assertEqual(self.log.read_text().count(op), 1)
-        self.cli('records', 'lint', str(self.project))
+        self.cli('lint', str(self.project))
         self.confirmed(token, 'cancelled', self.args[1], code=1)
 
     def test_legacy_records_and_direct_edits(self):
@@ -128,12 +128,12 @@ class CloseTests(unittest.TestCase):
         legacy.mkdir()
         old = legacy / 'task.md'
         old.write_text('---\nstate: cancelled\n---\n\n# Old task\n')
-        self.cli('records', 'lint', str(self.project))
+        self.cli('lint', str(self.project))
         token = self.preview()
         self.confirmed(token)
         self.journal.unlink()
-        self.cli('records', 'lint', str(self.task), code=2)
-        self.cli('records', 'lint', str(self.project), code=2)
+        self.cli('lint', str(self.task), code=2)
+        self.cli('lint', str(self.project), code=2)
 
     def test_prepared_file_cannot_close_task_even_after_direct_state_edit(self):
         token = self.preview()
@@ -144,10 +144,10 @@ class CloseTests(unittest.TestCase):
         self.assertTrue(self.journal.exists())
         self.assertFalse(self.history.exists())
         self.assertIn('state: todo', self.task.read_text())
-        self.cli('records', 'lint', str(self.project))
+        self.cli('lint', str(self.project))
         header = self.task.read_text()
         self.task.write_text(header.replace('state: todo', 'state: done'))
-        self.cli('records', 'lint', str(self.journal), code=2)
+        self.cli('lint', str(self.journal), code=2)
         self.task.write_text(header)
         self.confirmed(token)
 
@@ -156,7 +156,7 @@ class CloseTests(unittest.TestCase):
         for outcome in ('cancelled', 'done'):
             args = (outcome, self.args[1])
             token = self.preview(*args)
-            commands.append([REPO / 'bin/hstack', *self.base, *args, '--confirm', token, '--findings', FINDINGS])
+            commands.append([REPO / 'records/records.py', *self.base, *args, '--confirm', token, '--findings', FINDINGS])
         env = dict(HOME=str(self.temp), HSTACK_RECORDS=str(self.root), PATH=os.environ['PATH'])
         with subprocess.Popen(commands[0], cwd=self.temp, env=env, stdout=subprocess.PIPE, stderr=subprocess.PIPE) as first:
             second = subprocess.run(commands[1], cwd=self.temp, env=env, capture_output=True, timeout=10)
@@ -178,7 +178,7 @@ class CloseTests(unittest.TestCase):
                 workspace['pending'] = dict(row, request='2' * 32)
             (self.work / 'workspace.json').write_text(json.dumps(workspace))
             before = self.snapshot()
-            result = self.cli('task', 'start', 'demo', 'sample', code=1)
+            result = self.cli('start', 'demo', 'sample', code=1)
             self.assertIn('0.22', result.stderr)
             for outcome in ('done', 'cancelled'):
                 self.assertIn('0.22', self.preview(outcome, 'Check migration.', code=1))

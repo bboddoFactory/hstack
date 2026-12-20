@@ -85,11 +85,11 @@ After changing the source, rerun `codex plugin add hstack@hstack --json` and che
 
 #### CLIs for delegated work
 
-Delegation runs directly through `codex exec` or `claude -p`, including inside Herdr. No sidebar service, terminal ID or onboarding is required. On a new computer, complete the normal CLI sign-in for each product you use and check access to the models. An API key can change which credentials and billing path a CLI uses. Check the current sign-in method and ask before changing sign-in or billing settings. Check installation, authentication, model access, and a successful review separately. [Calling agents](docs/agent-calls.md)
+Delegation runs directly through `codex exec` or `claude -p`, including inside Herdr. No sidebar service, terminal ID or onboarding is required. On a new computer, complete the normal CLI sign-in for each product you use and check access to the models. An API key can change which credentials and billing path a CLI uses. Check the current sign-in method and ask before changing sign-in or billing settings. Check installation, authentication, model access, and a successful review separately. A sandboxed parent can prevent a second CLI from starting. Check its exit status and independent report before accepting the review. [Calling agents](docs/agent-calls.md)
 
 ### Upgrading from an earlier hstack
 
-Back up external project records on the execution host. Read the [version notes](skills/migrate/references/migrations.md) for releases between the recorded and target versions. Use the migrate skill with the selected projects. Even records already outside the repository may need attention. Keep the previous installation and source records until validation finishes.
+Back up external project records on the execution host. Before replacing 0.22.x, reconcile active managed assignments with the old installation as described in the 0.23.0 notes. Read the [version notes](skills/migrate/references/migrations.md) for releases between the recorded and target versions. Use the migrate skill with the selected projects. Even records already outside the repository may need attention. Keep the previous installation and source records until validation finishes.
 
 For an existing Codex installation backed by the local clone, update and check the source first. Use the same shell and operating system as the agent. Stop if the update fails or the versions differ.
 

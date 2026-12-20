@@ -7,7 +7,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const {launch, findChrome} = require('./cdp.cjs');
 const ROOT = path.resolve(__dirname, '../../..');
-const RECORDS = path.resolve(require('node:child_process').execFileSync('python3', [path.join(ROOT, 'bin/hstack'), 'records', 'where'], {encoding: 'utf8'}).trim());
+const RECORDS = path.resolve(require('node:child_process').execFileSync('python3', [path.join(ROOT, 'records/records.py'), 'where'], {encoding: 'utf8'}).trim());
 const CSS_PATH = '/skills/browser-explain/assets/explain.css?v=';
 const targets = process.argv.slice(2);
 if (!targets.length) { console.error('쓰는 법: node check.cjs <페이지>...'); process.exit(2); }

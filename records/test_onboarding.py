@@ -66,9 +66,9 @@ class Onboarding(unittest.TestCase):
         self.env = dict(PATH=os.environ['PATH'], HOME=str(self.base), HSTACK_RECORDS=str(self.store),
                         GIT_CONFIG_GLOBAL=os.devnull, GIT_CONFIG_NOSYSTEM='1', PYTHONDONTWRITEBYTECODE='1')
 
-    def cli(self, *args, code=0, data=None, cwd=None, direct=False):
-        command = [sys.executable, ROOT / 'records/records.py'] if direct else [ROOT / 'bin/hstack']
-        if args[:2] == ('task', 'close') or args[0] == 'close':
+    def cli(self, *args, code=0, data=None, cwd=None):
+        command = [sys.executable, ROOT / 'records/records.py']
+        if args[0] == 'close':
             findings = json.dumps({key: {'reason': 'The handoff review required no further edits.'}
                                     for key in ('product', 'story-map', 'project-map', 'interaction', 'conventions')})
             preview = (*args, '--preview', '--findings', findings)
@@ -84,7 +84,7 @@ class Onboarding(unittest.TestCase):
         return result.stdout if not code else result.stderr
 
     def status(self, *args, **kwargs):
-        return json.loads(self.cli('onboarding-status', *args, direct=True, **kwargs))
+        return json.loads(self.cli('onboarding-status', *args, **kwargs))
 
     def hook(self, source, *, runtime='CLAUDE', **fields):
         event = dict(hook_event_name='SessionStart', source=source, cwd=str(self.source), session_id='fixture-lead')
@@ -99,9 +99,9 @@ class Onboarding(unittest.TestCase):
                   'story-map.md': '# Story Map\n\nCustomers reserve their bread.\n',
                   'map/overview.md': OVERVIEW}
         for path, text in writes.items():
-            revision = json.loads(self.cli('records', 'read', 'bakery', path))['revision']
+            revision = json.loads(self.cli('read', 'bakery', path))['revision']
             options = ('--onboarding', 'onboarding') if path != 'product.md' and revision == 'missing' else ()
-            self.cli('records', 'write', 'bakery', path, '--revision', revision, *options, data=text)
+            self.cli('write', 'bakery', path, '--revision', revision, *options, data=text)
 
     def test_session_start_never_offers_onboarding(self):
         self.assertEqual(self.status()['onboarding'], 'start')
@@ -121,7 +121,7 @@ class Onboarding(unittest.TestCase):
         self.assertFalse(list(self.source.iterdir()))
 
     def test_startup_does_not_query_onboarding_even_with_an_open_task(self):
-        self.cli('onboarding-begin', direct=True)
+        self.cli('onboarding-begin')
         # Fail if startup queries readiness, including a silent read.
         probe = self.base / 'probe'
         probe.mkdir()
@@ -147,76 +147,76 @@ class Onboarding(unittest.TestCase):
         self.assertEqual(self.status()['onboarding'], 'start')
         metadata = self.project / 'project.json'
         previous = json.loads(metadata.read_text())
-        self.cli('onboarding-begin', direct=True)
+        self.cli('onboarding-begin')
         self.assertEqual(self.status()['task'], 'onboarding')
         current = json.loads(metadata.read_text())
         self.assertEqual(current['id'], previous['id'])
         self.assertEqual(current['onboarding'], 'disabled')
         other = self.base / 'another' / 'bakery'
         other.mkdir(parents=True)
-        self.cli('project', 'register', 'other-bakery', 'Another bakery', '--here', cwd=other)
+        self.cli('new-project', 'other-bakery', 'Another bakery', '--here', cwd=other)
         self.assertEqual(self.status(cwd=other)['onboarding'], 'start')
         self.assertFalse(list(self.source.iterdir()))
         self.assertFalse(list(other.iterdir()))
 
     def test_concurrent_begin_creates_one_task_and_open_task_has_priority(self):
         with ThreadPoolExecutor(max_workers=2) as workers:
-            results = list(workers.map(lambda _: json.loads(self.cli('onboarding-begin', direct=True)), range(2)))
+            results = list(workers.map(lambda _: json.loads(self.cli('onboarding-begin')), range(2)))
         self.assertCountEqual([item['onboarding'] for item in results], ['start', 'resume'])
         self.assertEqual({item['task'] for item in results}, {'onboarding'})
         self.assertEqual(len((self.task / 'log.md').read_text().splitlines()), 1)
         self.assertEqual([p.name for p in self.task.parent.iterdir()], ['onboarding'])
         self.assertTrue((self.store / '.git').is_dir())
-        self.cli('records', 'lint', str(self.project))
+        self.cli('lint', str(self.project))
         self.fill_records()
         self.assertEqual(self.status()['onboarding'], 'resume')
-        self.cli('task', 'close', 'bakery', 'onboarding', 'cancelled', 'Owner stopped onboarding.')
+        self.cli('close', 'bakery', 'onboarding', 'cancelled', 'Owner stopped onboarding.')
         self.assertEqual(self.status()['onboarding'], 'complete')
-        resumed = json.loads(self.cli('onboarding-begin', direct=True))
+        resumed = json.loads(self.cli('onboarding-begin'))
         self.assertEqual(resumed['task'], 'onboarding-2')
         self.assertIn('state: cancelled', (self.task / 'task.md').read_text())
 
     def test_legacy_open_onboarding_is_resumed_without_rewriting_records(self):
-        self.cli('project', 'register', 'bakery', 'Existing project')
-        self.cli('task', 'create', 'bakery', 'onboarding', 'Existing onboarding')
+        self.cli('new-project', 'bakery', 'Existing project')
+        self.cli('new-task', 'bakery', 'onboarding', 'Existing onboarding')
         product = self.project / 'product.md'
         before = (product.read_bytes(), (self.task / 'task.md').read_bytes())
         self.assertEqual(self.status()['onboarding'], 'resume')
-        self.assertEqual(json.loads(self.cli('onboarding-begin', direct=True))['onboarding'], 'resume')
+        self.assertEqual(json.loads(self.cli('onboarding-begin'))['onboarding'], 'resume')
         self.assertEqual((product.read_bytes(), (self.task / 'task.md').read_bytes()), before)
-        self.assertIn('independent handoff evidence', self.cli('task', 'close', 'bakery', 'onboarding',
+        self.assertIn('independent handoff evidence', self.cli('close', 'bakery', 'onboarding',
                                                                'done', 'Missing evidence.', code=1))
 
     def test_done_requires_reviewed_independent_handoffs_and_complete_records(self):
-        self.cli('onboarding-begin', direct=True)
+        self.cli('onboarding-begin')
         task = self.task / 'task.md'
         log = self.task / 'log.md'
         before = (task.read_bytes(), log.read_bytes())
-        close = ('task', 'close', 'bakery', 'onboarding', 'done', 'Reviewed handoff.')
+        close = ('close', 'bakery', 'onboarding', 'done', 'Reviewed handoff.')
         self.assertIn('independent handoff evidence', self.cli(*close, code=1))
         question = {'reader_session': 'fresh-reader', 'question': 'Which user goal matters?',
                     'evidence': ['product.md#goal'], 'unresolved': ['Pickup windows'], 'result': 'pass'}
         second = question | {'question': 'What remains unverified?', 'evidence': ['map/overview.md#coverage']}
         evidence = {'lead_session': 'fixture-lead', 'scenarios': [question]}
         handoff = ('onboarding-handoff', 'bakery', 'onboarding')
-        self.cli(*handoff, direct=True, data=json.dumps(evidence))
-        self.assertIn('two distinct passing', self.cli(*handoff, '--check', direct=True, code=1))
+        self.cli(*handoff, data=json.dumps(evidence))
+        self.assertIn('two distinct passing', self.cli(*handoff, '--check', code=1))
         evidence['scenarios'] = [question, second | {'result': 'fail'}]
-        self.cli(*handoff, direct=True, data=json.dumps(evidence))
-        self.assertIn('two distinct passing', self.cli('close', *close[2:], direct=True, code=1))
+        self.cli(*handoff, data=json.dumps(evidence))
+        self.assertIn('two distinct passing', self.cli(*close, code=1))
         invalid = second | {'reader_session': ' fixture-lead '}
-        self.assertIn('independent of the lead', self.cli(*handoff, direct=True, code=1,
+        self.assertIn('independent of the lead', self.cli(*handoff, code=1,
                       data=json.dumps(evidence | {'scenarios': [question, invalid]})))
-        self.assertIn('distinct questions', self.cli(*handoff, direct=True, code=1,
+        self.assertIn('distinct questions', self.cli(*handoff, code=1,
                       data=json.dumps(evidence | {'scenarios': [question, question]})))
-        self.assertIn('two distinct passing', self.cli(*handoff, '--check', direct=True, code=1))
+        self.assertIn('two distinct passing', self.cli(*handoff, '--check', code=1))
         evidence['scenarios'] = [question, second]
-        self.cli(*handoff, direct=True, data=json.dumps(evidence))
+        self.cli(*handoff, data=json.dumps(evidence))
         self.assertIn('records are incomplete', self.cli(*close, code=1))
         self.assertEqual((task.read_bytes(), log.read_bytes()), before)
         self.assertFalse((self.project / 'history.md').exists())
         self.fill_records()
-        self.assertIn('ready for closure', self.cli(*handoff, '--check', direct=True))
+        self.assertIn('ready for closure', self.cli(*handoff, '--check'))
         self.cli(*close)
         self.assertIn('state: done', task.read_text())
         self.assertEqual(len((self.project / 'history.md').read_text().splitlines()), 1)

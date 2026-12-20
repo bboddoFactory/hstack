@@ -11,17 +11,17 @@ description: "Brings a PC's project records to the current hstack's shape in one
 
 ## 1. Scope and backup
 
-Work on the named projects on this machine only. Default to the current project when identity is clear. Resolve the records root with the paired CLI. Check the source location, recorded version and installed target version, including projects already in the current location. Read [release changes](references/migrations.md) for every applicable version, including skipped releases. Treat these as human instructions. Never execute Markdown. Stop on an unknown source or an attempted downgrade.
+Work on the named projects on this machine only. Default to the current project when identity is clear. Resolve the records root with `python3 <hstack-root>/records/records.py where`. Check the source location, recorded version and installed target version, including projects already in the current location. Read [release changes](references/migrations.md) for every applicable version, including skipped releases. Treat these as human instructions. Never execute Markdown. Stop on an unknown source or an attempted downgrade.
 
 Confirm the work item and scope. Back up the complete source and any existing destination outside both directories. Record the backup location and verify it can be read. Keep unrelated projects untouched.
 
 ## 2. Preview and apply
 
-Use `hstack records --help` to find the applicable migration. Preview it with `--dry-run` for one project at a time. Inspect collisions, links and unsupported content. Apply the same operation only after reviewing the preview. After interruption, compare current files with the backup and preview again. Never overwrite a divergent target. Preserve identity, names, historical decisions and old log entries.
+Use `python3 <hstack-root>/records/records.py --help` to find the applicable migration. Preview it with `--dry-run` for one project at a time. Inspect collisions, links and unsupported content. Apply the same operation only after reviewing the preview. After interruption, compare current files with the backup and preview again. Never overwrite a divergent target. Preserve identity, names, historical decisions and old log entries.
 
 ## 3. Resolve meaning
 
-Check the [current definitions](../../records/project.md). Run `hstack records lint` on the project directory. Review unresolved content against the source. If delegating, use a [bounded rewrite request](references/rewrite-request.md) for one project. Ask the user about ambiguous meaning and conflicting records. Keep originals recoverable until the comparison is complete.
+Check the [current definitions](../../records/project.md). Run `python3 <hstack-root>/records/records.py lint` on the project directory. Review unresolved content against the source. If delegating, use a [bounded rewrite request](references/rewrite-request.md) for one project. Ask the user about ambiguous meaning and conflicting records. Keep originals recoverable until the comparison is complete.
 
 ## 4. Verify and report
 

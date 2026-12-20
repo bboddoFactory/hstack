@@ -260,7 +260,7 @@ def resolve(root, cwd, registered=False):
         hints = remote_hints(cwd)
         candidates = sorted(key for key, data in projects.items() if hints.intersection(data.get('remotes', [])))
         if candidates:
-            raise IdentityError('confirm the current folder with project register --here. Candidates: '
+            raise IdentityError('confirm the current folder with records.py new-project <project> "<summary>" --here. Candidates: '
                                 + ', '.join(repr(key) for key in candidates))
     key = repository.path.parent.name if repository is not None else cwd.name
     folder = root / key
@@ -274,7 +274,7 @@ def resolve(root, cwd, registered=False):
             return key              # Preserve the address of an unbound legacy record.
     elif not registered and not folder.exists():
         return key                  # Preserve the suggested name returned by the legacy query.
-    raise IdentityError('no project matches the current folder. Confirm it with project register --here')
+    raise IdentityError('no project matches the current folder. Confirm it with records.py new-project <project> "<summary>" --here')
 
 
 def context(root, cwd):

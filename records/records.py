@@ -1180,6 +1180,9 @@ def migrate(project, *options):
 
 
 def main(argv):
+    if '--help' in argv or '-h' in argv:
+        print(__doc__.strip())
+        return 0
     if not argv:
         print(__doc__.strip(), file=sys.stderr)
         return 1
@@ -1249,4 +1252,17 @@ def main(argv):
 
 
 if __name__ == '__main__':
-    sys.exit(main(sys.argv[1:]))
+    try:
+        sys.exit(main(sys.argv[1:]))
+    except Exception as error:
+        # Arbitrary exception messages can contain record contents.
+        import traceback
+        frame = next(f for f in reversed(traceback.extract_tb(error.__traceback__))
+                     if f.filename == __file__)
+        detail = str(error) if isinstance(error, OSError) else (
+            f'{type(error).__name__} at {Path(frame.filename).name}:{frame.lineno}')
+        command = sys.argv[1] if len(sys.argv) > 1 else 'usage'
+        print(f'records.py {command} failed: {detail}', file=sys.stderr)
+        if command not in {'resolve', 'list', 'where', 'lint', 'read', 'onboarding-status'}:
+            print('Check for partial changes before retrying.', file=sys.stderr)
+        sys.exit(1)

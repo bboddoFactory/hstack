@@ -10,7 +10,7 @@ from pathlib import Path
 
 
 ROOT = Path(__file__).resolve().parents[1]
-CLI = ROOT / 'bin/hstack'
+CLI = ROOT / 'records/records.py'
 STORY = """# Bakery journeys
 
 | Outcome | Order | Collect | Tasks |
@@ -78,10 +78,10 @@ class StoryRecords(unittest.TestCase):
         self.project = self.store / 'bakery'
         self.product = self.project / 'product.md'
         self.story = self.project / 'story-map.md'
-        self.call('project', 'register', 'bakery', 'Reserve bread.')
+        self.call('new-project', 'bakery', 'Reserve bread.')
 
     def call(self, *args, status=0, body=None):
-        if args[:2] == ('task', 'close'):
+        if args[0] == 'close':
             findings = json.dumps({k: {'reason': 'The fixture exercises task linking only.'}
                                    for k in ('product', 'story-map', 'project-map', 'interaction', 'conventions')})
             preview = subprocess.run([str(CLI), *args, '--preview', '--findings', findings],
@@ -114,21 +114,21 @@ with patch.object(records.maps, 'atomic_write', interrupt):
         path = self.project / 'tasks/first'
         self.assertTrue((path / 'task.md').exists())
         self.assertEqual((path / 'log.md').read_text().count(' created'), 1)
-        self.call('task', 'create', 'bakery', 'first', 'Unrelated work', status=1)
-        revision = json.loads(self.call('records', 'read', 'bakery', 'story-map.md').stdout)['revision']
+        self.call('new-task', 'bakery', 'first', 'Unrelated work', status=1)
+        revision = json.loads(self.call('read', 'bakery', 'story-map.md').stdout)['revision']
         removed = '\n'.join(line for line in STORY.splitlines() if '| Reserve bread |' not in line) + '\n'
-        self.call('records', 'write', 'bakery', 'story-map.md', '--revision', revision,
+        self.call('write', 'bakery', 'story-map.md', '--revision', revision,
                   body=removed, status=1)
 
         def select(work):
-            result = self.call('story', 'select', 'bakery', 'Reserve bread', work, 'Reserve a loaf')
+            result = self.call('story-select', 'bakery', 'Reserve bread', work, 'Reserve a loaf')
             return json.loads(result.stdout)['status']
 
         self.assertEqual(select('second'), 'recovered')
         self.assertEqual(select('second'), 'reused')
-        self.call('task', 'close', 'bakery', 'first', 'cancelled', 'Restart requested.')
+        self.call('close', 'bakery', 'first', 'cancelled', 'Restart requested.')
         self.assertEqual(select('second'), 'created')
-        self.call('task', 'close', 'bakery', 'second', 'done', 'Checked the order.')
+        self.call('close', 'bakery', 'second', 'done', 'Checked the order.')
         self.assertEqual(select('third'), 'created')
         self.assertEqual(select('fourth'), 'reused')
         text = self.story.read_text()
@@ -139,23 +139,23 @@ with patch.object(records.maps, 'atomic_write', interrupt):
         self.assertFalse((self.project / '.story-selection.json').exists())
         closed = self.project / 'tasks/second/task.md'
         state = closed.read_bytes()
-        revision = json.loads(self.call('records', 'read', 'bakery', 'story-map.md').stdout)['revision']
+        revision = json.loads(self.call('read', 'bakery', 'story-map.md').stdout)['revision']
         available = text.replace('○ Scan a pickup code', '✓ Scan a pickup code')
-        self.call('records', 'write', 'bakery', 'story-map.md', '--revision', revision, body=available)
+        self.call('write', 'bakery', 'story-map.md', '--revision', revision, body=available)
         self.assertEqual(self.story.read_text(), available)
         self.assertEqual(closed.read_bytes(), state)
-        self.call('records', 'lint', str(self.project))
+        self.call('lint', str(self.project))
 
     def test_migration_preserves_anchors_legacy_evidence_and_retains_destinations_on_retry(self):
-        self.call('task', 'create', 'bakery', 'reserve', 'Reserve bread')
+        self.call('new-task', 'bakery', 'reserve', 'Reserve bread')
         source = LEGACY.format(questions='')
         self.product.write_text(source)
-        dry = self.call('records', 'migrate-product', 'bakery', '--dry-run')
+        dry = self.call('migrate-product', 'bakery', '--dry-run')
         self.assertEqual(json.loads(dry.stdout)['status'], 'would-migrate')
         self.assertEqual(self.product.read_text(), source)
         self.assertFalse(self.story.exists())
 
-        applied = self.call('records', 'migrate-product', 'bakery')
+        applied = self.call('migrate-product', 'bakery')
         self.assertEqual(json.loads(applied.stdout)['status'], 'migrated')
         product, story = self.product.read_text(), self.story.read_text()
         self.assertIn('### Goal\nReserve bread in advance.', product)
@@ -174,18 +174,18 @@ with patch.object(records.maps, 'atomic_write', interrupt):
 
         # Replay with the Product write interrupted after the standalone file was saved.
         self.product.write_text(source)
-        self.call('records', 'migrate-product', 'bakery')
+        self.call('migrate-product', 'bakery')
         self.assertEqual(self.product.read_text(), product)
         self.assertEqual(self.story.read_text(), story)
-        repeated = self.call('records', 'migrate-product', 'bakery')
+        repeated = self.call('migrate-product', 'bakery')
         self.assertEqual(json.loads(repeated.stdout)['status'], 'already-current')
-        self.call('records', 'lint', str(self.project))
+        self.call('lint', str(self.project))
 
     def test_unclassified_questions_and_conflicting_map_preserve_the_sources(self):
-        self.call('task', 'create', 'bakery', 'reserve', 'Reserve bread')
+        self.call('new-task', 'bakery', 'reserve', 'Reserve bread')
         source = LEGACY.format(questions='- Do commuters need two pickups?\n')
         self.product.write_text(source)
-        blocked = self.call('records', 'migrate-product', 'bakery', status=1)
+        blocked = self.call('migrate-product', 'bakery', status=1)
         result = json.loads(blocked.stdout)
         self.assertEqual(result['status'], 'needs-review')
         self.assertIn('Do commuters need two pickups?', result['findings'][0]['text'])
@@ -195,7 +195,7 @@ with patch.object(records.maps, 'atomic_write', interrupt):
         source = LEGACY.format(questions='')
         self.product.write_text(source)
         self.story.write_text(STORY)
-        conflict = self.call('records', 'migrate-product', 'bakery', status=1)
+        conflict = self.call('migrate-product', 'bakery', status=1)
         self.assertIn('embedded and standalone Story Maps differ', conflict.stderr)
         self.assertEqual(self.product.read_text(), source)
         self.assertEqual(self.story.read_text(), STORY)
@@ -204,10 +204,10 @@ with patch.object(records.maps, 'atomic_write', interrupt):
         self.product.write_text(self.product.read_text().replace('### Personas', '### User types'))
         self.story.write_text(STORY.replace('○ Scan a pickup code', 'Scan a pickup code').replace(
             '○ Return a loaf | |', '○ Return a loaf | todo |'))
-        result = self.call('records', 'lint', str(self.project), status=2)
+        result = self.call('lint', str(self.project), status=2)
         for message in ('### Personas', 'start with ✓ or ○', 'Tasks must contain only links'):
             self.assertIn(message, result.stdout)
         self.story.write_text(STORY.replace('○ Return a loaf | |',
                                             '○ Return a loaf | [old](tasks/old/task.md) |'))
-        result = self.call('records', 'lint', str(self.story), status=2)
+        result = self.call('lint', str(self.story), status=2)
         self.assertIn('links tasks/old/task.md, which does not exist', result.stdout)

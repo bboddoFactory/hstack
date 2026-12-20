@@ -205,7 +205,7 @@ if (process.argv[2]) process.exit(await runCommand(process.argv[2]));
 
 // Windows의 Python 명령 이름과 파이프로 출력할 때의 기본 인코딩이 다르다.
 const [python, ...pythonArgs] = process.platform === 'win32' ? ['python', '-X', 'utf8'] : ['python3'];
-const RECORDS = resolve(execFileSync(python, [...pythonArgs, join(import.meta.dirname, '../../../bin/hstack'), 'records', 'where'], { encoding: 'utf8', windowsHide: true }).trim());
+const RECORDS = resolve(execFileSync(python, [...pythonArgs, join(import.meta.dirname, '../../../records/records.py'), 'where'], { encoding: 'utf8', windowsHide: true }).trim());
 
 // ---- 목록: 파일에서 매번 계산하는 파생값 ----
 const VERSION = /^(\d{4})(\d{2})(\d{2})-(\d{2})(\d{2})(\d{2})\.html$/;

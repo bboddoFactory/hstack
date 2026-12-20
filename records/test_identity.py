@@ -6,7 +6,7 @@ if __package__:
 else:
     from identity import Location
 
-CLI = Path(__file__).resolve().parents[1] / 'bin/hstack'
+CLI = Path(__file__).resolve().parents[1] / 'records/records.py'
 
 
 class Identity(unittest.TestCase):
@@ -35,8 +35,8 @@ class Identity(unittest.TestCase):
             return json.loads((project/'project.json').read_text())
         saved = info()['id']
         self.assertEqual(info()['onboarding'],'disabled')
-        self.run_at(self.src,'records','lint',str(project))
-        self.run_at(self.src,'project','register','demo','Demo')
+        self.run_at(self.src,'lint',str(project))
+        self.run_at(self.src,'new-project','demo','Demo')
         self.assertEqual(saved,info()['id'])
         self.assertTrue((project/'product.md').is_file())
         self.assertFalse(list(self.src.iterdir()))
@@ -45,9 +45,9 @@ class Identity(unittest.TestCase):
         other = self.base/'two'/'demo'
         other.mkdir(parents=True)
         for folder,key in [(self.src,'demo'),(other,'demo-two')]:
-            self.run_at(folder,'project','register',key,'Demo','--here')
-        self.assertEqual(self.run_at(other,'project','resolve'),'demo-two')
+            self.run_at(folder,'new-project',key,'Demo','--here')
+        self.assertEqual(self.run_at(other,'resolve'),'demo-two')
         self.src = self.src.rename(self.src.parent/'moved')
-        self.assertEqual(self.run_at(self.src,'project','resolve'),'demo')
+        self.assertEqual(self.run_at(self.src,'resolve'),'demo')
         self.assertFalse(list(self.src.iterdir()))
         self.assertFalse(list(other.iterdir()))

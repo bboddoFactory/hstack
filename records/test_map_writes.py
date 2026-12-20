@@ -9,7 +9,7 @@ import tempfile
 import unittest
 
 
-CLI = Path(__file__).resolve().parents[1] / 'bin/hstack'
+CLI = Path(__file__).resolve().parents[1] / 'records/records.py'
 OVERVIEW = """# Library
 ## Overview
 The library lends books.
@@ -28,7 +28,7 @@ class SharedWrites(unittest.TestCase):
         self.addCleanup(temp.cleanup)
         self.store = Path(temp.name) / 'store'
         self.project = self.store / 'library'
-        self.call('project', 'register', 'library', 'Borrow books.')
+        self.call('new-project', 'library', 'Borrow books.')
 
     def call(self, *args, body=None, code=0):
         result = subprocess.run([str(CLI), *args], input=body, capture_output=True, text=True,
@@ -38,17 +38,17 @@ class SharedWrites(unittest.TestCase):
         return result
 
     def read(self, path):
-        return json.loads(self.call('records', 'read', 'library', path).stdout)
+        return json.loads(self.call('read', 'library', path).stdout)
 
     def write(self, path, revision, body, code=0):
-        return self.call('records', 'write', 'library', path, '--revision', revision, body=body, code=code)
+        return self.call('write', 'library', path, '--revision', revision, body=body, code=code)
 
     def begin(self):
-        self.call('task', 'create', 'library', 'onboarding', 'Onboard library')
-        self.call('task', 'start', 'library', 'onboarding')
+        self.call('new-task', 'library', 'onboarding', 'Onboard library')
+        self.call('start', 'library', 'onboarding')
 
     def seed(self, path, revision, body, code=0):
-        return self.call('records', 'write', 'library', path, '--revision', revision,
+        return self.call('write', 'library', path, '--revision', revision,
                          '--onboarding', 'onboarding', body=body, code=code)
 
     def race(self, *drafts, write=None):
@@ -91,7 +91,7 @@ class SharedWrites(unittest.TestCase):
         self.assertCountEqual([result.returncode for result in results], [0, 1])
         loser = next(result for result in results if result.returncode == 1)
         self.assertIn('map/stock.md: unreachable', loser.stderr)
-        self.call('records', 'lint', str(self.project))
+        self.call('lint', str(self.project))
 
     def test_ordinary_work_cannot_seed_missing_maps(self):
         for path, body in [('story-map.md', '# Journey\n'),
@@ -108,7 +108,7 @@ class SharedWrites(unittest.TestCase):
         path = 'story-map.md'
         body = '# Borrow a book\n'
         self.write(path, 'missing', body, code=1)
-        self.call('records', 'write', 'library', path, '--revision', 'missing',
+        self.call('write', 'library', path, '--revision', 'missing',
                   '--onboarding', 'onboarding-2', body=body, code=1)
         self.assertFalse((self.project / path).exists())
         self.seed(path, 'missing', body)
@@ -125,7 +125,7 @@ class SharedWrites(unittest.TestCase):
         overview = OVERVIEW.replace('[Desk](desk.md) and [Returns](returns.md).',
                                     '[Product](../product.md#goal).')
         path = 'map/overview.md'
-        self.call('records', 'lint', str(self.project))
+        self.call('lint', str(self.project))
         self.assertEqual(self.read(path), {'text': None, 'revision': 'missing'})
         self.begin()
         self.seed(path, self.read(path)['revision'], overview)
@@ -133,12 +133,12 @@ class SharedWrites(unittest.TestCase):
         detail = 'map/topics/catalogue.md'
         body = '# Catalogue\nSee [product](../../product.md).\n'
         self.write(detail, self.read(detail)['revision'], body)
-        orphan = self.call('records', 'lint', str(self.project / detail), code=2)
+        orphan = self.call('lint', str(self.project / detail), code=2)
         self.assertIn('map/topics/catalogue.md: unreachable', orphan.stdout)
         updated = overview.replace('[Product](../product.md#goal).',
                                    '[Catalogue][catalogue].\n\n[catalogue]: topics/catalogue.md#catalogue')
         self.write(path, self.read(path)['revision'], updated)
-        self.call('records', 'lint', str(self.project / 'map'))
+        self.call('lint', str(self.project / 'map'))
 
         revision = self.read(path)['revision']
         missing = self.write(path, revision, updated.replace('#catalogue', '#missing'), code=1)
@@ -164,7 +164,7 @@ class SharedWrites(unittest.TestCase):
         product = self.read(path)
         self.write(path, product['revision'], 'missing required sections', code=1)
         self.write(path, product['revision'], product['text'].replace('\n# Product\n', '\n# Library\n'))
-        self.call('records', 'lint', str(self.project))
+        self.call('lint', str(self.project))
 
     def test_unsafe_paths_and_links_refuse_without_touching_targets(self):
         outside = self.store / 'other'
@@ -175,11 +175,11 @@ class SharedWrites(unittest.TestCase):
         (self.project / 'conventions.md').symlink_to(sentinel)
         (self.project / 'map').symlink_to(outside, target_is_directory=True)
 
-        self.call('records', 'read', 'alias', 'product.md', code=1)
+        self.call('read', 'alias', 'product.md', code=1)
         for path in ('../other/note.md', 'map/../product.md', 'map/note.md', 'conventions.md'):
-            self.call('records', 'read', 'library', path, code=1)
+            self.call('read', 'library', path, code=1)
             self.write(path, 'missing', '# Overwrite\n', code=1)
-        lint = self.call('records', 'lint', str(self.project), code=2)
+        lint = self.call('lint', str(self.project), code=2)
         self.assertIn('conventions.md: conventions.md must be a regular file without symbolic links', lint.stdout)
         self.assertEqual(sentinel.read_text(), '# Other\n')
 

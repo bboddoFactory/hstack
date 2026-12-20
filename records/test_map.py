@@ -6,7 +6,7 @@ import subprocess
 import tempfile
 import unittest
 
-CLI = Path(__file__).resolve().parents[1] / 'bin/hstack'
+CLI = Path(__file__).resolve().parents[1] / 'records/records.py'
 OVERVIEW = """# Bakery
 ## Overview
 Reserve bread.
@@ -25,7 +25,7 @@ class Map(unittest.TestCase):
         self.addCleanup(temp.cleanup)
         self.root = Path(temp.name) / 'store'
         self.project = self.root / 'bakery'
-        self.action('project', 'register', 'bakery', 'Reserve bread.')
+        self.action('new-project', 'bakery', 'Reserve bread.')
         self.folder = self.project / 'map'
         self.folder.mkdir()
         (self.folder / 'overview.md').write_text(OVERVIEW)
@@ -39,19 +39,19 @@ class Map(unittest.TestCase):
         return p.stdout
 
     def test_reachability_and_coverage(self):
-        self.action('records','lint',str(self.project))
+        self.action('lint',str(self.project))
         for broken in [OVERVIEW.replace('[Stock](stock.md)','No links.'),
                        OVERVIEW.replace('stock.md','missing.md'),
                        OVERVIEW.replace('Stock verified, refunds unknown.',' ')]:
             (self.folder / 'overview.md').write_text(broken)
-            self.action('records','lint',str(self.project),code=2)
+            self.action('lint',str(self.project),code=2)
 
     def test_stale_draft_and_orphan_are_rejected(self):
         page = 'map/overview.md'
-        before = json.loads(self.action('records','read','bakery',page))
+        before = json.loads(self.action('read','bakery',page))
         self.assertEqual(before['text'],OVERVIEW)
         def save(body, status=0):
-            self.action('records','write','bakery',page,'--revision',before['revision'],text=body,code=status)
+            self.action('write','bakery',page,'--revision',before['revision'],text=body,code=status)
         save(OVERVIEW.replace('[Stock](stock.md)','No links.'),1)
         save(OVERVIEW+'\nReturns verified.\n')
         save(OVERVIEW+'\nStale.\n',1)

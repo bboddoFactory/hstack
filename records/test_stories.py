@@ -1,7 +1,7 @@
 import os, tempfile, unittest, subprocess
 from pathlib import Path
 
-CLI = Path(__file__).resolve().parents[1] / "bin/hstack"
+CLI = Path(__file__).resolve().parents[1] / "records/records.py"
 STORIES = """# Journeys
 
 | Outcome | Choose | Return | Tasks |
@@ -18,7 +18,7 @@ class Stories(unittest.TestCase):
         self.root = Path(tmp.name)/'records'
         self.env = dict(os.environ,HSTACK_RECORDS=str(self.root))
         self.base = self.root / 'shop'
-        self.run_command('project','register','shop','Shop for bread.')
+        self.run_command('new-project','shop','Shop for bread.')
         self.story = self.base/'story-map.md'
         self.story.write_text(STORIES)
 
@@ -30,10 +30,10 @@ class Stories(unittest.TestCase):
         headers = [line for line in product.splitlines() if line.startswith('## ')]
         self.assertEqual(headers, ['## Purpose','## Users','## Value','## Principles'])
         self.assertNotIn('story-map.md',product)
-        self.run_command('records','lint',str(self.base))
+        self.run_command('lint',str(self.base))
 
     def test_racing_selection_has_one_link_and_task(self):
-        runs = [subprocess.Popen([str(CLI),'story','select','shop','Reserve',key,'Reserve bread'],
+        runs = [subprocess.Popen([str(CLI),'story-select','shop','Reserve',key,'Reserve bread'],
                                  env=self.env,stdout=subprocess.PIPE,stderr=subprocess.PIPE,text=True)
                 for key in ('first','second')]
         for p in runs:
@@ -45,4 +45,4 @@ class Stories(unittest.TestCase):
         self.assertEqual(text.count('tasks/'+paths[0].parent.name+'/task.md'),1)
         self.assertIn('✓ View bread | ○ Collect order',text)
         self.assertIn('| Refund | | ○ Cancel | |',text)
-        self.run_command('records','lint',str(self.base))
+        self.run_command('lint',str(self.base))

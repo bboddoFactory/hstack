@@ -11,7 +11,7 @@ if __package__:
 else:
     from test_close import FINDINGS
 
-CLI = Path(__file__).resolve().parents[1] / "bin" / "hstack"
+CLI = Path(__file__).resolve().parents[1] / "records" / "records.py"
 
 
 class Entry(unittest.TestCase):
@@ -23,7 +23,7 @@ class Entry(unittest.TestCase):
         self.root = self.cwd.parent / "local records"
 
     def call(self, *args, code=0):
-        self.assertTrue(CLI.is_file(), "Missing plugin entry point bin/hstack")
+        self.assertTrue(CLI.is_file(), "Missing plugin entry point records/records.py")
         proc = subprocess.run([str(CLI), *args], cwd=self.cwd, text=True,
                               capture_output=True, env=dict(os.environ, HSTACK_RECORDS=str(self.root)))
         self.assertEqual(proc.returncode, code, proc.stdout + proc.stderr)
@@ -31,28 +31,26 @@ class Entry(unittest.TestCase):
         return proc.stdout.strip()
 
     def test_help_and_queries_are_read_only(self):
-        for path, word in [((), "task"), (("task",), "create"), (("task", "list"), "--state"),
-                           (("project",), "register"), (("records",), "lint")]:
-            self.assertIn(word, self.call(*path, "--help"))
-        self.assertEqual(self.call("records", "where"), str(self.root))
-        self.assertEqual(self.call("project", "resolve"), "bakery")
-        self.call("task", "create", code=1)
+        self.assertIn("new-task", self.call("--help"))
+        self.assertEqual(self.call("where"), str(self.root))
+        self.assertEqual(self.call("resolve"), "bakery")
+        self.call("new-task", code=1)
         self.assertFalse(self.root.exists())
 
     def test_task_lifecycle(self):
-        self.call("project", "register", "bakery", "Customers reserve bread.")
-        self.call("project", "decide", "bakery", "Keep the menu.")
-        self.call("task", "create", "bakery", "reserve", "Reserve bread")
-        self.call("task", "log", "bakery", "reserve", "Checked stock.")
-        self.assertIn("reserve", self.call("task", "list", "bakery", "--state", "todo"))
+        self.call("new-project", "bakery", "Customers reserve bread.")
+        self.call("decide", "bakery", "Keep the menu.")
+        self.call("new-task", "bakery", "reserve", "Reserve bread")
+        self.call("log", "bakery", "reserve", "Checked stock.")
+        self.assertIn("reserve", self.call("list", "bakery", "--state", "todo"))
         task = self.root / "bakery/tasks/reserve/task.md"
         prior = task.read_bytes()
-        self.call("task", "create", "bakery", "reserve", "Again", code=1)
+        self.call("new-task", "bakery", "reserve", "Again", code=1)
         self.assertEqual(task.read_bytes(), prior)
-        close = ("task", "close", "bakery", "reserve", "done", "Checked.")
+        close = ("close", "bakery", "reserve", "done", "Checked.")
         token = json.loads(self.call(*close, "--preview", "--findings", FINDINGS))["confirmation"]
         self.call(*close, "--confirm", token, "--findings", FINDINGS)
         self.assertIn("state: done", task.read_text())
-        self.call("records", "lint", str(self.root / "bakery"))
+        self.call("lint", str(self.root / "bakery"))
         task.write_text("invalid")
-        self.call("records", "lint", str(task), code=2)
+        self.call("lint", str(task), code=2)

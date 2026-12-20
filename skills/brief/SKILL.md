@@ -13,7 +13,7 @@ description: "Tells the user returning to work where things stand: reads product
 
 Read the lines of the project's `conventions.md` that apply to the question. The brief itself only reads; a correction the user makes or a problem found during it is logged by always/5-records.md **When to write**.
 
-Find the project name with the `<hstack-root>/bin/hstack project resolve`. Its folder is `<records-root>/<project>/`. task.md and the project files named in [records/project.md](../../records/project.md) are current; reports in a work item's folders are evidence of what was true when they were written.
+Find the project name with the `python3 <hstack-root>/records/records.py resolve`. Its folder is `<records-root>/<project>/`. task.md and the project files named in [records/project.md](../../records/project.md) are current; reports in a work item's folders are evidence of what was true when they were written.
 
 ### Scope of the brief
 
@@ -27,7 +27,7 @@ Keep the whole-project overview distinct from the detailed brief for the current
 | Order | What to read | What to look for |
 |---|---|---|
 | 1 | `product.md` and the project's `history.md` | The product goal, what it supports now, recent results, and links to work items |
-| 2 | `<hstack-root>/bin/hstack task list <project>` | Each work item's `state:` from `task.md` (`todo`, `doing`, `done`, `cancelled`) and its identifier, which locates the task file |
+| 2 | `python3 <hstack-root>/records/records.py list <project>` | Each work item's `state:` from `task.md` (`todo`, `doing`, `done`, `cancelled`) and its identifier, which locates the task file |
 | 3 | `tasks/<work-name>/task.md` for the selected item and its `log.md` | The current agreement, results, and supporting material. Read about the last 40 lines of the log for open discussion and where to resume. Read further back if the discussion started earlier |
 | 4 | Only as needed | Current evidence named in the task file, progress and deferred checks in `layers.md`, and reasons for judgments that the log points to |
 
